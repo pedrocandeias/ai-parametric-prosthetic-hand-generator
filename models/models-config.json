@@ -2521,6 +2521,13 @@
       "file": "active/cyborg-beast/cyborg_beast.scad",
       "limb": "hand",
       "aiGuidance": "Canonical fields: palm_breadth_mm (knuckle-to-knuckle, ~70-100mm adult, drives whole-hand scale via (breadth+5)/55), and index/middle/ring/pinky_finger_length_mm + thumb_length_mm (absolute MCP crease-to-tip, each finger driven independently). Optional per-digit proximal-phalanx split: index/middle/ring/pinky/thumb_base_length_mm is the proximal (base) segment length, MCP crease to PIP (thumb: to IP) — the printed base piece; the distal (tip) piece fills the remainder of that digit's total length, which stays fixed. Set base_length only when the patient's proximal phalanx length is known (maps to digits.<finger>.proximal_length_mm); a proximal phalanx is normally ~40-48% of the total finger, so a good rule is base ≈ 0.45 × the finger length. It must be less than the total; extreme splits are clamped to keep both printed pieces valid. Keep finger proportions realistic: middle longest, pinky shortest, index≈ring. The forearm gauntlet has its own fit dimension wrist_circumference_mm (maps to wrist.circumference_mm; sizes the cuff girth to circumference/PI + clearance) — set it from the patient's wrist circumference when known, independently of hand scale. Leave colour, show_* visibility and gauntlet hardware (tilt/pin/clearance) parameters at defaults unless the patient data clearly implies a change.",
+      "links": [
+        {
+          "label": "Cyborg Beast on Enabling The Future",
+          "label_pt": "Cyborg Beast no Enabling The Future",
+          "url": "https://enablingthefuture.org/upper-limb-prosthetics/cyborg-beast/"
+        }
+      ],
       "dependencies": [
         {
           "url": "active/cyborg-beast/cyborgpalm001.scad",

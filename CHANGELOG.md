@@ -10,6 +10,10 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v16.3.0 — 2026-11-29
+
+feat: Cyborg Beast "Learn more" link to its page on Enabling The Future.
+
 ## v16.2.0 — 2026-11-29
 
 feat: PEC HAND has adjustable colours — eleven colour parameters in the *Colors* tab (palm, palm cover, grip pads, proximal and distal finger segments, socket, forearm section, shoulder cap, mechanism covers, tendon mechanism, pins), used by the preview and by the coloured 3MF export. Defaults are the colours the model had. Upstream `pechand.scad` stays unmodified: the wrapper replaces `color()` and maps upstream's fixed colour names to the parameters, with the built-in `color()` reached through the new dependency `pec_hand_paint.scad`.
