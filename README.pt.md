@@ -33,6 +33,7 @@ Construído sobre o [OpenSCAD](https://openscad.org/) e o ambiente de execução
 |---|---|---|---|
 | **Flexy Beast** | `flexy_beast` | Todos os parâmetros antropométricos + ferragens das articulações flexíveis + almofadas de preensão + manga do antebraço | Totalmente paramétrico e autossuficiente — sem importações externas de STL |
 | **UnLimbited Phoenix Hand V1.0** | `unlimbed_phoenix_hand` | Escala de impressão uniforme derivada de `palm_breadth_mm` (HandPerc da Team UnLimbited); seletor por peça | Malhas derivadas de STL; 8 peças imprimíveis (palma, dedos, falange, pinos, caixa/pinos de tensão, manga, gabarito) |
+| **PEC HAND** | `pec_hand` | Parâmetros antropométricos canónicos (largura/comprimento da palma, cinco comprimentos de dedos, circunferência do pulso) + comprimento da palma residual e do antebraço + divisão de segmentos por dedo + variante por nível do membro (`arm_style`) + pose | [PEC HAND](https://github.com/pedrocandeias/pechand) de Pedro Candeias — escrito de raiz, sem malhas; dimensionado a partir de medidas (não escalado), recusa-se a construir quando uma relação dimensional falha; variantes pulso, cotovelo, transumeral e ombro; 17 grupos de exportação. Protótipo experimental de bancada |
 | **Paraglider Hand (Flexible Flyer)** | `paraglider_hand` | Todos os parâmetros antropométricos + escala por dedo + vistas montada/disposição de impressão + alternadores de peça `show_*` | Dedos paramétricos; a palma importa uma malha Phoenix v2 reparada como corpo base |
 | **Variantes e acessórios Paraglider** | `paraglider_palm_v3`, `paraglider_palm_reborn_tensor`, `paraglider_palm_v3_tensor`, `paraglider_tensioner_box`, `paraglider_thermo_gauntlet`, `paraglider_unlimbited_arm` | Variantes de palma (Phoenix Reborn / UnLimbited v3, com tensor integrado), caixa de tensão, manga termoformável, braço acionado pelo cotovelo | Família remix Paraglider de Marcus Mendenhall; escala de impressão uniforme a partir do `palm_breadth_mm` canónico (o braço mantém o `HandLen` nativo em mm) |
 
@@ -155,6 +156,7 @@ systemd, TLS e cópias de segurança.
 │   └── active/
 │       ├── flexy_beast/                     Flexy Beast — SCAD paramétrico autossuficiente
 │       ├── unlimbed_phoenix_hand/           UnLimbited Phoenix Hand — derivado de STL, exportação por peça
+│       ├── pec_hand/                        PEC HAND — pechand.scad original (sem alterações) + wrapper da plataforma
 │       ├── paraglider_hand/                 Paraglider Hand — SCAD paramétrico + malha base da palma
 │       └── paraglider/                      Variantes e acessórios Paraglider (palmas, tensor, manga, braço)
 │
@@ -355,4 +357,5 @@ console.log('done');
 - [OpenSCAD](https://openscad.org/) — linguagem de modelação 3D paramétrica
 - [Flexy Beast](https://www.thingiverse.com/thing:380665) por daprice — uma mistura do Parametric Cyborg Beast com a Flexy Hand
 - [Team UnLimbited](https://www.thingiverse.com/thing:1672381) — desenhos UnLimbited Arm / Phoenix Hand
+- [PEC HAND](https://github.com/pedrocandeias/pechand) de Pedro Candeias — protótipo paramétrico de prótese de membro superior, acionado pelo corpo e por tendões
 - [e-NABLE](https://enablingthefuture.org) — desenhos de mãos protésicas de código aberto (linhagem Phoenix / Unlimbited por detrás da Paraglider Hand)

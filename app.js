@@ -1049,11 +1049,12 @@ class ParameterEditor {
                     this.updateStatus('Failed to convert to GLB: ' + e.message, 'error');
                 }
             } else {
+                const assertMsg = this._scadAssertMessage(result);
                 const errMsg = result.error || (result.mergedOutputs || [])
                     .filter(m => m.stderr || m.error)
                     .map(m => m.stderr || m.error)
                     .join(' ') || 'No output generated';
-                this.updateStatus(errMsg.substring(0, 120), 'error');
+                this.updateStatus(assertMsg || String(errMsg).substring(0, 120), 'error');
                 console.error('OpenSCAD error:', result);
             }
 
@@ -1063,6 +1064,18 @@ class ParameterEditor {
         } finally {
             this.showLoading(false);
         }
+    }
+
+    // A model that checks its own dimensional relationships stops with
+    // `assert(cond, "message")` when a combination of measurements cannot be
+    // built. OpenSCAD then writes no output file, and the generic failure
+    // ("Failed to read output file") hides the reason. Pull the model's own
+    // message out of stderr so the user sees what to change.
+    _scadAssertMessage(result) {
+        const text = ((result && result.mergedOutputs) || [])
+            .map(m => m.stderr || '').join('\n');
+        const m = text.match(/Assertion '[\s\S]*?' failed: "([\s\S]*?)"(?: in file|\s*$)/m);
+        return m ? `Model cannot be built with these values: ${m[1]}`.substring(0, 300) : '';
     }
 
     // ── 3MF → GLB pipeline ────────────────────────────────────────────────────
@@ -1688,10 +1701,10 @@ class ParameterEditor {
                 if (result.outputs && result.outputs.length > 0) {
                     resolve(result.outputs[0][1]); // Uint8Array, NOT base64
                 } else {
-                    const errMsg = result.error || (result.mergedOutputs || [])
+                    const errMsg = this._scadAssertMessage(result) || result.error || (result.mergedOutputs || [])
                         .filter(m => m.stderr || m.error).map(m => m.stderr || m.error).join(' ')
                         || 'No output generated';
-                    reject(new Error(String(errMsg).substring(0, 160)));
+                    reject(new Error(String(errMsg).substring(0, 300)));
                 }
             };
             worker.onerror = (err) => { clearTimeout(timeout); worker.terminate(); reject(err); };

@@ -10,6 +10,13 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v16.0.0 — 2026-11-29
+
+feat: new model **PEC HAND** (`pec_hand`) — Pedro Candeias' parametric, body-powered, tendon-driven upper-limb prosthesis prototype (github.com/pedrocandeias/pechand, v0.40.1). `models/active/pec_hand/pechand.scad` is an unmodified copy of the upstream file; `pec_hand.scad` wraps it with the canonical anthropometric parameters (`palm_breadth_mm`, `palm_length_mm`, the five digit lengths, `wrist_circumference_mm`, `*_base_length_mm`), so profile baselines and AI sizing fill it like the other models. Also exposed: side (UI laterality), limb-level variant (wrist / elbow / transhumeral / shoulder), residual palm length, forearm length, pin type, experimental servo drive, printer bed size, pose, exploded view and print layout.
+feat: PEC HAND per-part export — 17 groups (palm, cover, ten digit segments, arm shells, tensioner, pins, flexible pads, fit-test coupon) in print orientation at export mesh resolution; every group exists in all four variants.
+feat: when a model stops on its own `assert()`, the preview and export status now show the model's message ("Model cannot be built with these values: …") instead of "Failed to read output file". PEC HAND checks its dimensional relationships and refuses combinations it cannot build.
+docs: README (EN/PT) model table, project tree and credits list PEC HAND; `models/active/pec_hand/README.md` records the upstream version, the derivations and how to update the copy.
+
 ## v15.0.0 — 2026-10-26
 
 feat: admin panel "Models" tab — add parametric OpenSCAD models without a deploy or restart. Upload the main .scad + dependencies (.scad/.stl/.dxf/.svg, 5 MB each); parameters are read automatically from the OpenSCAD Customizer annotations (groups, ranges, dropdowns, booleans, colours, captions) and refined in a form (EN/PT labels, captions, help, options, laterality), with an Advanced (JSON) mode for the full definition (parts, exportLayout, renderCall…). Models start as drafts visible only to admins; publish when ready.

@@ -2560,6 +2560,532 @@
           "group": "Colors"
         }
       ]
+    },
+    {
+      "id": "pec_hand",
+      "renderBackend": "manifold",
+      "exportLayout": {
+        "print_layout": true,
+        "export_quality": true
+      },
+      "name": "PEC HAND",
+      "name_pt": "PEC HAND",
+      "description": "PEC HAND by Pedro Candeias (github.com/pedrocandeias/pechand) — an open-source, body-powered, tendon-driven upper-limb prosthesis prototype written from scratch in OpenSCAD for FDM printing. It is sized from measurements rather than by scaling a fixed mesh, so pins, clearances and wall thicknesses stay printable at every hand size, and it refuses to build when a dimensional relationship cannot be met. Four limb-level variants: wrist-powered gauntlet, elbow-powered forearm and cuff, transhumeral with an artificial elbow, and shoulder. The platform wraps the unmodified upstream model with the canonical anthropometric parameters. Experimental bench prototype: not fitted, load-tested or clinically assessed; not a medical device.",
+      "description_pt": "PEC HAND, de Pedro Candeias (github.com/pedrocandeias/pechand) — protótipo de prótese de membro superior de código aberto, acionado pelo corpo e por tendões, escrito de raiz em OpenSCAD para impressão FDM. É dimensionado a partir de medidas e não pela escala de uma malha fixa, pelo que pinos, folgas e espessuras de parede se mantêm imprimíveis em todos os tamanhos de mão, e recusa-se a construir quando uma relação dimensional não pode ser cumprida. Quatro variantes por nível do membro: braçadeira acionada pelo pulso, antebraço e manga acionados pelo cotovelo, transumeral com cotovelo artificial, e ombro. A plataforma envolve o modelo original, sem alterações, com os parâmetros antropométricos canónicos. Protótipo experimental de bancada: não foi ajustado a ninguém, ensaiado em carga nem avaliado clinicamente; não é um dispositivo médico.",
+      "file": "active/pec_hand/pec_hand.scad",
+      "limb": "arm",
+      "aiGuidance": "Canonical fields: palm_breadth_mm (knuckle-to-knuckle; sets palm width, digit widths follow it), palm_length_mm (wrist hinge axis to the index/middle knuckle line), index/middle/ring/pinky_finger_length_mm and thumb_length_mm (absolute MCP crease-to-tip; the two printed segments together) and wrist_circumference_mm (maps to wrist.circumference_mm; sets wrist and forearm section width and thickness). This model does not scale a mesh: it rebuilds every part and stops with an error when a dimensional relationship fails, so keep the hand anatomically consistent — middle longest, pinky shortest, index≈ring, and wrist_circumference_mm about 2.0–2.2 × palm_breadth_mm (never below about 1.6 ×, and at least 150 mm when servo_drive is on): in the wrist variant a thin wrist under a large hand cannot produce the tendon travel the fingers need. Each printed segment needs about 25 mm, hence the lower limits; this design does not reach small children's hands. *_base_length_mm is the proximal segment length (maps to digits.<finger>.proximal_length_mm): leave 0 (automatic, about half of the digit) unless the patient's proximal phalanx length is known. residual_palm_length_mm is the length of residual palm distal of the wrist that sits inside the palm shell — set it from the patient description when given, otherwise leave the default. arm_style follows the level of the residual limb: wrist (mobile wrist, partial hand), elbow (forearm and elbow, no wrist), humeral (residual upper arm, no elbow), shoulder (no residual arm) — change it only when the description states the level. forearm_length_mm applies to the elbow, humeral and shoulder variants only and is limited by the printer bed. Leave pose, pin_style, servo_drive, the view options and build_plate_mm at their defaults unless the request clearly implies a change.",
+      "dependencies": [
+        {
+          "url": "active/pec_hand/pechand.scad",
+          "path": "pechand.scad"
+        }
+      ],
+      "parts": [
+        {
+          "id": "palm",
+          "name": "Palm",
+          "name_pt": "Palma",
+          "toggles": [
+            "export_palm"
+          ]
+        },
+        {
+          "id": "palm_cover",
+          "name": "Palm cover",
+          "name_pt": "Tampa da palma",
+          "toggles": [
+            "export_palm_cover"
+          ]
+        },
+        {
+          "id": "index_prox",
+          "name": "Index finger — proximal",
+          "name_pt": "Indicador — proximal",
+          "toggles": [
+            "export_index_prox"
+          ]
+        },
+        {
+          "id": "index_dist",
+          "name": "Index finger — distal",
+          "name_pt": "Indicador — distal",
+          "toggles": [
+            "export_index_dist"
+          ]
+        },
+        {
+          "id": "middle_prox",
+          "name": "Middle finger — proximal",
+          "name_pt": "Médio — proximal",
+          "toggles": [
+            "export_middle_prox"
+          ]
+        },
+        {
+          "id": "middle_dist",
+          "name": "Middle finger — distal",
+          "name_pt": "Médio — distal",
+          "toggles": [
+            "export_middle_dist"
+          ]
+        },
+        {
+          "id": "ring_prox",
+          "name": "Ring finger — proximal",
+          "name_pt": "Anelar — proximal",
+          "toggles": [
+            "export_ring_prox"
+          ]
+        },
+        {
+          "id": "ring_dist",
+          "name": "Ring finger — distal",
+          "name_pt": "Anelar — distal",
+          "toggles": [
+            "export_ring_dist"
+          ]
+        },
+        {
+          "id": "little_prox",
+          "name": "Little finger — proximal",
+          "name_pt": "Mindinho — proximal",
+          "toggles": [
+            "export_little_prox"
+          ]
+        },
+        {
+          "id": "little_dist",
+          "name": "Little finger — distal",
+          "name_pt": "Mindinho — distal",
+          "toggles": [
+            "export_little_dist"
+          ]
+        },
+        {
+          "id": "thumb_prox",
+          "name": "Thumb — proximal",
+          "name_pt": "Polegar — proximal",
+          "toggles": [
+            "export_thumb_prox"
+          ]
+        },
+        {
+          "id": "thumb_dist",
+          "name": "Thumb — distal",
+          "name_pt": "Polegar — distal",
+          "toggles": [
+            "export_thumb_dist"
+          ]
+        },
+        {
+          "id": "arm",
+          "name": "Arm shells (gauntlet or cuff, forearm, shoulder cap)",
+          "name_pt": "Carcaças do braço (braçadeira ou manga, antebraço, ombreira)",
+          "toggles": [
+            "export_arm"
+          ]
+        },
+        {
+          "id": "actuation",
+          "name": "Tensioner / tendon carriage / servo pod",
+          "name_pt": "Tensor / carro dos tendões / módulo de servos",
+          "toggles": [
+            "export_actuation"
+          ]
+        },
+        {
+          "id": "pins",
+          "name": "Hinge pins (set)",
+          "name_pt": "Pinos das charneiras (conjunto)",
+          "toggles": [
+            "export_pins"
+          ]
+        },
+        {
+          "id": "pads",
+          "name": "Grip pads — flexible material (set)",
+          "name_pt": "Almofadas de preensão — material flexível (conjunto)",
+          "toggles": [
+            "export_pads"
+          ]
+        },
+        {
+          "id": "coupon",
+          "name": "Fit-test coupon",
+          "name_pt": "Provete de teste de folgas",
+          "toggles": [
+            "export_coupon"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "side",
+          "role": "laterality",
+          "type": "enum",
+          "initial": "right",
+          "options": [
+            {
+              "label": "Right",
+              "value": "right"
+            },
+            {
+              "label": "Left",
+              "value": "left"
+            }
+          ],
+          "caption": "Side of the body the device is built for — Left mirrors the whole model",
+          "label_pt": "Lado",
+          "caption_pt": "Lado do corpo para o qual o dispositivo é construído — Esquerdo espelha todo o modelo",
+          "help": "Objective: choose a right or a left device. Outcome: 'Left' mirrors every part, including the print layout. Match it to the patient's affected side — a part printed for the wrong side will not fit.",
+          "help_pt": "Objetivo: escolher um dispositivo direito ou esquerdo. Resultado: 'Left' espelha todas as peças, incluindo a disposição de impressão. Faça corresponder ao lado afetado do paciente — uma peça impressa para o lado errado não encaixa.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "arm_style",
+          "type": "enum",
+          "initial": "wrist",
+          "options": [
+            {
+              "label": "Wrist-powered (partial hand, mobile wrist)",
+              "value": "wrist"
+            },
+            {
+              "label": "Elbow-powered (forearm, no wrist)",
+              "value": "elbow"
+            },
+            {
+              "label": "Transhumeral (upper arm, no elbow)",
+              "value": "humeral"
+            },
+            {
+              "label": "Shoulder (no residual arm)",
+              "value": "shoulder"
+            }
+          ],
+          "caption": "Limb-level variant: what suspends the device and what drives the fingers",
+          "label_pt": "Variante (nível do membro)",
+          "caption_pt": "Variante por nível do membro: o que suspende o dispositivo e o que aciona os dedos",
+          "help": "Objective: match the device to the level of the residual limb. Outcome: wrist = gauntlet on the forearm, fingers closed by wrist flexion; elbow = forearm shell fixed to the palm and an upper-arm cuff, fingers closed by elbow flexion; humeral = artificial elbow pinned at an angle, fingers closed by a harness cable; shoulder = as humeral plus a shoulder cap. The harness is described upstream, not designed, and the shoulder cap follows an assumed shoulder.",
+          "help_pt": "Objetivo: adequar o dispositivo ao nível do membro residual. Resultado: wrist = braçadeira no antebraço, dedos fechados pela flexão do pulso; elbow = carcaça de antebraço fixa à palma e manga no braço, dedos fechados pela flexão do cotovelo; humeral = cotovelo artificial fixo por pino num ângulo, dedos fechados por um cabo de arnês; shoulder = como humeral, com uma ombreira. O arnês está descrito no projeto original, não desenhado, e a ombreira segue um ombro assumido.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "palm_breadth_mm",
+          "type": "number",
+          "initial": 72,
+          "min": 70,
+          "max": 110,
+          "step": 1,
+          "caption": "Knuckle-to-knuckle breadth (metacarpal) — sets the palm width; finger and thumb widths follow it (mm)",
+          "label_pt": "Largura da Palma (em mm)",
+          "caption_pt": "Largura entre os nós dos dedos (metacarpos) — define a largura da palma; as larguras dos dedos e do polegar acompanham-na (mm)",
+          "help": "Objective: size the hand across the knuckles. Outcome: the palm takes this width and the digits widen in proportion; digit thickness and the printed pins follow, within the limits the hinges allow. Unlike the mesh-based models, nothing else is scaled: lengths come from their own measurements. 70 mm is the narrowest hand the hinge ears allow.",
+          "help_pt": "Objetivo: dimensionar a mão ao nível dos nós dos dedos. Resultado: a palma assume esta largura e os dedos alargam em proporção; a espessura dos dedos e os pinos impressos acompanham, dentro dos limites que as charneiras permitem. Ao contrário dos modelos baseados em malhas, nada mais é escalado: os comprimentos vêm das suas próprias medidas. 70 mm é a mão mais estreita que as orelhas das charneiras permitem.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "palm_length_mm",
+          "type": "number",
+          "initial": 90,
+          "min": 80,
+          "max": 120,
+          "step": 1,
+          "caption": "Wrist hinge axis to the index/middle knuckle line (mm)",
+          "label_pt": "Comprimento da Palma (em mm)",
+          "caption_pt": "Do eixo da charneira do pulso à linha dos nós do indicador e do médio (mm)",
+          "help": "Objective: set the length of the palm shell from the wrist axis to the knuckles. Outcome: a longer palm moves the knuckle row and the thumb base distally. The solid knuckle block needs part of this length, which limits how deep the cavity for a residual palm can be.",
+          "help_pt": "Objetivo: definir o comprimento da carcaça da palma, do eixo do pulso aos nós dos dedos. Resultado: uma palma mais comprida desloca a fila dos nós e a base do polegar no sentido distal. O bloco maciço dos nós precisa de parte deste comprimento, o que limita a profundidade da cavidade para uma palma residual.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "middle_finger_length_mm",
+          "type": "number",
+          "initial": 90,
+          "min": 60,
+          "max": 115,
+          "step": 1,
+          "caption": "Middle finger MCP crease to tip — the two printed segments together (mm)",
+          "label_pt": "Comprimento do Dedo Médio (em mm)",
+          "caption_pt": "Dobra MCP à ponta do dedo médio — os dois segmentos impressos em conjunto (mm)",
+          "help": "Objective: set the total length of the middle finger from the knuckle to the tip. Outcome: the proximal and distal segments grow or shrink together, keeping PEC HAND's proportion unless a segment length is set in \"Segment split\". The model needs at least about 25 mm per segment, which sets the lower limit.",
+          "help_pt": "Objetivo: definir o comprimento total do dedo médio, do nó à ponta. Resultado: os segmentos proximal e distal aumentam ou diminuem em conjunto, mantendo a proporção do PEC HAND, salvo se for definido um comprimento de segmento em \"Segment split\". O modelo precisa de cerca de 25 mm por segmento, o que fixa o limite inferior.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "index_finger_length_mm",
+          "type": "number",
+          "initial": 82,
+          "min": 56,
+          "max": 110,
+          "step": 1,
+          "caption": "Index finger MCP crease to tip — the two printed segments together (mm)",
+          "label_pt": "Comprimento do Dedo Indicador (em mm)",
+          "caption_pt": "Dobra MCP à ponta do dedo indicador — os dois segmentos impressos em conjunto (mm)",
+          "help": "Objective: set the total length of the index finger from the knuckle to the tip. Outcome: the proximal and distal segments grow or shrink together, keeping PEC HAND's proportion unless a segment length is set in \"Segment split\". The model needs at least about 25 mm per segment, which sets the lower limit.",
+          "help_pt": "Objetivo: definir o comprimento total do dedo indicador, do nó à ponta. Resultado: os segmentos proximal e distal aumentam ou diminuem em conjunto, mantendo a proporção do PEC HAND, salvo se for definido um comprimento de segmento em \"Segment split\". O modelo precisa de cerca de 25 mm por segmento, o que fixa o limite inferior.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "ring_finger_length_mm",
+          "type": "number",
+          "initial": 84,
+          "min": 56,
+          "max": 110,
+          "step": 1,
+          "caption": "Ring finger MCP crease to tip — the two printed segments together (mm)",
+          "label_pt": "Comprimento do Dedo Anelar (em mm)",
+          "caption_pt": "Dobra MCP à ponta do dedo anelar — os dois segmentos impressos em conjunto (mm)",
+          "help": "Objective: set the total length of the ring finger from the knuckle to the tip. Outcome: the proximal and distal segments grow or shrink together, keeping PEC HAND's proportion unless a segment length is set in \"Segment split\". The model needs at least about 25 mm per segment, which sets the lower limit.",
+          "help_pt": "Objetivo: definir o comprimento total do dedo anelar, do nó à ponta. Resultado: os segmentos proximal e distal aumentam ou diminuem em conjunto, mantendo a proporção do PEC HAND, salvo se for definido um comprimento de segmento em \"Segment split\". O modelo precisa de cerca de 25 mm por segmento, o que fixa o limite inferior.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "pinky_finger_length_mm",
+          "type": "number",
+          "initial": 66,
+          "min": 52,
+          "max": 85,
+          "step": 1,
+          "caption": "Little finger MCP crease to tip — the two printed segments together (mm)",
+          "label_pt": "Comprimento do Dedo Mindinho (em mm)",
+          "caption_pt": "Dobra MCP à ponta do dedo mindinho — os dois segmentos impressos em conjunto (mm)",
+          "help": "Objective: set the total length of the little finger from the knuckle to the tip. Outcome: the proximal and distal segments grow or shrink together, keeping PEC HAND's proportion unless a segment length is set in \"Segment split\". The model needs at least about 25 mm per segment, which sets the lower limit.",
+          "help_pt": "Objetivo: definir o comprimento total do dedo mindinho, do nó à ponta. Resultado: os segmentos proximal e distal aumentam ou diminuem em conjunto, mantendo a proporção do PEC HAND, salvo se for definido um comprimento de segmento em \"Segment split\". O modelo precisa de cerca de 25 mm por segmento, o que fixa o limite inferior.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "thumb_length_mm",
+          "type": "number",
+          "initial": 68,
+          "min": 54,
+          "max": 90,
+          "step": 1,
+          "caption": "Thumb MCP crease to tip — the two printed segments together (mm)",
+          "label_pt": "Comprimento do Polegar (em mm)",
+          "caption_pt": "Dobra MCP à ponta do polegar — os dois segmentos impressos em conjunto (mm)",
+          "help": "Objective: set the total length of the thumb from the knuckle to the tip. Outcome: the proximal and distal segments grow or shrink together, keeping PEC HAND's proportion unless a segment length is set in \"Segment split\". The model needs at least about 25 mm per segment, which sets the lower limit.",
+          "help_pt": "Objetivo: definir o comprimento total do polegar, do nó à ponta. Resultado: os segmentos proximal e distal aumentam ou diminuem em conjunto, mantendo a proporção do PEC HAND, salvo se for definido um comprimento de segmento em \"Segment split\". O modelo precisa de cerca de 25 mm por segmento, o que fixa o limite inferior.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "wrist_circumference_mm",
+          "type": "number",
+          "initial": 155,
+          "min": 135,
+          "max": 260,
+          "step": 1,
+          "caption": "Circumference of the limb at the wrist — sets the width and thickness of the wrist and forearm sections, in the native 58 × 40 mm proportion (mm)",
+          "label_pt": "Circunferência do Pulso (em mm)",
+          "caption_pt": "Circunferência do membro no pulso — define a largura e a espessura das secções do pulso e do antebraço, na proporção original de 58 × 40 mm (mm)",
+          "help": "Objective: fit the wrist hinge and the gauntlet to the limb — measure around the wrist with a tape. Outcome: the wrist and all forearm and upper-arm sections scale with circumference / 155; the wrist lugs and wrist pin follow within their limits. In the wrist-powered variant a thin wrist under a large hand cannot give the tendon travel the fingers need, and the model then stops with an error: keep it near twice the palm breadth.",
+          "help_pt": "Objetivo: ajustar a charneira do pulso e a braçadeira ao membro — meça à volta do pulso com uma fita. Resultado: o pulso e todas as secções do antebraço e do braço escalam com circunferência / 155; as orelhas e o pino do pulso acompanham dentro dos seus limites. Na variante acionada pelo pulso, um pulso fino sob uma mão grande não dá o curso de tendão de que os dedos precisam, e o modelo pára com erro: mantenha-a perto do dobro da largura da palma.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "residual_palm_length_mm",
+          "type": "number",
+          "initial": 42,
+          "min": 20,
+          "max": 70,
+          "step": 1,
+          "caption": "Length of the residual palm distal of the wrist axis = depth of the cavity in the palm shell. No platform import: measure from the wrist crease to the end of the residual hand (mm)",
+          "label_pt": "Comprimento da Palma Residual (em mm)",
+          "caption_pt": "Comprimento da palma residual para lá do eixo do pulso = profundidade da cavidade na carcaça da palma. Sem importação na plataforma: meça da prega do pulso ao fim da mão residual (mm)",
+          "help": "Objective: make room in the palm shell for the patient's residual hand. Outcome: the cavity is made this deep, plus the liner. It is limited automatically so that it does not reach into the solid knuckle block (about palm length minus 38 mm); the limit is reported in the render log.",
+          "help_pt": "Objetivo: dar espaço na carcaça da palma à mão residual do paciente. Resultado: a cavidade fica com esta profundidade, mais o forro. É limitada automaticamente para não entrar no bloco maciço dos nós (cerca do comprimento da palma menos 38 mm); o limite é indicado no registo da renderização.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "forearm_length_mm",
+          "type": "number",
+          "initial": 175,
+          "min": 160,
+          "max": 260,
+          "step": 1,
+          "caption": "Elbow, transhumeral and shoulder variants only: wrist position of the hand to the elbow axis. No platform import: measure from the wrist crease to the elbow crease. Limited to about the printer bed size minus 45 mm, because the forearm part prints in one piece (mm)",
+          "label_pt": "Comprimento do Antebraço (em mm)",
+          "caption_pt": "Só nas variantes cotovelo, transumeral e ombro: da posição do pulso da mão ao eixo do cotovelo. Sem importação na plataforma: meça da prega do pulso à prega do cotovelo. Limitado a cerca do tamanho da mesa da impressora menos 45 mm, porque a peça do antebraço é impressa inteira (mm)",
+          "help": "Objective: place the elbow hinge. Outcome: the forearm part is made this long. It prints in one piece, so on a 220 mm bed it stops at about 175–185 mm; raise the printer bed size under Hardware for a longer forearm. Has no effect on the wrist-powered variant.",
+          "help_pt": "Objetivo: posicionar a charneira do cotovelo. Resultado: a peça do antebraço fica com este comprimento. É impressa inteira, pelo que numa mesa de 220 mm pára em cerca de 175–185 mm; aumente o tamanho da mesa em Ferragens para um antebraço mais comprido. Não tem efeito na variante acionada pelo pulso.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "index_base_length_mm",
+          "type": "number",
+          "initial": 0,
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "caption": "Index — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
+          "label_pt": "Indicador — segmento proximal (em mm)",
+          "caption_pt": "Indicador — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "group": "Segment split"
+        },
+        {
+          "name": "middle_base_length_mm",
+          "type": "number",
+          "initial": 0,
+          "min": 0,
+          "max": 65,
+          "step": 1,
+          "caption": "Middle — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
+          "label_pt": "Médio — segmento proximal (em mm)",
+          "caption_pt": "Médio — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "group": "Segment split"
+        },
+        {
+          "name": "ring_base_length_mm",
+          "type": "number",
+          "initial": 0,
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "caption": "Ring — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
+          "label_pt": "Anelar — segmento proximal (em mm)",
+          "caption_pt": "Anelar — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "group": "Segment split"
+        },
+        {
+          "name": "pinky_base_length_mm",
+          "type": "number",
+          "initial": 0,
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "caption": "Little — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
+          "label_pt": "Mindinho — segmento proximal (em mm)",
+          "caption_pt": "Mindinho — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "group": "Segment split"
+        },
+        {
+          "name": "thumb_base_length_mm",
+          "type": "number",
+          "initial": 0,
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "caption": "Thumb — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
+          "label_pt": "Polegar — segmento proximal (em mm)",
+          "caption_pt": "Polegar — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "group": "Segment split"
+        },
+        {
+          "name": "pin_style",
+          "type": "enum",
+          "initial": "snap",
+          "options": [
+            {
+              "label": "Printed snap pins",
+              "value": "snap"
+            },
+            {
+              "label": "Metal rods",
+              "value": "rod"
+            }
+          ],
+          "caption": "Hinge pins: printed snap pins, or plain metal rods held by a tight hole",
+          "label_pt": "Tipo de Pino",
+          "caption_pt": "Pinos das charneiras: pinos de encaixe impressos, ou varões metálicos lisos retidos por um furo justo",
+          "help": "Objective: choose how the joints are pinned. Outcome: snap = printed pins with a head and a split barbed tip, sized with the digits, no purchased parts; rod = holes for metal rod stock of the reference diameter.",
+          "help_pt": "Objetivo: escolher como as articulações são fixadas. Resultado: snap = pinos impressos com cabeça e ponta fendida com farpa, dimensionados com os dedos, sem peças compradas; rod = furos para varão metálico do diâmetro de referência.",
+          "group": "Hardware"
+        },
+        {
+          "name": "servo_drive",
+          "type": "boolean",
+          "initial": false,
+          "caption": "Experimental: covered pod for two servos, board and battery instead of the body-powered tensioner. Wrist-powered variant only",
+          "label_pt": "Acionamento por Servos",
+          "caption_pt": "Experimental: módulo coberto para dois servos, placa e bateria em vez do tensor acionado pelo corpo. Só na variante acionada pelo pulso",
+          "help": "Objective: preview the motorised version of the wrist variant. Outcome: the tensioner on the gauntlet is replaced by a pod for two micro servos, a controller board, a charger module and one 18650 cell. First geometry for assumed component sizes; ignored in the other variants. Needs a wrist circumference of about 150 mm or more.",
+          "help_pt": "Objetivo: pré-visualizar a versão motorizada da variante de pulso. Resultado: o tensor da braçadeira é substituído por um módulo para dois micro servos, placa de controlo, módulo de carga e uma célula 18650. Primeira geometria para dimensões de componentes assumidas; ignorado nas outras variantes. Precisa de uma circunferência de pulso de cerca de 150 mm ou mais.",
+          "group": "Hardware"
+        },
+        {
+          "name": "build_plate_mm",
+          "type": "number",
+          "initial": 220,
+          "min": 200,
+          "max": 400,
+          "step": 10,
+          "caption": "Printer bed size, X and Y — every part must fit on it (mm)",
+          "label_pt": "Mesa da Impressora (em mm)",
+          "caption_pt": "Tamanho da mesa da impressora, X e Y — todas as peças têm de caber (mm)",
+          "help": "Objective: tell the model how large a part it may make. Outcome: the model stops with an error when a part does not fit, and the forearm part of the elbow variants is limited to this size minus about 45 mm. It also sets the spacing of the plates in the print layout.",
+          "help_pt": "Objetivo: indicar ao modelo o tamanho máximo de uma peça. Resultado: o modelo pára com erro quando uma peça não cabe, e a peça do antebraço das variantes de cotovelo é limitada a este tamanho menos cerca de 45 mm. Define também o espaçamento das mesas na disposição de impressão.",
+          "group": "Hardware"
+        },
+        {
+          "name": "pose",
+          "type": "number",
+          "initial": 0,
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "caption": "Hand closure in the assembled view: 0 = open, 1 = closed (all joints at their flexion stop)",
+          "label_pt": "Pose (fecho da mão)",
+          "caption_pt": "Fecho da mão na vista montada: 0 = aberta, 1 = fechada (todas as articulações no batente de flexão)",
+          "help": "Objective: see the device move. Outcome: the digits flex and the driving joint (wrist or elbow) bends by the amount that produces that tendon travel. Display only: it does not change any printed part.",
+          "help_pt": "Objetivo: ver o dispositivo a mover-se. Resultado: os dedos fletem e a articulação motora (pulso ou cotovelo) dobra o necessário para produzir esse curso de tendão. Apenas visualização: não altera nenhuma peça impressa.",
+          "group": "Options"
+        },
+        {
+          "name": "show_aids",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show tendons (red), elastics (blue) and pins in the assembled view — never exported",
+          "label_pt": "Mostrar Tendões e Pinos",
+          "caption_pt": "Mostrar tendões (vermelho), elásticos (azul) e pinos na vista montada — nunca são exportados",
+          "help": "Objective: see how the device is strung. Outcome: the five tendons, the elastic return cords and the hinge pins are drawn in the assembled view. They are not part of the print layout or of any export.",
+          "help_pt": "Objetivo: ver como o dispositivo é montado com os cordões. Resultado: os cinco tendões, os elásticos de retorno e os pinos das charneiras são desenhados na vista montada. Não fazem parte da disposição de impressão nem de nenhuma exportação.",
+          "group": "Options"
+        },
+        {
+          "name": "exploded_view",
+          "type": "boolean",
+          "initial": false,
+          "caption": "Exploded view of the assembly",
+          "label_pt": "Vista Explodida",
+          "caption_pt": "Vista explodida da montagem",
+          "help": "Objective: see how the parts go together. Outcome: the parts are moved apart along their assembly directions. Display only.",
+          "help_pt": "Objetivo: ver como as peças se montam. Resultado: as peças são afastadas segundo as direções de montagem. Apenas visualização.",
+          "group": "Options"
+        },
+        {
+          "name": "print_layout",
+          "type": "boolean",
+          "initial": false,
+          "caption": "All parts flat on the print bed, in print orientation, instead of the assembled device",
+          "label_pt": "Layout de Impressão",
+          "caption_pt": "Todas as peças planas na mesa, na orientação de impressão, em vez do dispositivo montado",
+          "help": "Objective: switch between the assembled device and the printable plates. Outcome: turn on to see every part lying on its bed face — rigid parts, the tensioner, the flexible pads and the pins on separate plates. STL/3MF export always uses this layout.",
+          "help_pt": "Objetivo: alternar entre o dispositivo montado e as mesas de impressão. Resultado: ligue para ver cada peça assente na sua face de mesa — peças rígidas, tensor, almofadas flexíveis e pinos em mesas separadas. A exportação STL/3MF usa sempre esta disposição.",
+          "group": "Options"
+        },
+        {
+          "name": "export_quality",
+          "type": "boolean",
+          "initial": false,
+          "caption": "Preview at the finer export mesh resolution (slower). Exports always use it",
+          "label_pt": "Qualidade de Exportação",
+          "caption_pt": "Pré-visualizar com a resolução de malha fina da exportação (mais lento). As exportações usam-na sempre",
+          "help": "Objective: check the surfaces as they will be exported. Outcome: curves and lofted shells get more facets; rendering takes longer. Leave off while adjusting measurements.",
+          "help_pt": "Objetivo: verificar as superfícies tal como serão exportadas. Resultado: curvas e carcaças ganham mais facetas; a renderização demora mais. Deixe desligado enquanto ajusta medidas.",
+          "group": "Options"
+        }
+      ]
     }
   ]
 }
