@@ -543,7 +543,14 @@ body::before {
     height: 100%;
     transition: transform 0.3s ease;
 }
-.sel-model-card:hover .sel-model-thumb svg {
+.sel-model-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+.sel-model-card:hover .sel-model-thumb svg,
+.sel-model-card:hover .sel-model-thumb img {
     transform: scale(1.08);
 }
 
@@ -2729,11 +2736,11 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 <script type="module" src="./model-viewer.min.js"></script>
 <!-- ?v= cache-buster: bump to match package.json version on every release so
      returning browsers fetch fresh JS instead of a stale cached copy. -->
-<script src="translations.js?v=16.2.0"></script>
-<script src="i18n.js?v=16.2.0"></script>
-<script src="auth.js?v=16.2.0"></script>
-<script src="footer.js?v=16.2.0"></script>
-<script src="screens.js?v=16.2.0"></script>
-<script src="app.js?v=16.2.0"></script>
+<script src="translations.js?v=16.4.0"></script>
+<script src="i18n.js?v=16.4.0"></script>
+<script src="auth.js?v=16.4.0"></script>
+<script src="footer.js?v=16.4.0"></script>
+<script src="screens.js?v=16.4.0"></script>
+<script src="app.js?v=16.4.0"></script>
 </body>
 </html>

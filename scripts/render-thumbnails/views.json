@@ -1,0 +1,8 @@
+{
+  "_comment": "Every model is turned to the same pose — fingers +Y, thumb on +X, back of the hand up, a left hand — and seen from one camera. rotate = degrees about x,y,z applied first; defines = OpenSCAD -D overrides for the picture only.",
+  "pec_hand": { "rotate": [0, 0, 90], "defines": ["side=\"left\""] },
+  "flexy_beast": {},
+  "unlimbed_phoenix_hand": {},
+  "paraglider_hand": {},
+  "cyborg_beast": {}
+}

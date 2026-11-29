@@ -147,7 +147,11 @@ file names.
 **Repository (versioned with the code)**
 1. Place the `.scad` (+ deps) in `models/active/<id>/`
 2. Add an entry to `models/models-config.json`
-3. Deploy — no restart needed: `server/services/modelRegistry.js` re-reads the
+3. Optional card picture: add the model to `scripts/render-thumbnails/views.json` with the
+   rotation that puts it in the shared pose (left hand, fingers +Y, thumb +X, back up) and run `scripts/render-thumbnails/render.sh <id>`
+   (needs `openscad` + `blender`); it writes `thumbnail.webp` next to the model and sets
+   `thumbnail` in the config. Re-render when a model's look changes.
+4. Deploy — no restart needed: `server/services/modelRegistry.js` re-reads the
    file when it changes and is the single source for config validation, AI
    grounding and profile clamping.
 

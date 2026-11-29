@@ -120,10 +120,17 @@ const Screens = (() => {
                     'linear-gradient(160deg,#f5f5f4 0%,#e7e5e4 100%)',
                 ][i % 4];
                 const gid = `mg${i}`;
+                // A rendered picture when the model has one (models.thumbnail, made by
+                // scripts/render-thumbnails/); otherwise the drawn placeholder hand.
+                const thumbUrl = (typeof m.thumbnail === 'string' && /^[\w./-]+\.(webp|png|jpe?g)$/i.test(m.thumbnail) && !m.thumbnail.includes('..'))
+                    ? (m.assetBase || 'models/') + m.thumbnail : null;
+                const thumb = thumbUrl
+                    ? `<img src="${esc(thumbUrl)}" alt="${esc(m.name)}" loading="lazy" decoding="async">`
+                    : null;
                 return `
                 <div class="sel-model-card" data-model-id="${esc(m.id)}" role="button" tabindex="0" aria-label="Configure ${esc(m.name)}">
                     <div class="sel-model-thumb" style="background:${bg}">
-                        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        ${thumb || `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <defs>
                                 <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="${stops[0]}"/>
@@ -140,7 +147,7 @@ const Screens = (() => {
                             <line x1="82" y1="140" x2="139" y2="140" stroke="white" stroke-width="2.5" opacity="0.5"/>
                             <line x1="82" y1="152" x2="139" y2="152" stroke="white" stroke-width="2.5" opacity="0.5"/>
                             <line x1="82" y1="164" x2="139" y2="164" stroke="white" stroke-width="2.5" opacity="0.5"/>
-                        </svg>
+                        </svg>`}
                     </div>
                     <div class="sel-model-body">
                         <h3>

@@ -175,6 +175,8 @@ const definitionSchema = z.object({
     renderBackend: z.enum(['manifold', 'cgal']).optional(),
     exportLayout: z.record(z.any()).optional(),
     aiGuidance: z.string().max(4000).optional(),
+    // Card picture, relative to the model's asset base (scripts/render-thumbnails/ makes them)
+    thumbnail: z.string().max(200).regex(/^[\w./-]+\.(webp|png|jpe?g)$/i, 'Thumbnail must be a .webp, .png or .jpg path').refine(s => !s.includes('..'), { message: 'Thumbnail path may not contain ..' }).optional(),
     // "Learn more" links shown under the description (assembly guide, original project…)
     links: z.array(z.object({
         label: text(120),

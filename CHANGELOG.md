@@ -10,6 +10,12 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v16.4.0 — 2026-11-29
+
+feat: model cards show a rendered picture of each model instead of the drawn placeholder hand. All five are shown the same way — a left hand (PEC HAND, a right hand by default, is drawn left for its picture only), turned to the same pose and seen from one camera. Each picture is the model assembled at its defaults, in its own colours, rendered in Blender (Cycles) on a transparent background with a soft contact shadow, so the card background shows through. The placeholder stays for models without a picture.
+feat: `thumbnail` field in a model definition (path relative to the model's asset base; .webp/.png/.jpg).
+chore: `scripts/render-thumbnails/` (`render.sh`, `render.py`, `views.json`) — exports each repository model with OpenSCAD as a coloured 3MF and renders `models/active/<model>/thumbnail.webp`; `views.json` holds only what turns each model into the shared pose (rotation, picture-only parameter overrides); `PREVIEW=1` renders small PNGs to check the framing. Needs `openscad` and `blender`.
+
 ## v16.3.0 — 2026-11-29
 
 feat: Cyborg Beast "Learn more" link to its page on Enabling The Future.
