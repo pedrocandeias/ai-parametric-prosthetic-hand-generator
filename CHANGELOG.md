@@ -10,6 +10,10 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v16.5.0 — 2026-11-29
+
+feat: the button on the model cards says "Começar" / "Start" instead of "Começar Novo" / "Start New".
+
 ## v16.4.0 — 2026-11-29
 
 feat: model cards show a rendered picture of each model instead of the drawn placeholder hand. All five are shown the same way — a left hand (PEC HAND, a right hand by default, is drawn left for its picture only), turned to the same pose and seen from one camera. Each picture is the model assembled at its defaults, in its own colours, rendered in Blender (Cycles) on a transparent background with a soft contact shadow, so the card background shows through. The placeholder stays for models without a picture.

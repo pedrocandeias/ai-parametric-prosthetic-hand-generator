@@ -91,7 +91,7 @@ window.TRANSLATIONS = {
         // Dashboard / selection
         'dash.available': 'Available Models',
         'dash.saved': 'Saved Configurations',
-        'dash.startNew': 'Start New',
+        'dash.startNew': 'Start',
         'dash.loading': 'Loading models…',
         'dash.noModels': 'No models available.',
         'dash.loadFail': 'Failed to load models.',
@@ -561,7 +561,7 @@ window.TRANSLATIONS = {
         // Dashboard / selection
         'dash.available': 'Modelos Disponíveis',
         'dash.saved': 'Configurações Guardadas',
-        'dash.startNew': 'Começar Novo',
+        'dash.startNew': 'Começar',
         'dash.loading': 'A carregar modelos…',
         'dash.noModels': 'Nenhum modelo disponível.',
         'dash.loadFail': 'Falha ao carregar os modelos.',
