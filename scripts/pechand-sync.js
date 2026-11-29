@@ -1,0 +1,233 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * pechand-sync — keep models/active/pec_hand/pechand.scad in step with PEC HAND upstream.
+ *
+ *   node scripts/pechand-sync.js check            is there a newer pechand.scad upstream?
+ *   node scripts/pechand-sync.js update           copy it in, then verify the wrapper
+ *   node scripts/pechand-sync.js verify           verify the copy that is already here
+ *
+ *   node scripts/pechand-sync.js update --dry-run verify the upstream file, change nothing
+ *
+ * Source (default: GitHub main, i.e. what is published):
+ *   --local [dir]    use a local clone instead (default ../pechand, or $PECHAND_DIR)
+ *
+ * `check` exits 0 when the platform copy is the upstream file, 1 when upstream differs.
+ * `update` leaves the old file in place if the new one fails verification (use --force to
+ * keep the new file anyway, e.g. to adapt the wrapper to it).
+ *
+ * Verification needs the OpenSCAD CLI (`openscad` on PATH, or $OPENSCAD) and checks that
+ *   1. the wrapper at its defaults renders exactly what upstream renders at its defaults
+ *      (catches changed upstream defaults or reference dimensions),
+ *   2. every numeric parameter of the platform model builds at its minimum and maximum in
+ *      all four arm variants (catches new or tightened upstream assert()s),
+ *   3. the upstream modules the wrapper replaces or relies on are unchanged
+ *      (print_layout, part_print) — if they changed, the wrapper's layout needs a look.
+ *
+ * The state of the copy is recorded in models/active/pec_hand/upstream.json.
+ */
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { execFileSync, spawnSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const MODEL_DIR = path.join(ROOT, 'models/active/pec_hand');
+const COPY = path.join(MODEL_DIR, 'pechand.scad');
+const WRAPPER = path.join(MODEL_DIR, 'pec_hand.scad');
+const STATE = path.join(MODEL_DIR, 'upstream.json');
+const CONFIG = path.join(ROOT, 'models/models-config.json');
+const REPO = 'pedrocandeias/pechand';
+const UPSTREAM_PATH = 'openscad/pechand.scad';
+const WATCHED_MODULES = ['print_layout', 'part_print'];
+const ARM_STYLES = ['wrist', 'elbow', 'humeral', 'shoulder'];
+
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+const readState = () => (fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {});
+
+// Text of `module name(...) { ... }`, by brace matching from its header.
+function moduleSource(scad, name) {
+    const m = new RegExp(`^module ${name}\\s*\\(`, 'm').exec(scad);
+    if (!m) return null;
+    const open = scad.indexOf('{', m.index);
+    let depth = 0;
+    for (let i = open; i < scad.length; i++) {
+        if (scad[i] === '{') depth++;
+        else if (scad[i] === '}' && --depth === 0) return scad.slice(m.index, i + 1);
+    }
+    return null;
+}
+const moduleHashes = (scad) => Object.fromEntries(
+    WATCHED_MODULES.map(n => [n, (s => (s ? sha256(s).slice(0, 16) : null))(moduleSource(scad, n))]));
+
+// "## [0.41.0] - 2026-11-29" (upstream commit subjects and changelog headings)
+const versionOf = (text) => (/\[(\d+\.\d+\.\d+)\]/.exec(text || '') || [])[1] || null;
+
+async function fromGitHub() {
+    const get = async (url, asJson) => {
+        const r = await fetch(url, { headers: { 'User-Agent': 'pechand-sync', Accept: asJson ? 'application/vnd.github+json' : '*/*' } });
+        if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
+        return asJson ? r.json() : Buffer.from(await r.arrayBuffer());
+    };
+    const commits = await get(`https://api.github.com/repos/${REPO}/commits?path=${UPSTREAM_PATH}&per_page=1`, true);
+    const c = commits[0];
+    // fetch the file at that exact commit, so content and commit always agree
+    const content = await get(`https://raw.githubusercontent.com/${REPO}/${c.sha}/${UPSTREAM_PATH}`, false);
+    return {
+        content, source: `github:${REPO}@main`, commit: c.sha.slice(0, 7),
+        version: versionOf(c.commit.message), date: c.commit.committer.date.slice(0, 10), dirty: false,
+    };
+}
+
+function fromLocal(dir) {
+    const file = path.join(dir, UPSTREAM_PATH);
+    if (!fs.existsSync(file)) throw new Error(`No ${UPSTREAM_PATH} in ${dir}`);
+    const git = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' }).trim();
+    const [sha, subject, date] = git('log', '-1', '--format=%h%x00%s%x00%cs', '--', UPSTREAM_PATH).split('\0');
+    const dirty = git('status', '--porcelain', '--', UPSTREAM_PATH) !== '';
+    return { content: fs.readFileSync(file), source: `local:${dir}`, commit: sha, version: versionOf(subject), date, dirty };
+}
+
+function openscadBin() {
+    const bin = process.env.OPENSCAD || 'openscad';
+    const r = spawnSync(bin, ['--version'], { encoding: 'utf8' });
+    return r.error ? null : bin;
+}
+
+function render(bin, file, out, defines = [], format) {
+    const args = ['--backend', 'Manifold', '-o', out, ...(format ? ['--export-format', format] : []), file];
+    for (const d of defines) args.push('-D', d);
+    const r = spawnSync(bin, args, { encoding: 'utf8' });
+    const errors = (r.stderr || '').split('\n').filter(l => l.startsWith('ERROR'));
+    return { ok: r.status === 0 && !errors.length, error: errors[0] || (r.status ? `exit ${r.status}` : '') };
+}
+
+// Verify a candidate upstream file (Buffer) against the wrapper, in a temporary copy of the
+// model folder so nothing in the tree changes.
+function verify(candidate, bin) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pechand-sync-'));
+    const problems = [];
+    try {
+        fs.writeFileSync(path.join(tmp, 'pechand.scad'), candidate);
+        fs.copyFileSync(WRAPPER, path.join(tmp, 'pec_hand.scad'));
+        const wrapper = path.join(tmp, 'pec_hand.scad');
+
+        // 1. identity at the defaults
+        const a = path.join(tmp, 'wrapper.off'), b = path.join(tmp, 'upstream.off');
+        const ra = render(bin, wrapper, a), rb = render(bin, path.join(tmp, 'pechand.scad'), b);
+        if (!ra.ok || !rb.ok) problems.push(`default render failed: ${ra.error || rb.error}`);
+        else if (!fs.readFileSync(a).equals(fs.readFileSync(b))) {
+            problems.push('wrapper defaults no longer reproduce upstream defaults — an upstream default or reference dimension changed (compare the Customizer block with PW_REF_* and the overrides in pec_hand.scad)');
+        }
+        console.log(`  defaults identical to upstream: ${problems.length ? 'NO' : 'yes'}`);
+
+        // 2. parameter ranges: only the pins are built, the assert()s run on everything
+        const model = JSON.parse(fs.readFileSync(CONFIG, 'utf8')).models.find(m => m.id === 'pec_hand');
+        const quick = ['print_layout=true', ...model.parts.filter(p => p.id !== 'pins').map(p => `${p.toggles[0]}=false`)];
+        const numeric = model.parameters.filter(p => p.type === 'number' && p.name !== 'pose');
+        let runs = 0; const failed = [];
+        for (const style of ARM_STYLES) {
+            const cases = [[]];
+            for (const p of numeric) for (const v of [p.min, p.max]) cases.push([`${p.name}=${v}`]);
+            for (const c of cases) {
+                runs++;
+                const r = render(bin, wrapper, path.join(tmp, 'q.stl'), [...quick, `arm_style="${style}"`, ...c], 'binstl');
+                if (!r.ok) failed.push(`${style} ${c[0] || '(defaults)'}: ${r.error.replace(/ in file.*/, '').slice(0, 200)}`);
+            }
+        }
+        console.log(`  parameter limits: ${runs - failed.length}/${runs} build`);
+        for (const f of failed) problems.push(`range check — ${f}`);
+    } finally {
+        fs.rmSync(tmp, { recursive: true, force: true });
+    }
+    return problems;
+}
+
+async function main() {
+    const argv = process.argv.slice(2);
+    const cmd = argv[0];
+    if (!['check', 'update', 'verify'].includes(cmd)) {
+        console.log('Usage: node scripts/pechand-sync.js check|update|verify [--local [dir]] [--dry-run] [--force]');
+        process.exit(2);
+    }
+    const force = argv.includes('--force');
+    const dryRun = argv.includes('--dry-run');
+    const li = argv.indexOf('--local');
+    const localDir = li >= 0
+        ? path.resolve(argv[li + 1] && !argv[li + 1].startsWith('--') ? argv[li + 1] : (process.env.PECHAND_DIR || path.join(ROOT, '../pechand')))
+        : null;
+
+    const state = readState();
+    const current = fs.readFileSync(COPY);
+    const currentSha = sha256(current);
+    console.log(`Platform copy: ${state.version ? 'v' + state.version : 'version not recorded'}${state.commit ? ' (' + state.commit + ')' : ''}  sha256 ${currentSha.slice(0, 12)}`);
+    if (state.sha256 && state.sha256 !== currentSha) {
+        console.log('  WARNING: pechand.scad differs from the recorded upstream copy — it was edited here. It must stay an unmodified copy.');
+    }
+
+    if (cmd === 'verify') {
+        const bin = openscadBin();
+        if (!bin) { console.error('OpenSCAD not found (set $OPENSCAD).'); process.exit(2); }
+        const problems = verify(current, bin);
+        for (const p of problems) console.log('  ✗ ' + p);
+        console.log(problems.length ? `${problems.length} problem(s).` : 'Wrapper and copy agree.');
+        process.exit(problems.length ? 1 : 0);
+    }
+
+    const up = localDir ? fromLocal(localDir) : await fromGitHub();
+    const upSha = sha256(up.content);
+    console.log(`Upstream     : ${up.version ? 'v' + up.version : 'version unknown'} (${up.commit}, ${up.date})  sha256 ${upSha.slice(0, 12)}  [${up.source}]`);
+    if (up.dirty) console.log('  NOTE: the local pechand.scad has uncommitted changes; the version and commit above describe the last commit, not this content.');
+
+    const same = upSha === currentSha;
+    const hashes = moduleHashes(up.content.toString('utf8'));
+    const record = () => fs.writeFileSync(STATE, JSON.stringify({
+        repository: `https://github.com/${REPO}`, path: UPSTREAM_PATH,
+        version: up.version, commit: up.dirty ? `${up.commit}+uncommitted` : up.commit, date: up.date,
+        sha256: upSha, watched_modules: hashes, synced_at: new Date().toISOString().slice(0, 10),
+    }, null, 2) + '\n');
+
+    if (same) {
+        console.log('Up to date: the platform copy is the upstream file.');
+        if (cmd === 'update' && (!state.sha256 || state.commit !== up.commit)) { record(); console.log('Recorded in upstream.json.'); }
+        return;
+    }
+
+    const lines = (b) => b.toString('utf8').split('\n').length;
+    console.log(`NEW VERSION upstream: ${lines(current)} → ${lines(up.content)} lines.`);
+    const changed = WATCHED_MODULES.filter(n => state.watched_modules && state.watched_modules[n] !== hashes[n]);
+    for (const n of changed) console.log(`  NOTE: upstream module ${n}() changed — compare it with the wrapper's print_layout() in pec_hand.scad.`);
+
+    if (cmd === 'check') {
+        console.log('Run `npm run pechand:update` to bring it in.');
+        process.exit(1);
+    }
+
+    // update
+    const bin = openscadBin();
+    let problems = [];
+    if (!bin) console.log('  WARNING: OpenSCAD not found (set $OPENSCAD) — copying WITHOUT verification.');
+    else {
+        console.log('Verifying the new file against the wrapper…');
+        problems = verify(up.content, bin);
+        for (const p of problems) console.log('  ✗ ' + p);
+    }
+    if (problems.length && !force && !dryRun) {
+        console.log(`\nNOT updated: ${problems.length} problem(s). The wrapper (pec_hand.scad) or the ranges in models-config.json need adapting.\nRe-run with --force to copy the new file anyway and work on the wrapper.`);
+        process.exit(1);
+    }
+    if (dryRun) {
+        console.log(`\nDry run: nothing changed. ${problems.length ? problems.length + ' problem(s) to solve first.' : 'The new file passes; run without --dry-run to copy it.'}`);
+        process.exit(problems.length ? 1 : 0);
+    }
+    fs.writeFileSync(COPY, up.content);
+    record();
+    console.log(`\nUpdated pechand.scad to ${up.version ? 'v' + up.version : up.commit}${problems.length ? ' (FORCED, with problems above)' : ''}.`);
+    console.log('Next: add a CHANGELOG entry, bump package.json and the ?v= cache-busters, then commit and deploy (/cpd).');
+    process.exit(problems.length ? 1 : 0);
+}
+
+main().catch(e => { console.error('pechand-sync failed:', e.message); process.exit(2); });

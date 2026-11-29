@@ -1,19 +1,33 @@
 # PEC HAND (platform copy)
 
 - `pechand.scad` — **unmodified** copy of `openscad/pechand.scad` from
-  <https://github.com/pedrocandeias/pechand> (v0.40.1, commit `941e03b`). Do not edit it here.
+  <https://github.com/pedrocandeias/pechand>. Do not edit it here. Which upstream version it is
+  (version, commit, SHA-256) is recorded in `upstream.json`, written by the sync script.
 - `pec_hand.scad` — the platform wrapper: canonical anthropometric parameters, derivation of
   PEC HAND's native measurements, and a print layout whose part groups can be shown one by one.
 
-## Updating to a newer upstream version
+## Checking for and bringing in a newer upstream version
 
-1. Copy the new `openscad/pechand.scad` over `pechand.scad`.
-2. Check that the wrapper still renders the same as upstream at the defaults
-   (`openscad --backend Manifold -o a.off pec_hand.scad` against `pechand.scad`: the files
-   must be identical).
-3. If upstream changed a default, a reference dimension, `print_layout()` or the build-volume
-   sum in its `assert()`s, update the `PW_REF_*` values, the overrides and the layout in the
-   wrapper, and the `initial`/`min`/`max` values in `models/models-config.json`.
+```bash
+npm run pechand:check                               # is GitHub main newer than this copy? (exit 1 = yes)
+node scripts/pechand-sync.js check --local          # same, against a local clone (../pechand or $PECHAND_DIR)
+node scripts/pechand-sync.js update --dry-run       # verify the new file, change nothing
+npm run pechand:update                              # verify, copy, record in upstream.json
+npm run pechand:verify                              # verify the copy that is already here
+```
+
+`update` only copies the new file if it passes (needs the OpenSCAD CLI: `openscad` on PATH or
+`$OPENSCAD`):
+
+1. the wrapper at its defaults renders exactly what upstream renders at its defaults;
+2. every numeric parameter builds at its minimum and maximum in the four arm variants;
+3. it reports when upstream `print_layout()` or `part_print()` changed, because the wrapper
+   carries its own `print_layout()` with the same part positions.
+
+If it fails, upstream changed a default, a reference dimension or an `assert()`: adapt the
+`PW_REF_*` values, the overrides and the layout in the wrapper, and the `initial`/`min`/`max`
+values in `models/models-config.json` (`update --force` copies the file anyway to work on it).
+After an update: CHANGELOG entry, version bump, commit and deploy.
 
 ## What the wrapper derives
 

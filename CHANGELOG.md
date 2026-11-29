@@ -10,6 +10,13 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v16.1.0 — 2026-11-29
+
+feat: `scripts/pechand-sync.js` (`npm run pechand:check | pechand:update | pechand:verify`) — tells whether PEC HAND upstream (GitHub main, or a local clone with `--local`) has a newer `pechand.scad` than the platform copy, and brings it in only after verifying it against the wrapper: identical render at the defaults, every numeric parameter building at its limits in the four arm variants, and a notice when upstream `print_layout()`/`part_print()` changed. `--dry-run` verifies without copying.
+chore: `models/active/pec_hand/upstream.json` records the upstream version, commit and SHA-256 of the copy. The copy is upstream v0.39.0 (`0a74fb2`, the last commit that changed the file), not v0.40.1 as the v16.0.0 entry said (that was the repository version on the day).
+feat: PEC HAND updated to upstream v0.41.0 (`eae643b`) with the new sync tool. With upstream's new `auto_fit` off (its default) the geometry is unchanged; the phalanx-length and knuckle `assert()` messages now state the limit, which the status bar shows. The platform keeps doing the proportional fit in its wrapper.
+docs: PEC HAND model README describes the check/update procedure.
+
 ## v16.0.0 — 2026-11-29
 
 feat: new model **PEC HAND** (`pec_hand`) — Pedro Candeias' parametric, body-powered, tendon-driven upper-limb prosthesis prototype (github.com/pedrocandeias/pechand, v0.40.1). `models/active/pec_hand/pechand.scad` is an unmodified copy of the upstream file; `pec_hand.scad` wraps it with the canonical anthropometric parameters (`palm_breadth_mm`, `palm_length_mm`, the five digit lengths, `wrist_circumference_mm`, `*_base_length_mm`), so profile baselines and AI sizing fill it like the other models. Also exposed: side (UI laterality), limb-level variant (wrist / elbow / transhumeral / shoulder), residual palm length, forearm length, pin type, experimental servo drive, printer bed size, pose, exploded view and print layout.

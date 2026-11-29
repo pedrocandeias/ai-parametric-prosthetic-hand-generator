@@ -41,7 +41,7 @@
 
 /* [1. View and export] */
 // What to show
-view = "assembled"; // [assembled, exploded, section, print_layout, part, interference]
+view = "assembled"; // [assembled, exploded, section, print_layout, part, interference, none]
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = as humeral plus a shoulder cap on a free hinge; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
@@ -56,10 +56,14 @@ show_aids = true;
 explode = 28;
 // Digit whose mid-plane is used by the section view (0 = index ... 4 = thumb)
 section_digit = 1; // [0:4]
+// Print layout: -1 = all plates side by side; 0 = hand, 1 = arm shell and drive, 2 = pads and pins, 3 = forearm part, 4 = shoulder cap (that plate alone, at the origin)
+layout_plate = -1; // [-1:1:4]
 // Interference view: include the thumb/index pair (they meet by design at the pinch pose)
 interference_pinch_pair = true;
 
 /* [2. Hand — user measurements] */
+// Automatic fit: true = the values that are not measurements follow the measured palm and wrist (see "Automatic fit" in docs/pechand-reference.md); false = every value is used as given
+auto_fit = false;
 // "right" or "left"
 side = "right"; // [right, left]
 // Wrist hinge axis to index/middle knuckle axis
@@ -332,7 +336,16 @@ digit_names = ["index", "middle", "ring", "little", "thumb"];
 // ===========================================================================
 dL1 = concat(finger_prox_len, [thumb_prox_len]);
 dL2 = concat(finger_dist_len, [thumb_dist_len]);
-dW = concat(finger_width, [thumb_width]);
+// Automatic fit (auto_fit): the reference hand has a palm 72 mm wide and 90 mm long, 14.5 mm thick
+// fingers and the reference wrist. Values that are not measurements are scaled from it.
+// digit widths fill the knuckle row of the palm in the proportions given; a finger that would fall below 14 mm stays at 14
+fit_w0 = (palm_width - 3 * finger_gap - 0.5) / (finger_width[0] + finger_width[1] + finger_width[2] + finger_width[3]);
+fit_lo = [for (w = finger_width) if (w * fit_w0 < 14) w];
+fit_w = !auto_fit ? 1 : (palm_width - 3 * finger_gap - 0.5 - 14 * len(fit_lo))
+                        / (finger_width[0] + finger_width[1] + finger_width[2] + finger_width[3] - (len(fit_lo) > 0 ? fit_lo * [for (w = fit_lo) 1] : 0));
+fit_l = auto_fit ? palm_len / 90 : 1;                    // thumb position follows the palm length
+fit_t = auto_fit ? max(1, max(concat(finger_thick, [thumb_thick])) / 15) : 1;   // palm thickness follows the thickest digit
+dW = [for (w = concat(finger_width, [thumb_width])) auto_fit ? max(14, w * fit_w) : w];
 dT = concat(finger_thick, [thumb_thick]);
 // Printed finger pins follow the digits: the factor is the smallest ratio of any digit's width or
 // thickness to the reference digits, limited to pin_fit_min..pin_fit_max. Rod pins are stock
@@ -394,17 +407,30 @@ tendon_lip = 0.8;                                        // thickness of the lip
 Re_max = max([for (i = [0:3]) dRe[i]]);
 zfA = wrist_thick / 2 + pad_t + palm_dorsal_t;           // facet height, wrist end
 zfB = mcp_axis_z + Re_max + knuckle_cover;               // facet height, knuckles
-z_cut = zfB - palm_thick;                                // palm bed plane
+palm_thick_e = palm_thick * fit_t;
+z_cut = zfB - palm_thick_e;                              // palm bed plane
+// wide wrist: the lugs grow, so the limb sections and what sits on the shell move proximally with them
+sec_shift = auto_fit ? max(0, 1.5 * (lug_r - lug_r_ref)) : 0;
+fa_sections = [for (q = forearm_sections) [q[0] + sec_shift, q[1], q[2], q[3]]];
+up_sections = [for (q = upper_sections) [q[0] + sec_shift, q[1], q[2], q[3]]];
+act_off = act_deck_offset + sec_shift;
+tray_off = servo_tray_offset + sec_shift;
+// shoulder cap follows the upper arm (reference: last upper-arm section 92 mm thick)
+fit_arm = auto_fit ? max(1, upper_sections[len(upper_sections) - 1][2] / 92) : 1;
+sh_ap = shoulder_cap_ap * fit_arm;
+sh_depth = min(shoulder_cap_depth * fit_arm, build_volume[2]);
 palm_x0 = 7;                                             // palm shell starts here
 palm_under = 8;                                          // virtual depth below z_cut
 ramp_x0 = palm_len - knuckle_ramp_len;                    // the dorsal facet ends and the knuckle ramp starts here
 facet_ang = atan((zfA - palm_back_z) / (ramp_x0 - palm_x0));
-cav_end = stump_len + pad_t;
+stump_e = stump_len;                                     // a measurement: never changed by the automatic fit
+cav_end = stump_e + pad_t;
+thumb_x_e = auto_fit ? max(cav_end + 12, min(palm_len - 20, thumb_pos_x * fit_l)) : thumb_pos_x;
 edge_r = 1.2;                                            // rim radius on lugs and hinge arms (skin-facing edges)
 lug_blend_len = 26;                                      // length over which the wrist lugs fade into the palm wall
 thenar_r0 = 4;                                           // radius of the thumb mound at its proximal end
 thenar_z0 = z_cut + 5 + strap_t + thenar_r0 + 1.5;          // proximal end passes above the strap slot
-thenar_len = thumb_pos_x + 6 - (palm_x0 + 20);            // mound runs back to just distal of the wrist lug
+thenar_len = thumb_x_e + 6 - (palm_x0 + 20);            // mound runs back to just distal of the wrist lug
 cover_pinch = 0.66;                                      // tendon exits under the cover are drawn in towards the centre line
 palm_run = 12;                                           // level tendon run in block
 palm_rise = 14;                                          // rising tendon run in block
@@ -416,7 +442,7 @@ fl_rim = 5;                                              // fairlead rim length
 fl_slot = [2, 0, -1, -2, 1];                             // lateral slot per digit
 
 // Knuckle row layout
-knuckle_row = sum(finger_width) + 3 * finger_gap;
+knuckle_row = (dW[0] + dW[1] + dW[2] + dW[3]) + 3 * finger_gap;
 y_split = knuckle_row / 2 - dW[0] - finger_gap - dW[1] - finger_gap / 2;
 dyl = [finger_gap / 2 + dW[1] + finger_gap + dW[0] / 2,
        finger_gap / 2 + dW[1] / 2,
@@ -471,20 +497,20 @@ lock_tab_r = 4;
 // Shoulder hinge (shoulder variant): proximal of the upper-arm shell, axis parallel to the elbow axis.
 // The cap's arms run inside the shell's lugs. The cap is a saddle over the shoulder: a closed lateral
 // part with a floor that carries the arms, and a top band and two wings over the trunk.
-sh_n = len(upper_sections);
-ys_arm0 = upper_sections[sh_n - 1][1] / 2 + pad_t;       // inner face of the cap arms
+sh_n = len(up_sections);
+ys_arm0 = up_sections[sh_n - 1][1] / 2 + pad_t;       // inner face of the cap arms
 ys_lug0 = ys_arm0 + arm_t + arm_gap;                     // inner face of the upper-arm shell's shoulder lugs
 ys_cut = ys_arm0 + arm_t;                                // outer face of the cap arms
 sh_yw = ys_lug0 + lug_t + 3;                             // assumed side of the trunk, clear of the shell's medial lug
 sh_ymed = sh_yw + shoulder_cap_reach;                    // medial rim of the cap (its bed face) at Y = -sh_ymed
-sh_ylat = shoulder_cap_depth - sh_ymed;                  // lateral end of the cap
+sh_ylat = sh_depth - sh_ymed;                  // lateral end of the cap
 sh_top = shoulder_cap_len + shoulder_cap_reach * tan(shoulder_slope);   // height of the top band at the medial rim
-sh_Hz = shoulder_cap_ap / 2;
+sh_Hz = sh_ap / 2;
 sh_exp = 2.5;
 function sh_f(t) = pow(1 - pow(t, sh_exp), 1 / sh_exp);
 // taper of the cap's sections lateral of the side of the trunk, for a surface that ends at Y = yl
 function sh_g(y, yl) = sh_f(min(0.985, max(0, (y + sh_yw) / (yl + sh_yw))));
-drive_sections = elbow ? upper_sections : forearm_sections;
+drive_sections = elbow ? up_sections : fa_sections;
 drive_flex_max = elbow ? elbow_flex_max : wrist_flex_max;
 drive_name = elbow ? "elbow" : "wrist";
 yd_arm0 = (elbow ? elbow_width : wrist_width) / 2 + pad_t;   // inner face of the driving shell's hinge arms
@@ -492,9 +518,9 @@ yd_lug0 = yd_arm0 + arm_t + arm_gap;                     // inner face of the lu
 wrist_lock_x = 2 * lug_r + 2;                            // elbow variant: second pin that fixes the forearm part to the palm
 sh_off = lug_r + 20;                                     // shoulder axis to the end of the shell and to the cap's end wall
 // Forearm part of the elbow variant: a shell through forearm_sections, fixed to the palm
-fa_n = len(forearm_sections);
-fa_d0 = forearm_sections[0][0];
-fa_d1 = forearm_sections[fa_n - 1][0];
+fa_n = len(fa_sections);
+fa_d0 = fa_sections[0][0];
+fa_d1 = fa_sections[fa_n - 1][0];
 function secS(S, d) = let (n = len(S))
     d <= S[0][0] ? [S[0][1], S[0][2], S[0][3]] :
     d >= S[n - 1][0] ? [S[n - 1][1], S[n - 1][2], S[n - 1][3]] :
@@ -509,8 +535,8 @@ fa_duct_d = tendon_hole_d + 0.4;                         // bore diameter
 fa_duct_rise = fa_duct_d / 2 + 0.4;                      // bore centre above the shell crown
 fa_duct_pitch = fairlead_pitch;                          // the tendons keep the palm fairlead pitch in the duct
 fa_duct_w = 4 * fa_duct_pitch + 8;
-function fa_tz(d) = secS(forearm_sections, d)[1] / 2 + pad_t + shell_t + fa_duct_rise;
-function fa_zo(d, y) = let (s = secS(forearm_sections, d))   // outer shell surface at lateral position y
+function fa_tz(d) = secS(fa_sections, d)[1] / 2 + pad_t + shell_t + fa_duct_rise;
+function fa_zo(d, y) = let (s = secS(fa_sections, d))   // outer shell surface at lateral position y
     (s[1] / 2 + pad_t + shell_t) * pow(1 - pow(y / (s[0] / 2 + pad_t + shell_t), s[2]), 1 / s[2]);
 fa_duct_n = 24;
 function fa_duct_s(k) = lerp(fa_d0 + 0.4, fa_duct_end, k / fa_duct_n);
@@ -527,7 +553,7 @@ function hyp(x) = hyp0(x) + max(0, y_lug0 + lug_t - hyp0(palm_x0)) * (1 - sstep(
 M_knuckle = Tm([palm_len, y_split, mcp_axis_z]);
 M_grp_r = M_knuckle * Rym(mcp_rest_flex);
 M_grp_u = M_knuckle * Rzm(-knuckle_sweep_angle) * Rxm(palm_arch_angle) * Rym(mcp_rest_flex);
-M_thumb = Tm([thumb_pos_x, hyp(thumb_pos_x) + thumb_standoff, thumb_pos_z])
+M_thumb = Tm([thumb_x_e, hyp(thumb_x_e) + thumb_standoff, thumb_pos_z])
           * Rzm(thumb_abduction) * Rym(thumb_pitch) * Rxm(-thumb_opposition);
 M_D = Tm([palm_x0, 0, zfA]) * Rym(facet_ang);            // dorsal facet frame
 function Mf(i) = i == 4 ? M_thumb : (i < 2 ? M_grp_r : M_grp_u) * Tm([0, dyl[i], 0]);
@@ -537,7 +563,7 @@ function Md(i, c) = Mp(i, c) * Tm([dL1[i], 0, 0]) * Rym(dRest2[i] + c * dFlex2[i
 // Tendon routing points on the dorsal facet (facet frame u, v)
 function fu(x) = (x - palm_x0) / cos(facet_ang);
 function p2uv(i) = i == 4
-    ? [fu(thumb_pos_x - 6), p2uv(0)[1] + 4.7]            // just radial of the index exit
+    ? [fu(thumb_x_e - 6), p2uv(0)[1] + 4.7]            // just radial of the index exit
     : let (g = xf(Mf(i), [-(dRe[i] + joint_gap + palm_run + palm_rise), 0, 0])) [fu(g[0]), g[1] * cover_pinch];
 u_a = fl_rim;
 u_fl = u_a + 1.5;
@@ -573,11 +599,11 @@ deck_sink = 1.5;
 deck_raise = -deck_sink;
 // The deck is tilted to follow the taper of the forearm, so it stands deck_raise above the shell
 // crown along its whole length instead of only at its proximal end.
-deck_ang = atan((g_top(act_deck_offset + act_len) - g_top(act_deck_offset)) / act_len);
-function deck_chord(t) = lerp(g_top(act_deck_offset), g_top(act_deck_offset + act_len), t);
+deck_ang = atan((g_top(act_off + act_len) - g_top(act_off)) / act_len);
+function deck_chord(t) = lerp(g_top(act_off), g_top(act_off + act_len), t);
 z_deck = deck_chord(0.5) + deck_raise                    // deck centre, top face
-    + max([for (t = [0:0.25:1]) g_top(act_deck_offset + act_len * t) - deck_chord(t)]);
-function deck_z(d) = z_deck + (min(d, act_deck_offset + act_len) - act_deck_offset - act_len / 2) * tan(deck_ang);
+    + max([for (t = [0:0.25:1]) g_top(act_off + act_len * t) - deck_chord(t)]);
+function deck_z(d) = z_deck + (min(d, act_off + act_len) - act_off - act_len / 2) * tan(deck_ang);
 arm_blend_len = 48;                                      // length over which the hinge arms fade into the shell
 arm_swing_r = lug_r + 1;                                 // pocket in the palm for each arm: arm half-height plus clearance
 lug_swing_r = norm([lug_r, z_cut]) + 1;
@@ -612,7 +638,7 @@ lid_wb = act_width - 2 * act_edge - 2 * lid_guide + 2 * lid_t;   // pocket width
 rib_round = 1.5;                                         // rounding of the front ramp ribs' top edges
 adj_head_d = 6.5;                                        // clearance for an M3 adjuster screw head
 act_adjust = act_len - 2 * act_wall_end - slider_len;    // tension adjustment range
-M_deck = Tm([-(act_deck_offset + act_len / 2), 0, z_deck]) * Rym(deck_ang);
+M_deck = Tm([-(act_off + act_len / 2), 0, z_deck]) * Rym(deck_ang);
 
 adj_access = 20;                                         // groove behind the block for the adjuster heads and the driver
 // Front ramp: the block comes down on a diagonal to the distal rim of the gauntlet
@@ -699,10 +725,10 @@ tr_x1 = (tr_cell + tr_wall) / 2;                         // centre of the distal
 tr_xs = servo_body[0] / 2 - servo_shaft_x;               // shaft axis from the centre of a row (distal)
 tr_cov = tr_len / 2 + 5;                                 // the two cover screws, in the ends
 sw_x = -tr_x1 + 1.2 + 1.6 + switch_size[0] / 2 + 0.5;    // main switch under the roof, beside the rib of the proximal servo
-tr_ang = atan((g_top(servo_tray_offset + tr_len) - g_top(servo_tray_offset)) / tr_len);
-tr_zc = g_top(servo_tray_offset + tr_len / 2);
-M_tray = Tm([-(servo_tray_offset + tr_len / 2), -pod_yc, tr_zc]) * Rym(tr_ang);
-M_tray_inv = Rym(-tr_ang) * Tm([servo_tray_offset + tr_len / 2, pod_yc, -tr_zc]);
+tr_ang = atan((g_top(tray_off + tr_len) - g_top(tray_off)) / tr_len);
+tr_zc = g_top(tray_off + tr_len / 2);
+M_tray = Tm([-(tray_off + tr_len / 2), -pod_yc, tr_zc]) * Rym(tr_ang);
+M_tray_inv = Rym(-tr_ang) * Tm([tray_off + tr_len / 2, pod_yc, -tr_zc]);
 // groove centre (Y, in the pod frame) and row (X) for each digit's tendon
 // (finger tendons that share a groove lie side by side in it, each with its own knot hole)
 function drum_k(i) = servo_count == 1 ? i - 1.5 : i == 0 ? 0 : i - 2;   // place across the large groove
@@ -752,10 +778,12 @@ function car_u(c) = trk_a0 + 1 + c * travel_max;         // carriage position al
 assert(side == "right" || side == "left", "side must be right or left");
 assert(len(finger_prox_len) == 4 && len(finger_dist_len) == 4 && len(finger_width) == 4
        && len(finger_thick) == 4, "finger vectors need 4 entries: index, middle, ring, little");
-assert(knuckle_row <= palm_width, "fingers plus gaps are wider than palm_width");
+assert(knuckle_row <= palm_width, str("fingers plus gaps (", knuckle_row, " mm) are wider than palm_width: reduce finger_width or set auto_fit"));
+assert(layout_plate >= -1 && layout_plate <= 4, "layout_plate must be -1 (all plates) or 0..4");
 assert(min(dT) >= 12.5, "digit thickness below 12.5 mm leaves no room for pin, tendon and elastic");
 assert(min(dW) >= 14, "digit width below 14 mm leaves hinge ears too thin");
-assert(min(dL1) >= 2.6 * max(dRe) && min(dL2) >= 3.4 * max(dRe), "a phalanx is too short for its hinges");
+for (i = [0:4]) assert(dL1[i] >= 2.6 * dRe[i] && dL2[i] >= 3.4 * dRe[i],
+    str(digit_names[i], ": a phalanx is too short for its hinges (proximal at least ", 2.6 * dRe[i], " mm, distal at least ", 3.4 * dRe[i], " mm for this thickness)"));
 for (i = [0:4]) {
     assert(rt - tendon_hole_d / 2 - pin_run_d / 2 >= min_wall,
            "tendon passage too close to the hinge pin: raise tendon_axis_offset");
@@ -773,9 +801,10 @@ assert(shell_t >= 4 * nozzle_d, "shell_t must allow at least four perimeters");
 assert(palm_dorsal_t >= run_depth + 3 * layer_h * 2, "palm_dorsal_t too thin for the dorsal tendon runs");
 assert(z_cut < -lug_r + 3, "palm_thick too small: wrist lugs are not covered by the side walls");
 assert(cav_end + 6 <= palm_len - Re_max - joint_gap - palm_run - palm_rise - grp_len[1] * sin(knuckle_sweep_angle),
-       "knuckle block too short: reduce stump_len or increase palm_len");
-assert(thumb_pos_x >= cav_end + 12, "thumb_pos_x must sit on the solid knuckle block");
-assert(thumb_pos_x <= palm_len - 20, "thumb_pos_x too close to the index knuckle");
+       str("knuckle block too short: stump_len can be at most ",
+           palm_len - Re_max - joint_gap - palm_run - palm_rise - grp_len[1] * sin(knuckle_sweep_angle) - 6 - pad_t, " mm for this palm_len"));
+assert(thumb_x_e >= cav_end + 12, "thumb_pos_x must sit on the solid knuckle block");
+assert(thumb_x_e <= palm_len - 20, "thumb_pos_x too close to the index knuckle");
 assert(facet_half(palm_x0 + u_b * cos(facet_ang)) >= w_b + 0.5 && facet_half(palm_x0) >= w_a + 0.5,
        "dorsal tendon runs reach beyond the flat dorsal facet: raise palm_facet_depth, palm_exp or palm_width");
 assert(knuckle_round >= 0 && knuckle_round <= Re_max - 3.5, "knuckle_round leaves less than 3.5 mm of extension stop face");
@@ -820,7 +849,7 @@ assert(g_d0 >= arm_swing_r + 2 && (g_d0 >= lug_swing_r + 2 || drive_sections[0][
        str("first forearm section too close to the wrist hinge: it must be at least ", arm_swing_r + 2, " mm from the axis, and ",
            lug_swing_r + 2, " mm if the shell there is wider than the hinge arms"));
 assert(g_d1 - g_d0 >= arm_blend_len + 20, "gauntlet too short for the hinge arm blend");
-assert(act_deck_offset >= ramp_d0 + 4 && act_deck_offset + act_len + adj_access <= g_d1 - 2,
+assert(act_off >= ramp_d0 + 4 && act_off + act_len + adj_access <= g_d1 - 2,
        "actuation deck does not fit on the gauntlet: move act_deck_offset or extend forearm_sections");
 assert(lid_wb / 2 >= 2 * act_pitch + slider_w / 2 + slide_clear && (act_width - lid_wb) / 2 >= 3 * nozzle_d,
        "act_width too small: the lid pocket must span all five channels and leave a 3-line wall outside it");
@@ -842,7 +871,7 @@ assert(act_lip >= 2 * nozzle_d && slider_w - 2 * slider_cham >= knot_d && slider
 assert(act_adjust - act_window >= 5, "less than 5 mm of slider travel fully under the retaining lips");
 assert(act_width >= 4 * act_pitch + slider_w + 2 * slide_clear + 4, "act_width too small for five sliders");
 assert(act_pitch >= slider_w + 2 * slide_clear + 2 * nozzle_d, "act_pitch too small");
-assert(act_width + 8 <= 2 * (fsec(act_deck_offset)[0] / 2 + pad_t + shell_t), "deck wider than the forearm shell");
+assert(act_width + 8 <= 2 * (fsec(act_off)[0] / 2 + pad_t + shell_t), "deck wider than the forearm shell");
 assert(humeral || wrist_travel(drive_flex_max) >= travel_max,
        str(drive_name, " travel ", wrist_travel(drive_flex_max), " mm is below the required tendon travel ",
            travel_max, " mm: raise ", drive_name, "_flex_max or reduce the joint limits"));
@@ -850,8 +879,8 @@ assert(drive == "body" || (drive == "servo" && arm_style == "wrist"), "drive mus
 assert(!servo_on || ((servo_count == 1 || servo_count == 2) && drum_rt >= 3 && servo_sweep >= 60 && servo_sweep <= 180
                      && servo_tab[0] > servo_body[0] && servo_tab[2] + servo_tab[1] < servo_body[2] && servo_tab_holes < servo_tab[0] - 3),
        "servo drive: servo_count must be 1 or 2, the thumb step of the drum must be at least 3 mm in radius, and the servo sizes must be consistent");
-assert(!servo_on || (servo_tray_offset >= g_d0 + tr_nose && servo_tray_offset + tr_len + tr_nose <= g_d1
-                     && pod_hy + tr_wall <= fsec(servo_tray_offset)[0] / 2 + pad_t + shell_t + 6),
+assert(!servo_on || (tray_off >= g_d0 + tr_nose && tray_off + tr_len + tr_nose <= g_d1
+                     && pod_hy + tr_wall <= fsec(tray_off)[0] / 2 + pad_t + shell_t + 6),
        "servo pod does not fit on the gauntlet: change servo_tray_offset or use a longer or wider gauntlet");
 assert(!servo_on || (pod_z(tr_yd) >= tr_zd && battery_size[0] + 2 * servo_fit <= tr_len
                      && min([for (a = [0:15:90]) pod_z(-cell_y - cell_r * sin(a)) - cell_z - cell_r * cos(a)]) >= 0.3
@@ -866,31 +895,31 @@ assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" ||
        "arm_style must be wrist, elbow, humeral or shoulder");
 assert(!shoulder || (g_d1 + sh_off + lug_r <= build_volume[0] && 2 * (ys_lug0 + lug_t) <= build_volume[1]
                      && sh_off + sh_top + max(lug_r, shoulder_wing_drop - sh_off) <= build_volume[0] && 2 * sh_Hz <= build_volume[1]
-                     && shoulder_cap_depth <= build_volume[2]),
+                     && sh_depth <= build_volume[2]),
        "shoulder variant: the upper-arm shell or the shoulder cap does not fit the build volume");
 assert(shoulder_flex >= 0 && shoulder_flex <= 50, "shoulder_flex out of range: the cap meets the upper-arm shell between 55 and 60 deg");
-assert(!humeral || (trk_d0 >= fa_d0 + 20 && car_w / 2 + trk_wall + 4 < forearm_sections[0][1] / 2 + pad_t),
+assert(!humeral || (trk_d0 >= fa_d0 + 20 && car_w / 2 + trk_wall + 4 < fa_sections[0][1] / 2 + pad_t),
        "tendon carriage track does not fit on the forearm part: extend forearm_sections");
 assert(!humeral || (lock_r * sin(lock_phi - (lock_n - 1) * lock_step) - lock_tab_r >= z_cut + 0.5 && lock_r + lock_tab_r + 1 <= g_d0
                     && lock_r * 2 * sin(lock_step / 2) - lock_hole_d >= 2),
        "elbow lock: the hole sector must stay above the bed plane and clear of the upper-arm shell");
-assert(!shoulder || (sh_Hz >= upper_sections[sh_n - 1][2] / 2 + pad_t + shell_t
+assert(!shoulder || (sh_Hz >= up_sections[sh_n - 1][2] / 2 + pad_t + shell_t
                      && sh_ylat >= ys_cut + shell_t + 2 && sh_Hz * sh_g(ys_cut, sh_ylat) >= lug_r + shell_t),
        "shoulder_cap_ap / shoulder_cap_depth too small for the upper-arm shell and the lateral arm of the cap");
 assert(shoulder_cap_reach >= strap_t + 16 && shoulder_cap_reach <= 80 && shoulder_slope >= 0 && shoulder_slope <= 30
        && shoulder_wing_drop >= 0 && shoulder_wing_drop <= 80, "shoulder_cap_reach, shoulder_slope or shoulder_wing_drop out of range");
 assert(elbow_angle >= 0 && elbow_angle <= (lock_n - 1) * lock_step, "elbow_angle out of range");
-assert(fa_duct_cover >= 5 * 0.2 && fa_duct_rise - fa_duct_d / 2 >= 0.3 && fa_duct_w / 2 + 4 < forearm_sections[0][1] / 2 + pad_t,
+assert(fa_duct_cover >= 5 * 0.2 && fa_duct_rise - fa_duct_d / 2 >= 0.3 && fa_duct_w / 2 + 4 < fa_sections[0][1] / 2 + pad_t,
        "forearm tendon duct: cover, floor or width out of range for the forearm sections");
 assert(!elbow || (fa_d1 + lug_swing_r + 2 <= elbow_dist && elbow_dist + (humeral ? lock_r + lock_tab_r : lug_r) + wrist_lock_x + lug_r <= build_volume[0]),
        "elbow_dist: the forearm part must end clear of the elbow hinge and fit the build volume");
-assert(!elbow || forearm_sections[len(forearm_sections) - 1][1] / 2 + pad_t + shell_t <= yd_lug0,
+assert(!elbow || fa_sections[len(fa_sections) - 1][1] / 2 + pad_t + shell_t <= yd_lug0,
        "elbow_width too small: the forearm part is wider than the gap between its elbow lugs");
 // Bounding-size estimates against the build volume (print orientation)
 assert(lug_r + palm_len + 2 <= build_volume[0] && palm_width + 2 * thumb_standoff + 30 <= build_volume[1]
        && zfA - z_cut <= build_volume[2], "palm does not fit the build volume");
 assert(g_d1 + lug_r <= build_volume[0] && 2 * (max(y_lug0, yd_lug0) + lug_t) <= build_volume[1]
-       && deck_z(act_deck_offset + act_len) - g_zcut <= build_volume[2], "gauntlet does not fit the build volume");
+       && deck_z(act_off + act_len) - g_zcut <= build_volume[2], "gauntlet does not fit the build volume");
 
 echo(str("PEC HAND reference prototype — ", side, " hand, quality=", quality));
 echo(str("Tendon travel required [index, middle, ring, little, thumb] mm: ", travel_req));
@@ -1428,7 +1457,7 @@ module thumb_stub() {
     hull() {
         multmatrix(M_thumb)
             loft([for (x = [-(Re + joint_gap + 9), 0]) ring(x, dW[4] / 2, Re, Re, finger_exp)]);
-        for (t = [0, 0.5, 1]) let (x = thumb_pos_x + 6 - thenar_len * t, r = lerp(Re, thenar_r0, t * t))
+        for (t = [0, 0.5, 1]) let (x = thumb_x_e + 6 - thenar_len * t, r = lerp(Re, thenar_r0, t * t))
             translate([x, hyp(x) - r, lerp(thumb_pos_z + 2, thenar_z0, t)]) sphere(r = r);
     }
 }
@@ -1584,13 +1613,13 @@ module act_block_hull() {
         // foot on the shell: act_flare wider on each side, act_tail longer at the rear
         intersection() {
             g_loft(pad_t + shell_t, g_zcut);
-            translate([-(act_deck_offset + act_len + act_tail), -act_width / 2 - act_flare, 4])
+            translate([-(act_off + act_len + act_tail), -act_width / 2 - act_flare, 4])
                 cube([act_len + act_tail + act_foot, act_width + 2 * act_flare, 200]);
         }
         // toe of the front ramp, on the shell at the distal rim
         intersection() {
             g_loft(pad_t + shell_t, g_zcut);
-            translate([-act_deck_offset, -ramp_w / 2, 4]) cube([act_deck_offset - ramp_d0, ramp_w, 200]);
+            translate([-act_off, -ramp_w / 2, 4]) cube([act_off - ramp_d0, ramp_w, 200]);
         }
     }
 }
@@ -1600,8 +1629,8 @@ module act_block_hull() {
 module ramp_rib(y0, y1, r) {
     hull() for (a = [0, 45, 90]) let (i = rib_round * (1 - cos(a)), dz = rib_round * (1 - sin(a)))
         intersection() {
-            multmatrix(M_deck) translate([0, 0, -dz - 0.02]) multmatrix(Rym(-deck_ang) * Tm([act_deck_offset + act_len / 2, 0, -z_deck])) act_block_hull();
-            multmatrix(M_deck) translate([act_len / 2 - 0.3, y0 + r[0] * i, -40]) cube([act_deck_offset, y1 - y0 - (r[0] + r[1]) * i, 80]);
+            multmatrix(M_deck) translate([0, 0, -dz - 0.02]) multmatrix(Rym(-deck_ang) * Tm([act_off + act_len / 2, 0, -z_deck])) act_block_hull();
+            multmatrix(M_deck) translate([act_len / 2 - 0.3, y0 + r[0] * i, -40]) cube([act_off, y1 - y0 - (r[0] + r[1]) * i, 80]);
         }
 }
 module gauntlet_solid() {
@@ -1610,7 +1639,7 @@ module gauntlet_solid() {
     // with an artificial elbow the tensioner is replaced by the carriage on the forearm part
     if (!noact) difference() {
         act_block_hull();
-        multmatrix(M_deck) translate([act_len / 2, -200, -40]) cube([act_deck_offset, 400, 80]);
+        multmatrix(M_deck) translate([act_len / 2, -200, -40]) cube([act_off, 400, 80]);
     }
     // front ramp: six ribs with five open slots between them. The tendons leave the block face
     // as before and stay free down to the shell when the wrist flexes.
@@ -1837,7 +1866,7 @@ module part_print(id) {
 module fa_loft(off, zmin, ext = 0) {
     n = 3 * NS;
     ds = concat(ext > 0 ? [fa_d1 + ext] : [], [for (k = [0:n]) lerp(fa_d1, fa_d0, k / n)], ext > 0 ? [fa_d0 - ext] : []);
-    loft([for (d = ds) let (s = secS(forearm_sections, d)) ring(-d, s[0] / 2 + off, s[1] / 2 + off, s[1] / 2 + off, s[2], zmin = zmin)]);
+    loft([for (d = ds) let (s = secS(fa_sections, d)) ring(-d, s[0] / 2 + off, s[1] / 2 + off, s[1] / 2 + off, s[2], zmin = zmin)]);
 }
 // Track for the tendon carriage, in the track frame: dovetail channel, entry pocket, cable bore
 // and housing seat.
@@ -2295,45 +2324,61 @@ module interference(c) {
 
 // All parts in print orientation on illustrative plates (rigid, rigid, flexible).
 module plate(n) { %translate([n * (build_volume[0] + 20), 0, -0.6]) cube([build_volume[0], build_volume[1], 0.4]); }
+// Colour of a part in the print layout: the colours of the assembled view.
+function ends(id, x) = let (n = len(id), m = len(x)) n >= m && [for (k = [0:m - 1]) id[n - m + k]] == [for (ch = x) ch];
+function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" ? "DimGray" : id == "palm_pad" ? "DarkSlateGray"
+    : id == "gauntlet" || id == "servo_tray" ? "SteelBlue" : id == "forearm" ? "CadetBlue" : id == "shoulder_cap" ? "SlateBlue"
+    : id == "servo_cover" || id == "act_cover" ? "LightSteelBlue"
+    : id == "servo_drum" || id == "act_slider" || id == "tendon_carriage" || id == "cable_hanger" ? "Orange"
+    : ends(id, "_prox") ? "Wheat" : ends(id, "_dist") ? "Tan" : ends(id, "_pad") ? "DimGray"
+    : id == "coupon" || id == "coupon_lid" ? "Gainsboro" : "Silver";
+module lp(id) { color(part_col(id)) part_print(id); }
+// One plate of the layout: all plates side by side, or the plate chosen by layout_plate alone at the origin.
+module on_plate(n) {
+    if (layout_plate < 0 || layout_plate == n) translate([(layout_plate < 0 ? n : 0) * (build_volume[0] + 20), 0, 0]) { plate(0); children(); }
+}
 module print_layout() {
-    plate(0);
-    translate([lug_r + 6, 62, 0]) part_print("palm");
-    translate([lug_r + 6, 150, 0]) part_print("palm_cover");
-    translate([lug_r + 70, 150, 0]) part_print("palm_pad");
-    for (i = [0:4]) {
-        translate([18 + 26 * i, 132, 0]) rotate(90) part_print(str(digit_names[i], "_prox"));
-        translate([134, 14 + 23 * i, 0]) part_print(str(digit_names[i], "_dist"));
+    on_plate(0) {
+        translate([lug_r + 6, 62, 0]) lp("palm");
+        translate([lug_r + 6, 150, 0]) lp("palm_cover");
+        translate([lug_r + 70, 150, 0]) lp("palm_pad");
+        for (i = [0:4]) {
+            translate([18 + 26 * i, 132, 0]) rotate(90) lp(str(digit_names[i], "_prox"));
+            translate([134, 14 + 23 * i, 0]) lp(str(digit_names[i], "_dist"));
+        }
     }
-    bx = build_volume[0] + 20;
-    plate(1);
-    translate([bx + g_d1 + 8, 52, 0]) part_print("gauntlet");
-    if (servo_on) {
-        translate([bx + 150, 130, 0]) rotate(90) part_print("servo_tray");
-        translate([bx + 80, 130, 0]) rotate(90) part_print("servo_cover");
-        for (k = [0:servo_count - 1]) translate([bx + 150 + 26 * k, 196, 0]) part_print("servo_drum");
-    } else if (!humeral) {
-        for (j = [0:4]) translate([bx + 130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) part_print("act_slider");
-        translate([bx + 190, 150, 0]) rotate(90) part_print("act_cover");
-    } else {
-        translate([bx + 140, 130, 0]) part_print("tendon_carriage");
-        translate([bx + 150, 160, 0]) part_print("cable_hanger");
+    on_plate(1) {
+        translate([g_d1 + 8, 52, 0]) lp("gauntlet");
+        if (servo_on) {
+            translate([150, 130, 0]) rotate(90) lp("servo_tray");
+            translate([80, 130, 0]) rotate(90) lp("servo_cover");
+            for (k = [0:servo_count - 1]) translate([150 + 26 * k, 196, 0]) lp("servo_drum");
+        } else if (!humeral) {
+            for (j = [0:4]) translate([130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) lp("act_slider");
+            translate([190, 150, 0]) rotate(90) lp("act_cover");
+        } else {
+            translate([140, 130, 0]) lp("tendon_carriage");
+            translate([150, 160, 0]) lp("cable_hanger");
+        }
+        translate([8, 190, 0]) lp("coupon");
+        translate([140, 190, 0]) lp("coupon_lid");
     }
-    translate([bx + 8, 190, 0]) part_print("coupon");
-    translate([bx + 140, 190, 0]) part_print("coupon_lid");
-    if (shoulder) { plate(4); translate([4 * bx + sh_off + sh_top + 8, 70, 0]) part_print("shoulder_cap"); }
-    if (elbow) { plate(3); translate([3 * bx + elbow_dist + lug_r + 4, 62, 0]) part_print("forearm"); }
-    plate(2);
-    for (i = [0:4]) translate([2 * bx + 10, 15 + 22 * i, 0]) part_print(str(digit_names[i], "_pad"));
-    for (i = [0:4]) translate([2 * bx + 70, 15 + 12 * i, 0]) part_print(str(digit_names[i], "_pin"));
-    translate([2 * bx + 70, 80, 0]) part_print("thumb_base_pin");
-    translate([2 * bx + 70, 92, 0]) part_print("knuckle_pin_r");
-    translate([2 * bx + 70, 104, 0]) part_print("knuckle_pin_u");
-    for (k = [0, 1]) translate([2 * bx + 70, 116 + 12 * k, 0]) part_print("wrist_pin");
+    if (shoulder) on_plate(4) translate([sh_off + sh_top + 8, 70, 0]) lp("shoulder_cap");
+    if (elbow) on_plate(3) translate([elbow_dist + lug_r + 4, 62, 0]) lp("forearm");
+    on_plate(2) {
+        for (i = [0:4]) translate([10, 15 + 22 * i, 0]) lp(str(digit_names[i], "_pad"));
+        for (i = [0:4]) translate([70, 15 + 12 * i, 0]) lp(str(digit_names[i], "_pin"));
+        translate([70, 80, 0]) lp("thumb_base_pin");
+        translate([70, 92, 0]) lp("knuckle_pin_r");
+        translate([70, 104, 0]) lp("knuckle_pin_u");
+        for (k = [0, 1]) translate([70, 116 + 12 * k, 0]) lp("wrist_pin");
+    }
 }
 
 if (view == "part") part_print(part);
 else if (view == "print_layout") print_layout();
 else if (view == "interference") handed() interference(pose);
+else if (view == "none") { }
 else if (view == "exploded") handed() { hand_assembly(pose, explode); }
 else if (view == "section") handed() difference() {
     hand_assembly(pose);

@@ -1,6 +1,6 @@
 {
   "name": "ai-parametric-prosthetic-hand-generator",
-  "version": "16.0.0",
+  "version": "16.1.0",
   "description": "AI-powered prosthetic hand customization with Node.js backend",
   "main": "server/index.js",
   "engines": {
@@ -12,6 +12,9 @@
     "stop": "kill $(lsof -ti:${PORT:-3000}) 2>/dev/null && echo 'Server stopped' || echo 'No server running'",
     "restart": "npm run stop; sleep 1; node server/index.js",
     "create-admin": "node scripts/create-admin.js",
+    "pechand:check": "node scripts/pechand-sync.js check",
+    "pechand:update": "node scripts/pechand-sync.js update",
+    "pechand:verify": "node scripts/pechand-sync.js verify",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:unit": "node --test test/*.test.js",
