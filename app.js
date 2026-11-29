@@ -62,6 +62,7 @@ class ParameterEditor {
                 const descEl = document.getElementById('model-description');
                 if (nameEl) nameEl.textContent = this.locField(this.currentModel, 'name');
                 if (descEl) descEl.textContent = this.locField(this.currentModel, 'description');
+                this.renderModelLinks(this.currentModel);
             }
         });
 
@@ -413,6 +414,7 @@ class ParameterEditor {
         const infoDiv = document.getElementById('model-info');
         document.getElementById('model-name').textContent = this.locField(model, 'name');
         document.getElementById('model-description').textContent = this.locField(model, 'description');
+        this.renderModelLinks(model);
         infoDiv.style.display = 'block';
 
         // Show AI assistant and saved configs panel (if authenticated)
@@ -507,6 +509,8 @@ class ParameterEditor {
                 });
             }
         });
+
+        this.renderFixedChoices();
 
         // Initial validation display
         this.validateParameters();
@@ -669,7 +673,7 @@ class ParameterEditor {
             }
         } else if (param.type === 'enum') {
             const options = param.options.map(opt =>
-                `<option value="${opt.value}" ${String(value) === String(opt.value) ? 'selected' : ''}>${opt.label}</option>`
+                `<option value="${opt.value}" ${String(value) === String(opt.value) ? 'selected' : ''}>${this.locField(opt, 'label')}</option>`
             ).join('');
             controlHtml = `
                 <div class="param-item">
@@ -720,6 +724,56 @@ class ParameterEditor {
         return controlHtml;
     }
 
+    // "Learn more" links under the model description (model.links: [{label, label_pt, url}]) —
+    // assembly instructions, the original project page… Built with DOM calls, http(s) only.
+    renderModelLinks(model) {
+        const list = document.getElementById('model-links');
+        if (!list) return;
+        list.replaceChildren();
+        const links = (Array.isArray(model?.links) ? model.links : [])
+            .filter(l => l && typeof l.url === 'string' && /^https?:\/\//i.test(l.url));
+        for (const l of links) {
+            const a = document.createElement('a');
+            a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            a.textContent = `${this.locField(l, 'label') || l.url} ↗`;
+            const li = document.createElement('li');
+            li.appendChild(a); list.appendChild(li);
+        }
+        list.style.display = links.length ? '' : 'none';
+    }
+
+    // Choices the user makes before asking the AI: which side (role:"laterality") and which
+    // variant of the device (role:"variant", e.g. the limb level). They are facts about the
+    // person, so they are shown at the top of the AI tab, mirrored with the same control in
+    // the Parameters tab, kept out of what the AI may set, and stated to it as fixed.
+    fixedChoiceParams() {
+        return (this.currentModel?.parameters || [])
+            .filter(p => (p.role === 'laterality' || p.role === 'variant') && p.type === 'enum' && Array.isArray(p.options));
+    }
+
+    renderFixedChoices() {
+        const box = document.getElementById('ai-fixed-choices');
+        if (!box) return;
+        const params = this.fixedChoiceParams();
+        if (!params.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        const tr = (k, d) => { const v = window.t ? t(k) : d; return v === k ? d : v; };
+        box.innerHTML = `<p class="ai-fixed-title">${tr('cfg.aiFixedTitle', 'About the prosthesis')}</p>
+            <p class="ai-description">${tr('cfg.aiFixedHint', 'Choose these first. The AI takes them as given and does not change them.')}</p>` +
+            params.map(p => `<div class="ai-provider-group">
+                <label for="ai-choice-${p.name}">${this.locField(p, 'label') || this.formatParamName(p.name)}</label>
+                <select id="ai-choice-${p.name}" data-param="${p.name}">${p.options.map(o =>
+                    `<option value="${o.value}" ${String(this.parameters[p.name]) === String(o.value) ? 'selected' : ''}>${this.locField(o, 'label')}</option>`).join('')}</select>
+            </div>`).join('');
+        box.style.display = '';
+        box.querySelectorAll('select').forEach(sel => sel.addEventListener('change', () => {
+            // Go through the Parameters-tab control so the change behaves exactly like one made there.
+            const main = document.getElementById(`param-${sel.dataset.param}`);
+            if (!main) return;
+            main.value = sel.value;
+            main.dispatchEvent(new Event('change', { bubbles: true }));
+        }));
+    }
+
     buildDependencyGraph(parameters) {
         this.dependencyGraph = {};
         this.dependentParams.clear();
@@ -736,6 +790,9 @@ class ParameterEditor {
 
     setParameterValue(name, value) {
         this.parameters[name] = value;
+
+        const aiChoice = document.getElementById(`ai-choice-${name}`);
+        if (aiChoice) aiChoice.value = String(value);
 
         const input = document.getElementById(`param-${name}`);
         if (input) {
@@ -2002,7 +2059,14 @@ class ParameterEditor {
             // design: applies to any paired limb (hand, arm, foot, leg), not just hands.
             // Colour params are cosmetic and user-owned, so keep them out of the AI list too.
             const lateralityParams = this.currentModel.parameters.filter(p => p.role === 'laterality');
-            const aiParams = this.currentModel.parameters.filter(p => p.role !== 'laterality' && p.type !== 'color');
+            // role:"variant" (e.g. the limb level the device is built for) is likewise chosen by
+            // the user before asking; the AI is told the choice and may not change it.
+            const variantParams = this.currentModel.parameters.filter(p => p.role === 'variant');
+            const aiParams = this.currentModel.parameters.filter(p => p.role !== 'laterality' && p.role !== 'variant' && p.type !== 'color');
+            const variantNote = variantParams.map(p => {
+                const opt = (p.options || []).find(o => String(o.value) === String(this.parameters[p.name]));
+                return `\n- ${p.label || this.formatParamName(p.name)} has already been chosen by the user in the UI: "${opt ? opt.label : this.parameters[p.name]}"${p.caption ? ` (${p.caption})` : ''}. Treat it as fixed and size the device for this variant — do NOT include ${p.name} in your output.`;
+            }).join('');
             const sideLabel = (p) => {
                 const v = this.parameters[p.name];
                 if (typeof v === 'boolean') return v ? 'right' : 'left';
@@ -2032,7 +2096,7 @@ Guidance:
 - If the data is qualitative (e.g. "woman, 172cm, slim build"), estimate plausible measurements from population norms; women typically run smaller than men, and children smaller than adults.${this.currentModel.aiGuidance ? '\n- ' + this.currentModel.aiGuidance : ''}
 - Keep proportions anatomically realistic relative to each other.
 - Only suggest values for parameters listed above, by their exact name, and stay within each parameter's min/max.
-- Leave hardware/visibility/color parameters at their current values unless the patient data clearly implies a change.${sideNote}
+- Leave hardware/visibility/color parameters at their current values unless the patient data clearly implies a change.${sideNote}${variantNote}
 
 Respond with ONLY a valid JSON object mapping parameter names to suggested values. No prose, no markdown.`;
 
@@ -2228,7 +2292,7 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
         // suggestion change it, even if the model returns it (belt-and-suspenders
         // alongside excluding it from the prompt). Generic across paired limbs.
         const lateralityNames = new Set(
-            (this.currentModel?.parameters || []).filter(p => p.role === 'laterality').map(p => p.name));
+            (this.currentModel?.parameters || []).filter(p => p.role === 'laterality' || p.role === 'variant').map(p => p.name));
         // Apply suggested values to parameters
         for (const [paramName, value] of Object.entries(suggestions)) {
             if (lateralityNames.has(paramName)) continue;

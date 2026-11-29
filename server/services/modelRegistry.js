@@ -141,7 +141,7 @@ const paramSchema = z.object({
     max: z.number().optional(),
     step: z.number().positive().optional(),
     options: z.array(z.object({ label: text(120), value: scalar }).passthrough()).max(100).optional(),
-    role: z.enum(['laterality']).optional(),
+    role: z.enum(['laterality', 'variant']).optional(),
     group: text(80).optional(),
     label: text(120).optional(),
     label_pt: text(120).optional(),
@@ -175,6 +175,12 @@ const definitionSchema = z.object({
     renderBackend: z.enum(['manifold', 'cgal']).optional(),
     exportLayout: z.record(z.any()).optional(),
     aiGuidance: z.string().max(4000).optional(),
+    // "Learn more" links shown under the description (assembly guide, original project…)
+    links: z.array(z.object({
+        label: text(120),
+        label_pt: text(120).optional(),
+        url: z.string().max(500).regex(/^https?:\/\/[^\s<>"']+$/i, 'Links must be http(s) URLs'),
+    })).max(10).optional(),
     renderCall: z.string().max(500).optional(),
     parts: z.array(z.object({
         id: z.string().max(60),

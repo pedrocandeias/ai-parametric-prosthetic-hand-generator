@@ -50,3 +50,13 @@ After an update: CHANGELOG entry, version bump, commit and deploy.
 
 PEC HAND is an experimental bench prototype, not a medical device. Its repository has no
 overall licence yet; it is included here by its author.
+
+## Colours
+
+Upstream colours its parts with fixed colour names (`color("BurlyWood")`…). The wrapper defines
+its own `color()` module, which takes the place of the built-in one for every call in
+`pec_hand.scad` and `pechand.scad`, and `pw_col()` maps those names to the `color_*` parameters;
+other colours pass through. The built-in `color()` is reached through `pw_paint()` in
+`pec_hand_paint.scad`, loaded with `use<>` (a used file still sees the built-in). Two upstream
+parts that share a colour name share a parameter (e.g. all proximal segments). If upstream
+renames a colour, `npm run pechand:verify` reports it; update `pw_col()`.

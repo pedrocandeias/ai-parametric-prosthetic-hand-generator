@@ -85,6 +85,30 @@ export_quality = false;
 // Printer bed size, X and Y. Every part must fit on it (mm)
 build_plate_mm = 220; // [200:10:400]
 
+/* [Colors] */
+// Palm body
+color_palm = "#DEB887";
+// Palm cover; in the assembled view also the fingertip pads
+color_palm_cover = "#696969";
+// Flexible palm pad and the pads group of the print layout
+color_pads = "#2F4F4F";
+// Proximal segments of the five digits
+color_finger_base = "#F5DEB3";
+// Distal segments of the five digits
+color_finger_tip = "#D2B48C";
+// Gauntlet / arm socket and the servo tray
+color_socket = "#4682B4";
+// Forearm part of the elbow, upper-arm and shoulder variants
+color_forearm = "#5F9EA0";
+// Shoulder cap of the shoulder variant
+color_shoulder_cap = "#6A5ACD";
+// Tensioner cover and servo cover
+color_covers = "#B0C4DE";
+// Tensioner sliders, servo drums, tendon carriage and cable hanger
+color_mechanism = "#FFA500";
+// Hinge and wrist pins
+color_pins = "#C0C0C0";
+
 /* [Print layout groups] */
 
 // Part groups shown in the print layout (used by the per-part export)
@@ -166,6 +190,7 @@ pw_shift = 1.5 * max(0, pw_lug_r - 8);       // moves the limb sections and the 
 if (pw_stump < residual_palm_length_mm)
     echo(str("PEC HAND: residual palm length limited to ", pw_stump, " mm by the palm length"));
 
+use <pec_hand_paint.scad>
 include <pechand.scad>
 
 /* [Device] */
@@ -286,3 +311,21 @@ module print_layout() {
         for (k = [0, 1]) translate([2 * bx + 70, 116 + 12 * k, 0]) part_print("wrist_pin");
     }
 }
+
+// ---- adjustable colours ----------------------------------------------------
+// pechand.scad colours its parts with fixed colour names. This color() replaces the built-in
+// one for every call in this file and in pechand.scad, and maps those names to the colour
+// parameters above; any other colour (tendons, electronics, aids) passes through unchanged.
+function pw_col(c) = c == "BurlyWood" ? color_palm
+    : c == "DimGray" ? color_palm_cover
+    : c == "DarkSlateGray" ? color_pads
+    : c == "Wheat" ? color_finger_base
+    : c == "Tan" ? color_finger_tip
+    : c == "SteelBlue" ? color_socket
+    : c == "CadetBlue" ? color_forearm
+    : c == "SlateBlue" ? color_shoulder_cap
+    : c == "LightSteelBlue" ? color_covers
+    : c == "Orange" ? color_mechanism
+    : c == "Silver" ? color_pins
+    : c;
+module color(c, alpha = 1.0) { pw_paint(pw_col(c), alpha) children(); }

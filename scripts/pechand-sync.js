@@ -112,7 +112,9 @@ function verify(candidate, bin) {
     const problems = [];
     try {
         fs.writeFileSync(path.join(tmp, 'pechand.scad'), candidate);
-        fs.copyFileSync(WRAPPER, path.join(tmp, 'pec_hand.scad'));
+        for (const f of fs.readdirSync(MODEL_DIR)) {
+            if (f.endsWith('.scad') && f !== 'pechand.scad') fs.copyFileSync(path.join(MODEL_DIR, f), path.join(tmp, f));
+        }
         const wrapper = path.join(tmp, 'pec_hand.scad');
 
         // 1. identity at the defaults
@@ -123,6 +125,12 @@ function verify(candidate, bin) {
             problems.push('wrapper defaults no longer reproduce upstream defaults — an upstream default or reference dimension changed (compare the Customizer block with PW_REF_* and the overrides in pec_hand.scad)');
         }
         console.log(`  defaults identical to upstream: ${problems.length ? 'NO' : 'yes'}`);
+
+        // 1b. the colour names the wrapper remaps must still be the ones upstream paints with
+        const mapped = [...fs.readFileSync(WRAPPER, 'utf8').matchAll(/c == "(\w+)" \? color_/g)].map(m => m[1]);
+        const gone = mapped.filter(n => !candidate.toString('utf8').includes(`"${n}"`));
+        if (gone.length) problems.push(`upstream no longer uses the colour(s) ${gone.join(', ')} — update pw_col() in pec_hand.scad or the colour parameters stop working`);
+        console.log(`  colour names still used upstream: ${mapped.length - gone.length}/${mapped.length}`);
 
         // 2. parameter ranges: only the pins are built, the assert()s run on everything
         const model = JSON.parse(fs.readFileSync(CONFIG, 'utf8')).models.find(m => m.id === 'pec_hand');

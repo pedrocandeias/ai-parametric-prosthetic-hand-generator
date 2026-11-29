@@ -10,6 +10,15 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v16.2.0 — 2026-11-29
+
+feat: PEC HAND has adjustable colours — eleven colour parameters in the *Colors* tab (palm, palm cover, grip pads, proximal and distal finger segments, socket, forearm section, shoulder cap, mechanism covers, tendon mechanism, pins), used by the preview and by the coloured 3MF export. Defaults are the colours the model had. Upstream `pechand.scad` stays unmodified: the wrapper replaces `color()` and maps upstream's fixed colour names to the parameters, with the built-in `color()` reached through the new dependency `pec_hand_paint.scad`.
+feat: "About the prosthesis" block at the top of the AI Assistant tab — the side and, for models that have one, the variant of the device (e.g. PEC HAND's limb level: wrist, elbow, transhumeral, shoulder) are chosen before asking for AI suggestions. New parameter role `role: "variant"`: like `role: "laterality"`, the parameter is kept out of what the AI may set, the user's choice is stated to the AI as fixed, and a value returned anyway is ignored. The selectors stay in the Parameters tab too, kept in sync. PEC HAND `arm_style` is marked as a variant.
+feat: "Learn more" on the model description — the model header in the configurator now says *Learn more* and, when opened, shows the description followed by links defined per model (`links: [{label, label_pt, url}]` in the model definition; http(s) only, opened in a new tab). PEC HAND links to its project page, assembly guide and source; Flexy Beast, Paraglider and UnLimbited Phoenix link to their original projects. Models added in the admin panel take `links` in *Advanced (JSON)*.
+feat: PEC HAND is the first model in the model list.
+feat: enum options can carry `label_pt`; PEC HAND side and variant options are translated.
+chore: `pechand-sync` verification also checks that the colour names the wrapper remaps are still used upstream.
+
 ## v16.1.0 — 2026-11-29
 
 feat: `scripts/pechand-sync.js` (`npm run pechand:check | pechand:update | pechand:verify`) — tells whether PEC HAND upstream (GitHub main, or a local clone with `--local`) has a newer `pechand.scad` than the platform copy, and brings it in only after verifying it against the wrapper: identical render at the defaults, every numeric parameter building at its limits in the four arm variants, and a notice when upstream `print_layout()`/`part_print()` changed. `--dry-run` verifies without copying.

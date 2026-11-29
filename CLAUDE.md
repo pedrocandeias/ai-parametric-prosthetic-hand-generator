@@ -70,6 +70,7 @@ server/
 - **DB**: All queries use Node's built-in `node:sqlite` (`DatabaseSync`, synchronous) — **requires Node ≥ 22**. No native module to compile. `server/db.js` adds a `db.transaction(fn)` shim (BEGIN/COMMIT/ROLLBACK) for better-sqlite3-style call sites. Wrap async-only code (bcrypt, fetch) in `async` route handlers with `try/catch → next(err)`.
 - **Validation**: All request bodies validated with `zod` before touching the DB.
 - **Error responses**: Always `{ error: "message" }` JSON — never HTML error pages from API routes.
+- **AI-fixed choices**: a parameter with `role: "laterality"` (side) or `role: "variant"` (which variant of the device, e.g. limb level) is the user's choice, shown at the top of the AI tab; the AI never sets it (`fixedChoiceParams()` in `app.js`).
 - **RBAC**: `admin` > `tech` > `user`. Tech users can access configs for their assigned patients. Ownership checks are in `configRoutes.js` `canAccessConfig()`.
 - **AI keys**: Only read from `process.env` in `server/services/aiService.js`. Never reference `config.json` — it is blocked at the Express level.
 
@@ -136,7 +137,7 @@ Two routes, same definition format (a `models-config.json` entry):
 `.scad` + its dependencies; parameters are read from the OpenSCAD Customizer
 annotations (`server/services/scadParser.js`) and can be refined in the form, or
 in *Advanced (JSON)* for fields the form doesn't cover (`parts`, `exportLayout`,
-`renderCall`, `dependsOn`…). Stored in the `custom_models` table + files in
+`renderCall`, `dependsOn`, `links`…). Stored in the `custom_models` table + files in
 `data/models/<id>/` — never in git, never touched by `deploy.sh` (its remote
 backup tars `data/models/`). Served via `/api/models` and
 `/api/models/files/<id>/<file>` (plain text, nosniff). New models start as
