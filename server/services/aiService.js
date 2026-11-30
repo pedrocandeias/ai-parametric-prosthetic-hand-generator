@@ -15,6 +15,9 @@ function httpsPost(url, headers, body) {
                 'Content-Length': Buffer.byteLength(bodyStr),
                 ...headers,
             },
+            // Node tries each resolved address for only 250 ms by default; a slow first
+            // connection on a host without IPv6 then fails outright (ETIMEDOUT + ENETUNREACH).
+            autoSelectFamilyAttemptTimeout: 3000,
         };
 
         const req = https.request(options, (res) => {
@@ -35,7 +38,14 @@ function httpsPost(url, headers, body) {
             });
         });
 
-        req.on('error', reject);
+        // No answer at all within 2 minutes: give up rather than hang the request.
+        req.setTimeout(120000, () => req.destroy(Object.assign(new Error('timeout'), { code: 'ETIMEDOUT' })));
+        req.on('error', (err) => {
+            // Network failures (no connection, DNS, reset, timeout) → a clear 502, not a bare 500.
+            reject(Object.assign(new Error('Could not reach the AI provider — check the internet connection and try again'), {
+                status: 502, cause: err,
+            }));
+        });
         req.write(bodyStr);
         req.end();
     });
@@ -124,4 +134,40 @@ async function callOpenAI(promptText) {
     return data.choices[0].message.content;
 }
 
-module.exports = { callAnthropic, callAnthropicModel, callOpenAI, extractPatientAttributes };
+/**
+ * Multi-turn call for "chat with this model": a system prompt plus the conversation so far.
+ * @param {'anthropic'|'openai'} provider
+ * @param {string} system
+ * @param {Array<{role: 'user'|'assistant', content: string}>} messages  oldest first, ends with the user
+ */
+async function callChat(provider, system, messages) {
+    if (provider === 'openai') {
+        const apiKey = process.env.OPENAI_API_KEY;
+        if (!apiKey) throw Object.assign(new Error('OPENAI_API_KEY not configured'), { status: 503 });
+        const data = await httpsPost(
+            'https://api.openai.com/v1/chat/completions',
+            { Authorization: `Bearer ${apiKey}` },
+            {
+                model: process.env.OPENAI_MODEL || 'gpt-6.1-sol',
+                messages: [{ role: 'system', content: system }, ...messages],
+                max_completion_tokens: 4096,
+                reasoning_effort: 'low',
+            }
+        );
+        return data.choices[0].message.content;
+    }
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) throw Object.assign(new Error('ANTHROPIC_API_KEY not configured'), { status: 503 });
+    const data = await httpsPost(
+        'https://api.anthropic.com/v1/messages',
+        { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+        { model: ANTHROPIC_MODEL, max_tokens: 8000, system, messages, output_config: { effort: 'low' } }
+    );
+    const textBlock = (data.content || []).find(b => b.type === 'text');
+    if (!textBlock) {
+        throw Object.assign(new Error(`AI provider returned no text (stop_reason: ${data.stop_reason})`), { status: 502 });
+    }
+    return textBlock.text;
+}
+
+module.exports = { callAnthropic, callAnthropicModel, callOpenAI, callChat, extractPatientAttributes };

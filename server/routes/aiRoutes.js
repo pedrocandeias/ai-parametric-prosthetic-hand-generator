@@ -3,7 +3,8 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
-const { callAnthropic, callOpenAI, extractPatientAttributes } = require('../services/aiService');
+const { callAnthropic, callOpenAI, callChat, extractPatientAttributes } = require('../services/aiService');
+const modelChat = require('../services/modelChat');
 const { requireAuth } = require('../middleware/auth');
 const db = require('../db');
 const modelRegistry = require('../services/modelRegistry');
@@ -115,6 +116,44 @@ router.post('/suggest', requireAuth, aiLimiter, async (req, res, next) => {
         if (err.status === 401 || err.status === 403) {
             err.status = 502;
         }
+        next(err);
+    }
+});
+
+const scalar = z.union([z.number(), z.string().max(200), z.boolean()]);
+const ChatSchema = z.object({
+    provider: z.enum(['anthropic', 'openai']).default('anthropic'),
+    model_id: z.string().min(1).max(100),
+    // conversation so far, oldest first, ending with the user's new message
+    messages: z.array(z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().min(1).max(4000),
+    })).min(1).max(24).refine(m => m[m.length - 1].role === 'user', { message: 'The last message must be from the user' }),
+    values: z.record(scalar).default({}),
+    render_error: z.string().max(1000).optional(),
+    lang: z.enum(['en', 'pt']).default('en'),
+});
+
+// POST /api/ai/chat — talk to the AI about the open model; it may propose parameter changes,
+// which are checked here against the model definition before the client sees them.
+router.post('/chat', requireAuth, aiLimiter, async (req, res, next) => {
+    try {
+        const result = ChatSchema.safeParse(req.body);
+        if (!result.success) {
+            return res.status(400).json({ error: result.error.errors[0].message });
+        }
+        const { provider, model_id, messages, values, render_error, lang } = result.data;
+        const model = getModelDef(model_id);
+        if (!model) return res.status(404).json({ error: 'Model not found' });
+
+        const system = modelChat.buildSystemPrompt(model, values, render_error, lang);
+        const text = await callChat(provider, system, messages);
+        const { reply, changes: proposed } = modelChat.parseReply(text);
+        const { changes, rejected } = modelChat.validateChanges(model, proposed, values);
+        res.json({ reply, changes, rejected });
+    } catch (err) {
+        // Same as /suggest: an upstream 401/403 must not look like an expired session.
+        if (err.status === 401 || err.status === 403) err.status = 502;
         next(err);
     }
 });

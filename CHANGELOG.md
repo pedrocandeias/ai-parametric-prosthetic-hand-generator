@@ -10,6 +10,14 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.0.0 — 2026-11-30
+
+fix: AI requests no longer fail with "Internal server error" when the first connection to the AI provider is slow on a host without IPv6 (Node tries each address for only 250 ms by default; now 3 s). Network failures reaching the provider now return a 502 with a clear message, and a request with no answer is abandoned after 2 minutes.
+feat: the person the device is for is called the **user** ("utilizador"), not the patient ("paciente") — the person is not necessarily a patient. Changed in the configurator and admin texts (EN/PT), in every model's parameter help, and in what the AI is told (it is asked to say "user" too). Code identifiers and API field names are unchanged.
+feat: "Chat with this model" at the top of the Parameters tab — ask the AI about the open model (what a parameter does, why it fails to build, sizing, printing) or ask for changes in plain words ("make the fingers 5 mm longer"). Changes are applied like an edit in the Parameters tab (auto-link included), listed under the answer with old → new values, and can be undone. The conversation is kept per model and cleared when another model opens. Answers follow the page language (PT/EN).
+feat: `POST /api/ai/chat` (authenticated, same rate limit as suggestions): the server builds the AI's instructions from the model definition in the registry (description, AI guidance, every parameter with caption, help, limits, options and current value, and the last render error), and checks every proposed change against it before the client sees it — unknown names rejected, numbers clamped to min/max, options/booleans/colours type-checked, text that could break out of an OpenSCAD string rejected. Side and device variant (`role: "laterality"` / `"variant"`) are never changed; the AI points the user to the "About the prosthesis" block instead.
+chore: `server/services/modelChat.js` with unit tests (`test/modelChat.test.js`); `callChat()` in `aiService.js` for multi-turn calls (Anthropic system prompt / OpenAI system message).
+
 ## v16.5.0 — 2026-11-29
 
 feat: the button on the model cards says "Começar" / "Start" instead of "Começar Novo" / "Start New".

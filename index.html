@@ -1068,6 +1068,24 @@ body::before {
 }
 #ai-provider:focus { outline: none; border-color: var(--text-primary); box-shadow: 0 0 0 3px rgba(3,2,19,0.08); }
 .ai-description { font-size: 0.8125rem; color: var(--text-muted); line-height: 1.5; }
+.model-chat { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border, #e5e7eb); display: flex; flex-direction: column; gap: 8px; }
+.model-chat-head { display: flex; align-items: center; justify-content: space-between; }
+.model-chat-head h4 { margin: 0; font-size: 0.875rem; font-weight: 600; }
+.model-chat-clear { background: none; border: 0; padding: 0; font: inherit; font-size: 0.75rem; color: var(--text-muted); cursor: pointer; text-decoration: underline; }
+.model-chat-log { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+.model-chat-log:empty { display: none; }
+.chat-msg { padding: 8px 12px; border-radius: 10px; font-size: 0.8125rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-msg.user { align-self: flex-end; max-width: 85%; background: var(--accent, #7c3aed); color: #fff; }
+.chat-msg.assistant { align-self: stretch; background: var(--bg-secondary, #f4f4f5); color: var(--text-primary); }
+.chat-msg.pending { color: var(--text-muted); font-style: italic; }
+.chat-msg.error { background: #fef2f2; color: #b91c1c; }
+.chat-changes { margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(0,0,0,0.08); list-style: none; font-size: 0.75rem; white-space: normal; }
+.chat-changes li { font-family: var(--font-mono, ui-monospace, monospace); }
+.chat-changes .rejected { color: var(--text-muted); font-family: inherit; }
+.chat-undo { margin-top: 6px; background: none; border: 1px solid var(--border, #d4d4d8); border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.chat-undo:disabled { opacity: 0.5; cursor: default; }
+.model-chat-form { display: flex; gap: 8px; align-items: flex-end; }
+.model-chat-form textarea { flex: 1; resize: vertical; min-height: 40px; }
 #anthropometric-input {
     width: 100%;
     min-height: 80px;
@@ -2025,7 +2043,7 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
                             <span data-i18n="help.title">Help &amp; Tips</span>
                         </div>
                         <div class="help-pop-body">
-                            <p class="help-pop-intro" data-i18n="help.intro">Hand Fab turns patient measurements into a 3D-printable prosthetic. Follow these steps to design and export a hand.</p>
+                            <p class="help-pop-intro" data-i18n="help.intro">Hand Fab turns user measurements into a 3D-printable prosthetic. Follow these steps to design and export a hand.</p>
                             <ol class="help-tips">
                                 <li>
                                     <span class="help-tip-num">1</span>
@@ -2037,11 +2055,11 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
                                 </li>
                                 <li>
                                     <span class="help-tip-num">3</span>
-                                    <span class="help-tip-text"><strong data-i18n="help.tip.ai.t">Use the AI assistant</strong><span data-i18n="help.tip.ai.d">Describe the patient in plain words and let the AI suggest a starting size — then refine it manually.</span></span>
+                                    <span class="help-tip-text"><strong data-i18n="help.tip.ai.t">Use the AI assistant</strong><span data-i18n="help.tip.ai.d">Describe the user in plain words and let the AI suggest a starting size — then refine it manually.</span></span>
                                 </li>
                                 <li>
                                     <span class="help-tip-num">4</span>
-                                    <span class="help-tip-text"><strong data-i18n="help.tip.import.t">Import measurements</strong><span data-i18n="help.tip.import.d">Load an anthropometric profile to auto-fill matching fields from a patient's recorded measurements.</span></span>
+                                    <span class="help-tip-text"><strong data-i18n="help.tip.import.t">Import measurements</strong><span data-i18n="help.tip.import.d">Load an anthropometric profile to auto-fill matching fields from a user's recorded measurements.</span></span>
                                 </li>
                                 <li>
                                     <span class="help-tip-num">5</span>
@@ -2199,7 +2217,7 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
                                     </select>
                                 </div>
                                 <p class="ai-description" data-i18n="cfg.aiDescribe">
-                                    Describe the patient's anthropometric data (e.g., "woman, 42 years old, 75 kg, 172 cm, arm length 65 cm")
+                                    Describe the user's anthropometric data (e.g., "woman, 42 years old, 75 kg, 172 cm, arm length 65 cm")
                                 </p>
                                 <textarea id="anthropometric-input" data-i18n-placeholder="cfg.aiPlaceholder"
                                     placeholder="woman, 42 years old, 75kg, 172cm height, portugal, arm length 65cm"></textarea>
@@ -2227,6 +2245,19 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 
                         <!-- Parameters Tab -->
                         <div class="hf-tab-pane" id="tab-params">
+                            <!-- Chat with this model: questions and changes, grounded in the open model -->
+                            <section id="model-chat" class="model-chat" style="display:none" aria-labelledby="model-chat-title">
+                                <div class="model-chat-head">
+                                    <h4 id="model-chat-title" data-i18n="chat.title">Chat with this model</h4>
+                                    <button type="button" class="model-chat-clear" id="model-chat-clear" data-i18n="chat.clear" hidden>Clear</button>
+                                </div>
+                                <p class="ai-description" data-i18n="chat.hint">Ask about the model or ask for changes, e.g. "why does it fail to build?" or "make the fingers 5 mm longer".</p>
+                                <div id="model-chat-log" class="model-chat-log" role="log" aria-live="polite"></div>
+                                <form id="model-chat-form" class="model-chat-form">
+                                    <textarea id="model-chat-input" rows="2" data-i18n-placeholder="chat.placeholder" placeholder="Ask or request a change…" maxlength="4000"></textarea>
+                                    <button type="submit" class="btn-primary" id="model-chat-send" data-i18n="chat.send">Send</button>
+                                </form>
+                            </section>
                             <div id="parameters">
                                 <p class="empty-state" data-i18n="cfg.paramsEmpty">Select a model to edit its parameters</p>
                             </div>
@@ -2476,7 +2507,7 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
             <div class="anthro-section">
                 <div class="anthro-section-head">
                     <button class="anthro-section-toggle">▼</button>
-                    Patient Info &amp; Units
+                    User Info &amp; Units
                 </div>
                 <div class="anthro-section-body anthro-grid">
                     <div class="anthro-field">
@@ -2736,11 +2767,11 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 <script type="module" src="./model-viewer.min.js"></script>
 <!-- ?v= cache-buster: bump to match package.json version on every release so
      returning browsers fetch fresh JS instead of a stale cached copy. -->
-<script src="translations.js?v=16.5.0"></script>
-<script src="i18n.js?v=16.5.0"></script>
-<script src="auth.js?v=16.5.0"></script>
-<script src="footer.js?v=16.5.0"></script>
-<script src="screens.js?v=16.5.0"></script>
-<script src="app.js?v=16.5.0"></script>
+<script src="translations.js?v=17.0.0"></script>
+<script src="i18n.js?v=17.0.0"></script>
+<script src="auth.js?v=17.0.0"></script>
+<script src="footer.js?v=17.0.0"></script>
+<script src="screens.js?v=17.0.0"></script>
+<script src="app.js?v=17.0.0"></script>
 </body>
 </html>

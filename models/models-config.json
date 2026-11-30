@@ -201,8 +201,8 @@
           "caption": "Side of the body the device is built for — Left mirrors the whole model",
           "label_pt": "Lado",
           "caption_pt": "Lado do corpo para o qual o dispositivo é construído — Esquerdo espelha todo o modelo",
-          "help": "Objective: choose a right or a left device. Outcome: 'Left' mirrors every part, including the print layout. Match it to the patient's affected side — a part printed for the wrong side will not fit.",
-          "help_pt": "Objetivo: escolher um dispositivo direito ou esquerdo. Resultado: 'Left' espelha todas as peças, incluindo a disposição de impressão. Faça corresponder ao lado afetado do paciente — uma peça impressa para o lado errado não encaixa.",
+          "help": "Objective: choose a right or a left device. Outcome: 'Left' mirrors every part, including the print layout. Match it to the user's affected side — a part printed for the wrong side will not fit.",
+          "help_pt": "Objetivo: escolher um dispositivo direito ou esquerdo. Resultado: 'Left' espelha todas as peças, incluindo a disposição de impressão. Faça corresponder ao lado afetado do utilizador — uma peça impressa para o lado errado não encaixa.",
           "group": "Anthropometric"
         },
         {
@@ -362,8 +362,8 @@
           "caption": "Length of the residual palm distal of the wrist axis = depth of the cavity in the palm shell. No platform import: measure from the wrist crease to the end of the residual hand (mm)",
           "label_pt": "Comprimento da Palma Residual (em mm)",
           "caption_pt": "Comprimento da palma residual para lá do eixo do pulso = profundidade da cavidade na carcaça da palma. Sem importação na plataforma: meça da prega do pulso ao fim da mão residual (mm)",
-          "help": "Objective: make room in the palm shell for the patient's residual hand. Outcome: the cavity is made this deep, plus the liner. It is limited automatically so that it does not reach into the solid knuckle block (about palm length minus 38 mm); the limit is reported in the render log.",
-          "help_pt": "Objetivo: dar espaço na carcaça da palma à mão residual do paciente. Resultado: a cavidade fica com esta profundidade, mais o forro. É limitada automaticamente para não entrar no bloco maciço dos nós (cerca do comprimento da palma menos 38 mm); o limite é indicado no registo da renderização.",
+          "help": "Objective: make room in the palm shell for the user's residual hand. Outcome: the cavity is made this deep, plus the liner. It is limited automatically so that it does not reach into the solid knuckle block (about palm length minus 38 mm); the limit is reported in the render log.",
+          "help_pt": "Objetivo: dar espaço na carcaça da palma à mão residual do utilizador. Resultado: a cavidade fica com esta profundidade, mais o forro. É limitada automaticamente para não entrar no bloco maciço dos nós (cerca do comprimento da palma menos 38 mm); o limite é indicado no registo da renderização.",
           "group": "Anthropometric"
         },
         {
@@ -390,8 +390,8 @@
           "caption": "Index — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
           "label_pt": "Indicador — segmento proximal (em mm)",
           "caption_pt": "Indicador — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
-          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
-          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the user's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do utilizador. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
           "group": "Segment split"
         },
         {
@@ -404,8 +404,8 @@
           "caption": "Middle — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
           "label_pt": "Médio — segmento proximal (em mm)",
           "caption_pt": "Médio — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
-          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
-          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the user's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do utilizador. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
           "group": "Segment split"
         },
         {
@@ -418,8 +418,8 @@
           "caption": "Ring — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
           "label_pt": "Anelar — segmento proximal (em mm)",
           "caption_pt": "Anelar — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
-          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
-          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the user's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do utilizador. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
           "group": "Segment split"
         },
         {
@@ -432,8 +432,8 @@
           "caption": "Little — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
           "label_pt": "Mindinho — segmento proximal (em mm)",
           "caption_pt": "Mindinho — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
-          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
-          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the user's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do utilizador. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
           "group": "Segment split"
         },
         {
@@ -446,8 +446,8 @@
           "caption": "Thumb — proximal segment length, MCP to middle joint. 0 = automatic (PEC HAND proportion). Limited to 40–60 % of the digit length (mm)",
           "label_pt": "Polegar — segmento proximal (em mm)",
           "caption_pt": "Polegar — comprimento do segmento proximal, da MCP à articulação média. 0 = automático (proporção do PEC HAND). Limitado a 40–60 % do comprimento do dedo (mm)",
-          "help": "Objective: set how much of the digit is the proximal printed segment when the patient's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
-          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do paciente. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
+          "help": "Objective: set how much of the digit is the proximal printed segment when the user's proximal phalanx length is known. Outcome: 0 keeps PEC HAND's own proportion (about half); a value moves the middle joint, and the distal segment takes the rest of the total length. Values outside 40–60 % of the total, or that leave a segment too short for its hinge, are limited.",
+          "help_pt": "Objetivo: definir que parte do dedo é o segmento proximal impresso, quando se conhece o comprimento da falange proximal do utilizador. Resultado: 0 mantém a proporção própria do PEC HAND (cerca de metade); um valor desloca a articulação média e o segmento distal ocupa o resto do comprimento total. Valores fora de 40–60 % do total, ou que deixem um segmento demasiado curto para a charneira, são limitados.",
           "group": "Segment split"
         },
         {
@@ -715,8 +715,8 @@
           "caption": "Which hand to generate — Right hand mirrors the geometry along X",
           "label_pt": "Espelhado",
           "caption_pt": "Que mão gerar — a mão direita espelha a geometria ao longo de X",
-          "help": "Objective: choose whether to build a left or a right hand. Outcome: selecting 'Right hand' mirrors the entire model across the X axis. Match this to the patient's affected side — printing the wrong hand produces a part that simply will not fit.",
-          "help_pt": "Objetivo: escolher se constrói uma mão esquerda ou direita. Resultado: selecionar 'Mão direita' espelha todo o modelo no eixo X. Faça corresponder ao lado afetado do paciente — imprimir a mão errada produz uma peça que simplesmente não encaixa.",
+          "help": "Objective: choose whether to build a left or a right hand. Outcome: selecting 'Right hand' mirrors the entire model across the X axis. Match this to the user's affected side — printing the wrong hand produces a part that simply will not fit.",
+          "help_pt": "Objetivo: escolher se constrói uma mão esquerda ou direita. Resultado: selecionar 'Mão direita' espelha todo o modelo no eixo X. Faça corresponder ao lado afetado do utilizador — imprimir a mão errada produz uma peça que simplesmente não encaixa.",
           "group": "Anthropometric"
         },
         {
@@ -729,8 +729,8 @@
           "caption": "Knuckle-to-knuckle metacarpal breadth — drives uniform palm and hand scale via Cyborg Beast formula: scale = (breadth + 5) / 55 (mm)",
           "label_pt": "Largura da Palma (em mm)",
           "caption_pt": "Largura metacarpal entre nós dos dedos — define a escala uniforme da palma e da mão pela fórmula Cyborg Beast: escala = (largura + 5) / 55 (mm)",
-          "help": "Objective: anchor the overall size of the whole hand to the patient's anatomy — measure straight across the back of the hand, index knuckle to pinky knuckle, with the fingers held together. Outcome: every part (palm, all fingers, thumb and the flexible joints) scales uniformly by (breadth + 5) / 55, so a larger value yields a proportionally bigger, stronger hand and a smaller value suits a child. This is the single most important fit dimension — set it first, then fine-tune the rest.",
-          "help_pt": "Objetivo: ancorar o tamanho global de toda a mão à anatomia do paciente — meça em linha reta nas costas da mão, do nó do indicador ao do mindinho, com os dedos juntos. Resultado: cada peça (palma, todos os dedos, polegar e juntas flexíveis) é escalada uniformemente por (largura + 5) / 55, pelo que um valor maior produz uma mão proporcionalmente maior e mais forte e um valor menor serve uma criança. É a medida de ajuste mais importante — defina-a primeiro e depois afine o resto.",
+          "help": "Objective: anchor the overall size of the whole hand to the user's anatomy — measure straight across the back of the hand, index knuckle to pinky knuckle, with the fingers held together. Outcome: every part (palm, all fingers, thumb and the flexible joints) scales uniformly by (breadth + 5) / 55, so a larger value yields a proportionally bigger, stronger hand and a smaller value suits a child. This is the single most important fit dimension — set it first, then fine-tune the rest.",
+          "help_pt": "Objetivo: ancorar o tamanho global de toda a mão à anatomia do utilizador — meça em linha reta nas costas da mão, do nó do indicador ao do mindinho, com os dedos juntos. Resultado: cada peça (palma, todos os dedos, polegar e juntas flexíveis) é escalada uniformemente por (largura + 5) / 55, pelo que um valor maior produz uma mão proporcionalmente maior e mais forte e um valor menor serve uma criança. É a medida de ajuste mais importante — defina-a primeiro e depois afine o resto.",
           "group": "Anthropometric"
         },
         {
@@ -757,8 +757,8 @@
           "caption": "Index finger MCP crease to tip — sets index finger proportion relative to middle finger (mm)",
           "label_pt": "Comprimento do Dedo Indicador (em mm)",
           "caption_pt": "Dobra MCP à ponta do indicador — define a proporção do indicador em relação ao dedo médio (mm)",
-          "help": "Objective: tune the index finger's length relative to the middle finger so the hand matches the patient's own finger proportions. Outcome: a value close to the middle-finger length makes the index reach almost as far; a smaller value steps it back. This shapes the grip and decides which fingers contact an object first.",
-          "help_pt": "Objetivo: afinar o comprimento do indicador em relação ao dedo médio para que a mão corresponda às proporções dos dedos do paciente. Resultado: um valor próximo do comprimento do dedo médio faz o indicador alcançar quase tão longe; um valor menor recua-o. Isto molda a preensão e decide que dedos tocam primeiro num objeto.",
+          "help": "Objective: tune the index finger's length relative to the middle finger so the hand matches the user's own finger proportions. Outcome: a value close to the middle-finger length makes the index reach almost as far; a smaller value steps it back. This shapes the grip and decides which fingers contact an object first.",
+          "help_pt": "Objetivo: afinar o comprimento do indicador em relação ao dedo médio para que a mão corresponda às proporções dos dedos do utilizador. Resultado: um valor próximo do comprimento do dedo médio faz o indicador alcançar quase tão longe; um valor menor recua-o. Isto molda a preensão e decide que dedos tocam primeiro num objeto.",
           "group": "Anthropometric"
         },
         {
@@ -771,8 +771,8 @@
           "caption": "Ring finger MCP crease to tip — sets ring finger proportion relative to middle finger (mm)",
           "label_pt": "Comprimento do Dedo Anelar (em mm)",
           "caption_pt": "Dobra MCP à ponta do anelar — define a proporção do anelar em relação ao dedo médio (mm)",
-          "help": "Objective: tune the ring finger's length relative to the middle finger to match the patient's natural proportions. Outcome: raising it lengthens the ring finger toward the middle finger's reach; lowering it draws it back. Affects how evenly the fingers wrap around an object.",
-          "help_pt": "Objetivo: afinar o comprimento do anelar em relação ao dedo médio para corresponder às proporções naturais do paciente. Resultado: aumentá-lo alonga o anelar em direção ao alcance do dedo médio; diminuí-lo recua-o. Afeta a uniformidade com que os dedos envolvem um objeto.",
+          "help": "Objective: tune the ring finger's length relative to the middle finger to match the user's natural proportions. Outcome: raising it lengthens the ring finger toward the middle finger's reach; lowering it draws it back. Affects how evenly the fingers wrap around an object.",
+          "help_pt": "Objetivo: afinar o comprimento do anelar em relação ao dedo médio para corresponder às proporções naturais do utilizador. Resultado: aumentá-lo alonga o anelar em direção ao alcance do dedo médio; diminuí-lo recua-o. Afeta a uniformidade com que os dedos envolvem um objeto.",
           "group": "Anthropometric"
         },
         {
@@ -813,8 +813,8 @@
           "caption": "Forearm circumference at the wrist — sizes the gauntlet cuff depth/girth to the wearer (∝ circumference/π + clearance). The cuff width is fixed to the palm so its wings always meet the palm wings (mm)",
           "label_pt": "Circunferência do Pulso (em mm)",
           "caption_pt": "Circunferência do antebraço no pulso — dimensiona a profundidade/perímetro do punho ao utilizador (∝ circunferência/π + folga). A largura é fixa à palma para as asas encontrarem sempre as asas da palma (mm)",
-          "help": "Objective: fit the gauntlet cuff to the patient's forearm — measure the circumference around the wrist with a tape. Outcome: the cuff depth (girth) scales to circumference/π plus clearance, so it wraps comfortably regardless of hand size; too tight is uncomfortable, too loose loses wrist drive. The cuff width stays locked to the palm so the hinge wings always align. This is the gauntlet's main fit dimension.",
-          "help_pt": "Objetivo: ajustar o punho ao antebraço do paciente — meça a circunferência à volta do pulso com uma fita. Resultado: a profundidade (perímetro) do punho escala para circunferência/π mais folga, envolvendo confortavelmente independentemente do tamanho da mão; demasiado apertado é desconfortável, demasiado largo perde o acionamento do pulso. A largura fica fixa à palma para as asas da charneira alinharem sempre. É a medida de ajuste principal do punho.",
+          "help": "Objective: fit the gauntlet cuff to the user's forearm — measure the circumference around the wrist with a tape. Outcome: the cuff depth (girth) scales to circumference/π plus clearance, so it wraps comfortably regardless of hand size; too tight is uncomfortable, too loose loses wrist drive. The cuff width stays locked to the palm so the hinge wings always align. This is the gauntlet's main fit dimension.",
+          "help_pt": "Objetivo: ajustar o punho ao antebraço do utilizador — meça a circunferência à volta do pulso com uma fita. Resultado: a profundidade (perímetro) do punho escala para circunferência/π mais folga, envolvendo confortavelmente independentemente do tamanho da mão; demasiado apertado é desconfortável, demasiado largo perde o acionamento do pulso. A largura fica fixa à palma para as asas da charneira alinharem sempre. É a medida de ajuste principal do punho.",
           "group": "Anthropometric"
         },
         {
@@ -880,8 +880,8 @@
           "caption": "Forearm length multiplier (1 = native reconstructed length)",
           "label_pt": "Comprimento do Antebraço (multiplicador)",
           "caption_pt": "Multiplicador do comprimento do antebraço (1 = comprimento reconstruído nativo)",
-          "help": "Objective: lengthen or shorten the forearm portion of the gauntlet to match the patient's residual limb. Outcome: values above 1 extend the cuff up the forearm for more leverage and support; below 1 shorten it for a smaller arm. Girth is set separately by the wrist circumference.",
-          "help_pt": "Objetivo: alongar ou encurtar a parte do antebraço do punho para corresponder ao membro residual do paciente. Resultado: valores acima de 1 estendem a braçadeira pelo antebraço para mais alavanca e apoio; abaixo de 1 encurtam-na para um braço menor. A largura é definida separadamente pela circunferência do pulso.",
+          "help": "Objective: lengthen or shorten the forearm portion of the gauntlet to match the user's residual limb. Outcome: values above 1 extend the cuff up the forearm for more leverage and support; below 1 shorten it for a smaller arm. Girth is set separately by the wrist circumference.",
+          "help_pt": "Objetivo: alongar ou encurtar a parte do antebraço do punho para corresponder ao membro residual do utilizador. Resultado: valores acima de 1 estendem a braçadeira pelo antebraço para mais alavanca e apoio; abaixo de 1 encurtam-na para um braço menor. A largura é definida separadamente pela circunferência do pulso.",
           "group": "Gauntlet"
         },
         {
@@ -974,11 +974,11 @@
           "name": "show_thermoform",
           "type": "boolean",
           "initial": true,
-          "caption": "Show thermoformable mesh on palm interior (print in PLA, heat-form to patient)",
+          "caption": "Show thermoformable mesh on palm interior (print in PLA, heat-form to the user)",
           "label_pt": "Mostrar Termoformável",
-          "caption_pt": "Mostrar a malha termoformável no interior da palma (imprimir em PLA, moldar a quente ao paciente)",
-          "help": "Objective: add a thin thermoformable mesh across the inside of the palm. Outcome: print this mesh in PLA, then gently heat it and press it onto the patient's residual limb for a custom-moulded, comfortable interface. Enable when you want a heat-formed liner; leave it off for a standard rigid palm.",
-          "help_pt": "Objetivo: adicionar uma fina malha termoformável no interior da palma. Resultado: imprima esta malha em PLA, depois aqueça-a suavemente e pressione-a sobre o membro residual do paciente para uma interface moldada à medida e confortável. Ative quando quiser um revestimento moldado a quente; deixe desativado para uma palma rígida padrão.",
+          "caption_pt": "Mostrar a malha termoformável no interior da palma (imprimir em PLA, moldar a quente ao utilizador)",
+          "help": "Objective: add a thin thermoformable mesh across the inside of the palm. Outcome: print this mesh in PLA, then gently heat it and press it onto the user's residual limb for a custom-moulded, comfortable interface. Enable when you want a heat-formed liner; leave it off for a standard rigid palm.",
+          "help_pt": "Objetivo: adicionar uma fina malha termoformável no interior da palma. Resultado: imprima esta malha em PLA, depois aqueça-a suavemente e pressione-a sobre o membro residual do utilizador para uma interface moldada à medida e confortável. Ative quando quiser um revestimento moldado a quente; deixe desativado para uma palma rígida padrão.",
           "group": "Options"
         },
         {
@@ -1459,8 +1459,8 @@
           "caption": "Which hand to generate — Right hand mirrors the geometry along X",
           "label_pt": "Espelhado",
           "caption_pt": "Que mão gerar — a mão direita espelha a geometria ao longo de X",
-          "help": "Objective: choose whether to build a left or a right hand. Outcome: selecting 'Right hand' mirrors the entire model across the X axis. Match this to the patient's affected side — printing the wrong hand produces a part that simply will not fit.",
-          "help_pt": "Objetivo: escolher se constrói uma mão esquerda ou direita. Resultado: selecionar 'Mão direita' espelha todo o modelo no eixo X. Faça corresponder ao lado afetado do paciente — imprimir a mão errada produz uma peça que simplesmente não encaixa.",
+          "help": "Objective: choose whether to build a left or a right hand. Outcome: selecting 'Right hand' mirrors the entire model across the X axis. Match this to the user's affected side — printing the wrong hand produces a part that simply will not fit.",
+          "help_pt": "Objetivo: escolher se constrói uma mão esquerda ou direita. Resultado: selecionar 'Mão direita' espelha todo o modelo no eixo X. Faça corresponder ao lado afetado do utilizador — imprimir a mão errada produz uma peça que simplesmente não encaixa.",
           "group": "Anthropometric"
         },
         {
@@ -1473,7 +1473,7 @@
           "caption": "Knuckle-to-knuckle metacarpal breadth — drives the uniform print scale: HandPerc = palm_breadth_mm / 82 × 100, clamped to 100–160% (mm)",
           "label_pt": "Largura da Palma (em mm)",
           "caption_pt": "Largura metacarpal entre nós dos dedos — define a escala de impressão uniforme: HandPerc = palm_breadth_mm / 82 × 100, limitada a 100–160% (mm)",
-          "help": "Objective: size the whole Phoenix hand to the patient by measuring straight across the back of the hand, index knuckle to pinky knuckle, with the fingers held together. Outcome: the entire mesh scales uniformly so a larger value yields a proportionally bigger hand. Note: the Phoenix mesh cannot print smaller than its 100% size (about an 82 mm palm breadth), so values below 82 mm have no further effect — for very small hands choose a smaller model such as the Flexy Beast.",
+          "help": "Objective: size the whole Phoenix hand to the user by measuring straight across the back of the hand, index knuckle to pinky knuckle, with the fingers held together. Outcome: the entire mesh scales uniformly so a larger value yields a proportionally bigger hand. Note: the Phoenix mesh cannot print smaller than its 100% size (about an 82 mm palm breadth), so values below 82 mm have no further effect — for very small hands choose a smaller model such as the Flexy Beast.",
           "group": "Anthropometric"
         },
         {
@@ -1499,8 +1499,8 @@
           "caption": "Index finger total length, MCP crease to tip (mm) — lengthens the finger by stretching its shaft; pin holes stay round",
           "label_pt": "Comprimento do Indicador (mm)",
           "caption_pt": "Comprimento total do dedo indicador, da prega MCP à ponta (mm) — alonga o dedo esticando o corpo; os furos dos pinos mantêm-se redondos",
-          "help": "Objective: size the index finger to the patient (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with index_base_length_mm to set how much is proximal vs fingertip.",
-          "help_pt": "Objetivo: dimensionar o dedo indicador ao paciente (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com index_base_length_mm para definir a divisão proximal/ponta.",
+          "help": "Objective: size the index finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with index_base_length_mm to set how much is proximal vs fingertip.",
+          "help_pt": "Objetivo: dimensionar o dedo indicador ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com index_base_length_mm para definir a divisão proximal/ponta.",
           "group": "Anthropometric"
         },
         {
@@ -1513,8 +1513,8 @@
           "caption": "Middle finger total length, MCP crease to tip (mm) — lengthens the finger by stretching its shaft; pin holes stay round",
           "label_pt": "Comprimento do Médio (mm)",
           "caption_pt": "Comprimento total do dedo médio, da prega MCP à ponta (mm) — alonga o dedo esticando o corpo; os furos dos pinos mantêm-se redondos",
-          "help": "Objective: size the middle finger to the patient (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with middle_base_length_mm to set how much is proximal vs fingertip.",
-          "help_pt": "Objetivo: dimensionar o dedo médio ao paciente (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com middle_base_length_mm para definir a divisão proximal/ponta.",
+          "help": "Objective: size the middle finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with middle_base_length_mm to set how much is proximal vs fingertip.",
+          "help_pt": "Objetivo: dimensionar o dedo médio ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com middle_base_length_mm para definir a divisão proximal/ponta.",
           "group": "Anthropometric"
         },
         {
@@ -1527,8 +1527,8 @@
           "caption": "Ring finger total length, MCP crease to tip (mm) — lengthens the finger by stretching its shaft; pin holes stay round",
           "label_pt": "Comprimento do Anelar (mm)",
           "caption_pt": "Comprimento total do dedo anelar, da prega MCP à ponta (mm) — alonga o dedo esticando o corpo; os furos dos pinos mantêm-se redondos",
-          "help": "Objective: size the ring finger to the patient (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with ring_base_length_mm to set how much is proximal vs fingertip.",
-          "help_pt": "Objetivo: dimensionar o dedo anelar ao paciente (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com ring_base_length_mm para definir a divisão proximal/ponta.",
+          "help": "Objective: size the ring finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with ring_base_length_mm to set how much is proximal vs fingertip.",
+          "help_pt": "Objetivo: dimensionar o dedo anelar ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com ring_base_length_mm para definir a divisão proximal/ponta.",
           "group": "Anthropometric"
         },
         {
@@ -1541,8 +1541,8 @@
           "caption": "Pinky finger total length, MCP crease to tip (mm) — lengthens the finger by stretching its shaft; pin holes stay round",
           "label_pt": "Comprimento do Mindinho (mm)",
           "caption_pt": "Comprimento total do dedo mindinho, da prega MCP à ponta (mm) — alonga o dedo esticando o corpo; os furos dos pinos mantêm-se redondos",
-          "help": "Objective: size the pinky finger to the patient (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with pinky_base_length_mm to set how much is proximal vs fingertip.",
-          "help_pt": "Objetivo: dimensionar o dedo mindinho ao paciente (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com pinky_base_length_mm para definir a divisão proximal/ponta.",
+          "help": "Objective: size the pinky finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with pinky_base_length_mm to set how much is proximal vs fingertip.",
+          "help_pt": "Objetivo: dimensionar o dedo mindinho ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com pinky_base_length_mm para definir a divisão proximal/ponta.",
           "group": "Anthropometric"
         },
         {
@@ -1555,8 +1555,8 @@
           "caption": "Thumb total length, MCP crease to tip (mm) — stretches the thumb shaft; pin holes stay round. The Phoenix thumb reuses the finger part (native 72 mm); set ~62 for an anatomical thumb",
           "label_pt": "Comprimento do Polegar (mm)",
           "caption_pt": "Comprimento total do polegar, da prega MCP à ponta (mm) — estica o corpo do polegar; os furos mantêm-se redondos. O polegar Phoenix reutiliza a peça do dedo (nativo 72 mm); use ~62 para um polegar anatómico",
-          "help": "Objective: size the thumb to the patient (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the thumb reaches the target length with round, printable hinge holes. The Phoenix thumb is the same part as a finger, so its native length is 72 mm — most adult thumbs are shorter (~55–65 mm).",
-          "help_pt": "Objetivo: dimensionar o polegar ao paciente (MCP à ponta). Resultado: só o corpo sem furos estica, atingindo o comprimento pretendido com furos redondos e imprimíveis. O polegar Phoenix é a mesma peça de um dedo, por isso o nativo é 72 mm — a maioria dos polegares adultos é mais curta (~55–65 mm).",
+          "help": "Objective: size the thumb to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the thumb reaches the target length with round, printable hinge holes. The Phoenix thumb is the same part as a finger, so its native length is 72 mm — most adult thumbs are shorter (~55–65 mm).",
+          "help_pt": "Objetivo: dimensionar o polegar ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, atingindo o comprimento pretendido com furos redondos e imprimíveis. O polegar Phoenix é a mesma peça de um dedo, por isso o nativo é 72 mm — a maioria dos polegares adultos é mais curta (~55–65 mm).",
           "group": "Anthropometric"
         },
         {
@@ -1912,7 +1912,7 @@
           "caption": "Which hand to generate — Right hand mirrors the geometry along X",
           "label_pt": "Espelhado",
           "caption_pt": "Que mão gerar — a mão direita espelha a geometria ao longo de X",
-          "help": "Objective: choose a left or right hand. Outcome: 'Right hand' mirrors the model across X. Match the patient's affected side — the wrong hand will not fit.",
+          "help": "Objective: choose a left or right hand. Outcome: 'Right hand' mirrors the model across X. Match the user's affected side — the wrong hand will not fit.",
           "group": "Component"
         },
         {
@@ -1973,7 +1973,7 @@
           "caption": "Knuckle-to-knuckle metacarpal breadth — drives the uniform palm scale (mm)",
           "label_pt": "Largura da Palma (em mm)",
           "caption_pt": "Largura metacarpal entre nós dos dedos — define a escala uniforme da palma (mm)",
-          "help": "Objective: anchor the palm size to the patient — measure straight across the back of the hand, index knuckle to pinky knuckle, fingers together. Outcome: the palm scales uniformly from this value. The most important fit dimension; set it first.",
+          "help": "Objective: anchor the palm size to the user — measure straight across the back of the hand, index knuckle to pinky knuckle, fingers together. Outcome: the palm scales uniformly from this value. The most important fit dimension; set it first.",
           "group": "Anthropometric"
         },
         {
@@ -2012,7 +2012,7 @@
           "caption": "Index finger MCP crease to tip — drives the index finger part scale (mm)",
           "label_pt": "Comprimento do Indicador (em mm)",
           "caption_pt": "Dobra MCP à ponta do indicador — define a escala da peça do dedo indicador (mm)",
-          "help": "Objective: size the index finger to the patient by measuring from its knuckle crease to the tip. Outcome: scales the index fingertip and phalanx independently of the other digits, so per-finger proportions match the patient.",
+          "help": "Objective: size the index finger to the user by measuring from its knuckle crease to the tip. Outcome: scales the index fingertip and phalanx independently of the other digits, so per-finger proportions match the user.",
           "group": "Anthropometric"
         },
         {
@@ -2038,7 +2038,7 @@
           "caption": "Ring finger MCP crease to tip — drives the ring finger part scale (mm)",
           "label_pt": "Comprimento do Anelar (em mm)",
           "caption_pt": "Dobra MCP à ponta do anelar — define a escala da peça do anelar (mm)",
-          "help": "Objective: size the ring finger to the patient. Outcome: scales the ring fingertip and phalanx independently.",
+          "help": "Objective: size the ring finger to the user. Outcome: scales the ring fingertip and phalanx independently.",
           "group": "Anthropometric"
         },
         {
@@ -2051,7 +2051,7 @@
           "caption": "Pinky finger MCP crease to tip — drives the pinky finger part scale (mm)",
           "label_pt": "Comprimento do Mindinho (em mm)",
           "caption_pt": "Dobra MCP à ponta do mindinho — define a escala da peça do mindinho (mm)",
-          "help": "Objective: size the pinky (normally the shortest digit) to the patient. Outcome: scales the pinky fingertip and phalanx independently.",
+          "help": "Objective: size the pinky (normally the shortest digit) to the user. Outcome: scales the pinky fingertip and phalanx independently.",
           "group": "Anthropometric"
         },
         {
@@ -2382,7 +2382,7 @@
           "caption": "Arm: which side to generate (Right mirrors along X)",
           "label_pt": "Lado do Braço",
           "caption_pt": "Braço: que lado gerar (Direita espelha ao longo de X)",
-          "help": "Objective (Arm component): choose a left or right arm. Outcome: 'Right' mirrors the model across X. Match the patient's affected side.",
+          "help": "Objective (Arm component): choose a left or right arm. Outcome: 'Right' mirrors the model across X. Match the user's affected side.",
           "group": "Arm"
         },
         {
@@ -2686,8 +2686,8 @@
           "caption": "Which hand to generate — Right hand mirrors the geometry along X",
           "label_pt": "Espelhado",
           "caption_pt": "Que mão gerar — a mão direita espelha a geometria ao longo de X",
-          "help": "Objective: choose whether to build a left or a right hand. Outcome: selecting 'Right hand' mirrors the entire model across the X axis. Match this to the patient's affected side — printing the wrong hand produces a part that simply will not fit.",
-          "help_pt": "Objetivo: escolher se constrói uma mão esquerda ou direita. Resultado: selecionar 'Mão direita' espelha todo o modelo no eixo X. Faça corresponder ao lado afetado do paciente — imprimir a mão errada produz uma peça que simplesmente não encaixa.",
+          "help": "Objective: choose whether to build a left or a right hand. Outcome: selecting 'Right hand' mirrors the entire model across the X axis. Match this to the user's affected side — printing the wrong hand produces a part that simply will not fit.",
+          "help_pt": "Objetivo: escolher se constrói uma mão esquerda ou direita. Resultado: selecionar 'Mão direita' espelha todo o modelo no eixo X. Faça corresponder ao lado afetado do utilizador — imprimir a mão errada produz uma peça que simplesmente não encaixa.",
           "group": "Anthropometric"
         },
         {
@@ -2700,8 +2700,8 @@
           "caption": "Knuckle-to-knuckle metacarpal breadth — drives uniform palm and hand scale via Cyborg Beast formula: scale = (breadth + 5) / 55 (mm)",
           "label_pt": "Largura da Palma (em mm)",
           "caption_pt": "Largura metacarpal entre nós dos dedos — define a escala uniforme da palma e da mão pela fórmula Cyborg Beast: escala = (largura + 5) / 55 (mm)",
-          "help": "Objective: anchor the overall size of the whole hand to the patient's anatomy — measure straight across the back of the hand, index knuckle to pinky knuckle, with the fingers held together. Outcome: every part (palm, all fingers, thumb and the flexible joints) scales uniformly by (breadth + 5) / 55, so a larger value yields a proportionally bigger, stronger hand and a smaller value suits a child. This is the single most important fit dimension — set it first, then fine-tune the rest.",
-          "help_pt": "Objetivo: ancorar o tamanho global de toda a mão à anatomia do paciente — meça em linha reta nas costas da mão, do nó do indicador ao do mindinho, com os dedos juntos. Resultado: cada peça (palma, todos os dedos, polegar e juntas flexíveis) é escalada uniformemente por (largura + 5) / 55, pelo que um valor maior produz uma mão proporcionalmente maior e mais forte e um valor menor serve uma criança. É a medida de ajuste mais importante — defina-a primeiro e depois afine o resto.",
+          "help": "Objective: anchor the overall size of the whole hand to the user's anatomy — measure straight across the back of the hand, index knuckle to pinky knuckle, with the fingers held together. Outcome: every part (palm, all fingers, thumb and the flexible joints) scales uniformly by (breadth + 5) / 55, so a larger value yields a proportionally bigger, stronger hand and a smaller value suits a child. This is the single most important fit dimension — set it first, then fine-tune the rest.",
+          "help_pt": "Objetivo: ancorar o tamanho global de toda a mão à anatomia do utilizador — meça em linha reta nas costas da mão, do nó do indicador ao do mindinho, com os dedos juntos. Resultado: cada peça (palma, todos os dedos, polegar e juntas flexíveis) é escalada uniformemente por (largura + 5) / 55, pelo que um valor maior produz uma mão proporcionalmente maior e mais forte e um valor menor serve uma criança. É a medida de ajuste mais importante — defina-a primeiro e depois afine o resto.",
           "group": "Anthropometric"
         },
         {
@@ -2728,8 +2728,8 @@
           "caption": "Index finger MCP crease to tip — absolute MCP-to-tip length, driven independently (mm)",
           "label_pt": "Comprimento do Dedo Indicador (em mm)",
           "caption_pt": "Dobra MCP à ponta do indicador — comprimento MCP-à-ponta absoluto, ajustado de forma independente (mm)",
-          "help": "Objective: tune the index finger's length relative to the middle finger so the hand matches the patient's own finger proportions. Outcome: a value close to the middle-finger length makes the index reach almost as far; a smaller value steps it back. This shapes the grip and decides which fingers contact an object first.",
-          "help_pt": "Objetivo: afinar o comprimento do indicador em relação ao dedo médio para que a mão corresponda às proporções dos dedos do paciente. Resultado: um valor próximo do comprimento do dedo médio faz o indicador alcançar quase tão longe; um valor menor recua-o. Isto molda a preensão e decide que dedos tocam primeiro num objeto.",
+          "help": "Objective: tune the index finger's length relative to the middle finger so the hand matches the user's own finger proportions. Outcome: a value close to the middle-finger length makes the index reach almost as far; a smaller value steps it back. This shapes the grip and decides which fingers contact an object first.",
+          "help_pt": "Objetivo: afinar o comprimento do indicador em relação ao dedo médio para que a mão corresponda às proporções dos dedos do utilizador. Resultado: um valor próximo do comprimento do dedo médio faz o indicador alcançar quase tão longe; um valor menor recua-o. Isto molda a preensão e decide que dedos tocam primeiro num objeto.",
           "group": "Anthropometric"
         },
         {
@@ -2742,8 +2742,8 @@
           "caption": "Ring finger MCP crease to tip — absolute MCP-to-tip length, driven independently (mm)",
           "label_pt": "Comprimento do Dedo Anelar (em mm)",
           "caption_pt": "Dobra MCP à ponta do anelar — comprimento MCP-à-ponta absoluto, ajustado de forma independente (mm)",
-          "help": "Objective: tune the ring finger's length relative to the middle finger to match the patient's natural proportions. Outcome: raising it lengthens the ring finger toward the middle finger's reach; lowering it draws it back. Affects how evenly the fingers wrap around an object.",
-          "help_pt": "Objetivo: afinar o comprimento do anelar em relação ao dedo médio para corresponder às proporções naturais do paciente. Resultado: aumentá-lo alonga o anelar em direção ao alcance do dedo médio; diminuí-lo recua-o. Afeta a uniformidade com que os dedos envolvem um objeto.",
+          "help": "Objective: tune the ring finger's length relative to the middle finger to match the user's natural proportions. Outcome: raising it lengthens the ring finger toward the middle finger's reach; lowering it draws it back. Affects how evenly the fingers wrap around an object.",
+          "help_pt": "Objetivo: afinar o comprimento do anelar em relação ao dedo médio para corresponder às proporções naturais do utilizador. Resultado: aumentá-lo alonga o anelar em direção ao alcance do dedo médio; diminuí-lo recua-o. Afeta a uniformidade com que os dedos envolvem um objeto.",
           "group": "Anthropometric"
         },
         {
@@ -2784,8 +2784,8 @@
           "caption": "Forearm circumference at the wrist — sizes the gauntlet cuff depth/girth to the wearer (∝ circumference/π + clearance). The cuff width is fixed to the palm so its wings always meet the palm wings (mm)",
           "label_pt": "Circunferência do Pulso (em mm)",
           "caption_pt": "Circunferência do antebraço no pulso — dimensiona a profundidade/perímetro do punho ao utilizador (∝ circunferência/π + folga). A largura é fixa à palma para as asas encontrarem sempre as asas da palma (mm)",
-          "help": "Objective: fit the gauntlet cuff to the patient's forearm — measure the circumference around the wrist with a tape. Outcome: the cuff depth (girth) scales to circumference/π plus clearance, so it wraps comfortably regardless of hand size; too tight is uncomfortable, too loose loses wrist drive. The cuff width stays locked to the palm so the hinge wings always align. This is the gauntlet's main fit dimension.",
-          "help_pt": "Objetivo: ajustar o punho ao antebraço do paciente — meça a circunferência à volta do pulso com uma fita. Resultado: a profundidade (perímetro) do punho escala para circunferência/π mais folga, envolvendo confortavelmente independentemente do tamanho da mão; demasiado apertado é desconfortável, demasiado largo perde o acionamento do pulso. A largura fica fixa à palma para as asas da charneira alinharem sempre. É a medida de ajuste principal do punho.",
+          "help": "Objective: fit the gauntlet cuff to the user's forearm — measure the circumference around the wrist with a tape. Outcome: the cuff depth (girth) scales to circumference/π plus clearance, so it wraps comfortably regardless of hand size; too tight is uncomfortable, too loose loses wrist drive. The cuff width stays locked to the palm so the hinge wings always align. This is the gauntlet's main fit dimension.",
+          "help_pt": "Objetivo: ajustar o punho ao antebraço do utilizador — meça a circunferência à volta do pulso com uma fita. Resultado: a profundidade (perímetro) do punho escala para circunferência/π mais folga, envolvendo confortavelmente independentemente do tamanho da mão; demasiado apertado é desconfortável, demasiado largo perde o acionamento do pulso. A largura fica fixa à palma para as asas da charneira alinharem sempre. É a medida de ajuste principal do punho.",
           "group": "Anthropometric"
         },
         {
@@ -2798,8 +2798,8 @@
           "caption": "Index proximal (base) phalanx — MCP crease to PIP joint; the printed base segment. The distal (tip) segment fills the rest of the finger length (mm)",
           "label_pt": "Falange Proximal do Indicador (em mm)",
           "caption_pt": "Falange proximal do indicador — da dobra MCP à articulação PIP; é o segmento base impresso. O segmento distal (ponta) preenche o resto do comprimento do dedo (mm)",
-          "help": "Objective: split the index finger into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the knuckle to the first joint. Outcome: a longer base moves the bending joint further out and shortens the fingertip piece; the total finger length stays fixed. Match the patient's proximal phalanx (knuckle-to-first-joint) when known; the default reproduces the native Cyborg Beast proportion.",
-          "help_pt": "Objetivo: dividir o indicador nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), do nó do dedo à primeira articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do dedo mantém-se fixo. Iguale à falange proximal do paciente (do nó à primeira articulação) quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
+          "help": "Objective: split the index finger into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the knuckle to the first joint. Outcome: a longer base moves the bending joint further out and shortens the fingertip piece; the total finger length stays fixed. Match the user's proximal phalanx (knuckle-to-first-joint) when known; the default reproduces the native Cyborg Beast proportion.",
+          "help_pt": "Objetivo: dividir o indicador nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), do nó do dedo à primeira articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do dedo mantém-se fixo. Iguale à falange proximal do utilizador (do nó à primeira articulação) quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
           "group": "Segment split"
         },
         {
@@ -2812,8 +2812,8 @@
           "caption": "Middle proximal (base) phalanx — MCP crease to PIP joint; the printed base segment. The distal (tip) segment fills the rest of the finger length (mm)",
           "label_pt": "Falange Proximal do Dedo Médio (em mm)",
           "caption_pt": "Falange proximal do dedo médio — da dobra MCP à articulação PIP; é o segmento base impresso. O segmento distal (ponta) preenche o resto do comprimento do dedo (mm)",
-          "help": "Objective: split the middle finger into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the knuckle to the first joint. Outcome: a longer base moves the bending joint further out and shortens the fingertip piece; the total finger length stays fixed. Match the patient's proximal phalanx (knuckle-to-first-joint) when known; the default reproduces the native Cyborg Beast proportion.",
-          "help_pt": "Objetivo: dividir o dedo médio nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), do nó do dedo à primeira articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do dedo mantém-se fixo. Iguale à falange proximal do paciente (do nó à primeira articulação) quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
+          "help": "Objective: split the middle finger into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the knuckle to the first joint. Outcome: a longer base moves the bending joint further out and shortens the fingertip piece; the total finger length stays fixed. Match the user's proximal phalanx (knuckle-to-first-joint) when known; the default reproduces the native Cyborg Beast proportion.",
+          "help_pt": "Objetivo: dividir o dedo médio nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), do nó do dedo à primeira articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do dedo mantém-se fixo. Iguale à falange proximal do utilizador (do nó à primeira articulação) quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
           "group": "Segment split"
         },
         {
@@ -2826,8 +2826,8 @@
           "caption": "Ring proximal (base) phalanx — MCP crease to PIP joint; the printed base segment. The distal (tip) segment fills the rest of the finger length (mm)",
           "label_pt": "Falange Proximal do Dedo Anelar (em mm)",
           "caption_pt": "Falange proximal do dedo anelar — da dobra MCP à articulação PIP; é o segmento base impresso. O segmento distal (ponta) preenche o resto do comprimento do dedo (mm)",
-          "help": "Objective: split the ring finger into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the knuckle to the first joint. Outcome: a longer base moves the bending joint further out and shortens the fingertip piece; the total finger length stays fixed. Match the patient's proximal phalanx (knuckle-to-first-joint) when known; the default reproduces the native Cyborg Beast proportion.",
-          "help_pt": "Objetivo: dividir o dedo anelar nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), do nó do dedo à primeira articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do dedo mantém-se fixo. Iguale à falange proximal do paciente (do nó à primeira articulação) quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
+          "help": "Objective: split the ring finger into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the knuckle to the first joint. Outcome: a longer base moves the bending joint further out and shortens the fingertip piece; the total finger length stays fixed. Match the user's proximal phalanx (knuckle-to-first-joint) when known; the default reproduces the native Cyborg Beast proportion.",
+          "help_pt": "Objetivo: dividir o dedo anelar nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), do nó do dedo à primeira articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do dedo mantém-se fixo. Iguale à falange proximal do utilizador (do nó à primeira articulação) quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
           "group": "Segment split"
         },
         {
@@ -2840,8 +2840,8 @@
           "caption": "Pinky proximal (base) phalanx — MCP crease to PIP joint; the printed base segment. The distal (tip) segment fills the rest of the finger length (mm)",
           "label_pt": "Falange Proximal do Dedo Mindinho (em mm)",
           "caption_pt": "Falange proximal do mindinho — da dobra MCP à articulação PIP; é o segmento base impresso. O segmento distal (ponta) preenche o resto do comprimento do dedo (mm)",
-          "help": "Objective: split the little finger into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the knuckle to the first joint. Outcome: a longer base moves the bending joint further out and shortens the fingertip piece; the total finger length stays fixed. Match the patient's proximal phalanx (knuckle-to-first-joint) when known; the default reproduces the native Cyborg Beast proportion.",
-          "help_pt": "Objetivo: dividir o mindinho nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), do nó do dedo à primeira articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do dedo mantém-se fixo. Iguale à falange proximal do paciente (do nó à primeira articulação) quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
+          "help": "Objective: split the little finger into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the knuckle to the first joint. Outcome: a longer base moves the bending joint further out and shortens the fingertip piece; the total finger length stays fixed. Match the user's proximal phalanx (knuckle-to-first-joint) when known; the default reproduces the native Cyborg Beast proportion.",
+          "help_pt": "Objetivo: dividir o mindinho nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), do nó do dedo à primeira articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do dedo mantém-se fixo. Iguale à falange proximal do utilizador (do nó à primeira articulação) quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
           "group": "Segment split"
         },
         {
@@ -2854,8 +2854,8 @@
           "caption": "Thumb proximal (base) phalanx — MCP crease to IP joint; the printed base segment. The distal (tip) segment fills the rest of the thumb length (mm)",
           "label_pt": "Falange Proximal do Polegar (em mm)",
           "caption_pt": "Falange proximal do polegar — da dobra MCP à articulação IP; é o segmento base impresso. O segmento distal (ponta) preenche o resto do comprimento do polegar (mm)",
-          "help": "Objective: split the thumb into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the base of the thumb to its single joint. Outcome: a longer base moves the bending joint further out and shortens the tip piece; the total thumb length stays fixed. Match the patient's thumb proximal phalanx when known; the default reproduces the native Cyborg Beast proportion.",
-          "help_pt": "Objetivo: dividir o polegar nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), da base do polegar até à sua única articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do polegar mantém-se fixo. Iguale à falange proximal do polegar do paciente quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
+          "help": "Objective: split the thumb into its two printed pieces at the correct joint — this sets how long the base (proximal) segment is, from the base of the thumb to its single joint. Outcome: a longer base moves the bending joint further out and shortens the tip piece; the total thumb length stays fixed. Match the user's thumb proximal phalanx when known; the default reproduces the native Cyborg Beast proportion.",
+          "help_pt": "Objetivo: dividir o polegar nas suas duas peças impressas na articulação correta — define o comprimento do segmento base (proximal), da base do polegar até à sua única articulação. Resultado: uma base mais longa afasta a articulação de flexão e encurta a peça da ponta; o comprimento total do polegar mantém-se fixo. Iguale à falange proximal do polegar do utilizador quando conhecida; o valor por omissão reproduz a proporção nativa do Cyborg Beast.",
           "group": "Segment split"
         },
         {
@@ -2893,8 +2893,8 @@
           "caption": "Forearm length multiplier (1 = native reconstructed length)",
           "label_pt": "Comprimento do Antebraço (multiplicador)",
           "caption_pt": "Multiplicador do comprimento do antebraço (1 = comprimento reconstruído nativo)",
-          "help": "Objective: lengthen or shorten the forearm portion of the gauntlet to match the patient's residual limb. Outcome: values above 1 extend the cuff up the forearm for more leverage and support; below 1 shorten it for a smaller arm. Girth is set separately by the wrist circumference.",
-          "help_pt": "Objetivo: alongar ou encurtar a parte do antebraço do punho para corresponder ao membro residual do paciente. Resultado: valores acima de 1 estendem a braçadeira pelo antebraço para mais alavanca e apoio; abaixo de 1 encurtam-na para um braço menor. A largura é definida separadamente pela circunferência do pulso.",
+          "help": "Objective: lengthen or shorten the forearm portion of the gauntlet to match the user's residual limb. Outcome: values above 1 extend the cuff up the forearm for more leverage and support; below 1 shorten it for a smaller arm. Girth is set separately by the wrist circumference.",
+          "help_pt": "Objetivo: alongar ou encurtar a parte do antebraço do punho para corresponder ao membro residual do utilizador. Resultado: valores acima de 1 estendem a braçadeira pelo antebraço para mais alavanca e apoio; abaixo de 1 encurtam-na para um braço menor. A largura é definida separadamente pela circunferência do pulso.",
           "group": "Gauntlet"
         },
         {
@@ -2943,11 +2943,11 @@
           "name": "show_thermoform",
           "type": "boolean",
           "initial": true,
-          "caption": "Line the palm interior with a thermoformable perforated mesh — heat and press it to the patient's palm for a custom fit",
+          "caption": "Line the palm interior with a thermoformable perforated mesh — heat and press it to the user's palm for a custom fit",
           "label_pt": "Malha Termoformável na Palma",
-          "caption_pt": "Revestir o interior da palma com uma malha perfurada termoformável — aquecer e moldar à palma do paciente para um ajuste personalizado",
-          "help": "Objective: add the perforated liner that lines the inside of the palm, so the fitter can warm it and press it onto the patient's own palm for a snug, personalised interface. Outcome: turn it on for the custom-fit liner (ported from the Flexy Beast), off for a bare palm cavity. The perforations save plastic and let the mesh conform when heated.",
-          "help_pt": "Objetivo: adicionar o revestimento perfurado que forra o interior da palma, para o técnico o aquecer e moldar à própria palma do paciente para uma interface justa e personalizada. Resultado: ligue para o revestimento de ajuste personalizado (portado do Flexy Beast), desligue para a cavidade da palma nua. As perfurações poupam plástico e deixam a malha conformar-se quando aquecida.",
+          "caption_pt": "Revestir o interior da palma com uma malha perfurada termoformável — aquecer e moldar à palma do utilizador para um ajuste personalizado",
+          "help": "Objective: add the perforated liner that lines the inside of the palm, so the fitter can warm it and press it onto the user's own palm for a snug, personalised interface. Outcome: turn it on for the custom-fit liner (ported from the Flexy Beast), off for a bare palm cavity. The perforations save plastic and let the mesh conform when heated.",
+          "help_pt": "Objetivo: adicionar o revestimento perfurado que forra o interior da palma, para o técnico o aquecer e moldar à própria palma do utilizador para uma interface justa e personalizada. Resultado: ligue para o revestimento de ajuste personalizado (portado do Flexy Beast), desligue para a cavidade da palma nua. As perfurações poupam plástico e deixam a malha conformar-se quando aquecida.",
           "group": "Options"
         },
         {

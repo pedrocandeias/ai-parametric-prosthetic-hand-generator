@@ -35,6 +35,12 @@ class ParameterEditor {
         this.dependentParams = new Set();
         this.validationWarnings = [];
 
+        // "Chat with this model": conversation for the open model, and the last render error
+        // shown to the user (sent along so the AI can explain it).
+        this.chatHistory = [];
+        this.chatBusy = false;
+        this.lastRenderError = '';
+
         this.init();
     }
 
@@ -274,6 +280,16 @@ class ParameterEditor {
             this.getAISuggestions();
         });
 
+        const chatForm = document.getElementById('model-chat-form');
+        const chatInput = document.getElementById('model-chat-input');
+        if (chatForm && chatInput) {
+            chatForm.addEventListener('submit', (e) => { e.preventDefault(); this.sendChatMessage(); });
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.sendChatMessage(); }
+            });
+            document.getElementById('model-chat-clear')?.addEventListener('click', () => this.resetChat());
+        }
+
         const baselineSelect = document.getElementById('baseline-select');
         const baselineApply = document.getElementById('baseline-apply-btn');
         if (baselineSelect && baselineApply) {
@@ -310,6 +326,8 @@ class ParameterEditor {
     }
 
     async loadModel(modelId) {
+        // A new model starts a new conversation.
+        if (modelId !== this.currentModel?.id) this.resetChat();
         if (!modelId) {
             this.clearModel();
             return;
@@ -395,6 +413,8 @@ class ParameterEditor {
 
         document.getElementById('model-info').style.display = 'none';
         document.getElementById('ai-assistant').style.display = 'none';
+        const chat = document.getElementById('model-chat');
+        if (chat) chat.style.display = 'none';
         const aiEmpty = document.getElementById('ai-empty-state');
         if (aiEmpty) aiEmpty.style.display = 'block';
         document.getElementById('parameters').innerHTML = `
@@ -511,6 +531,8 @@ class ParameterEditor {
         });
 
         this.renderFixedChoices();
+        const chat = document.getElementById('model-chat');
+        if (chat) chat.style.display = '';
 
         // Initial validation display
         this.validateParameters();
@@ -2011,6 +2033,8 @@ class ParameterEditor {
     }
 
     updateStatus(message, type = '') {
+        if (type === 'error') this.lastRenderError = String(message || '');
+        else if (type === 'success') this.lastRenderError = '';
         const statusDiv = document.getElementById('status');
         statusDiv.textContent = message;
         statusDiv.className = 'status';
@@ -2076,9 +2100,9 @@ class ParameterEditor {
                 ? `\n- Limb side (left/right) has already been chosen by the user in the UI: ${[...new Set(lateralityParams.map(sideLabel))].join(', ')} side. Treat it as fixed — do NOT include ${lateralityParams.map(p => p.name).join(' or ')} in your output, and do not change the side.`
                 : '';
             const limbNoun = this.currentModel.limb ? `${this.currentModel.limb} ` : '';
-            const promptText = `You are sizing a 3D-printed parametric prosthetic ${limbNoun}model ("${this.currentModel.name}") for a patient.
+            const promptText = `You are sizing a 3D-printed parametric prosthetic ${limbNoun}model ("${this.currentModel.name}") for the person who will use it (the user — not necessarily a patient).
 
-Patient anthropometric data:
+Anthropometric data of the user:
 ${anthropometricInput}
 
 These are the model's adjustable parameters. Each has a name, a caption describing what it controls, an allowed range (min/max where applicable), and the current value:
@@ -2092,11 +2116,11 @@ ${JSON.stringify(aiParams.map(p => ({
 })), null, 2)}
 
 Guidance:
-- Anthropometric parameters are anatomical measurements in millimetres; use the patient's data to set them directly, guided by each parameter's caption above.
+- Anthropometric parameters are anatomical measurements in millimetres; use the user's data to set them directly, guided by each parameter's caption above.
 - If the data is qualitative (e.g. "woman, 172cm, slim build"), estimate plausible measurements from population norms; women typically run smaller than men, and children smaller than adults.${this.currentModel.aiGuidance ? '\n- ' + this.currentModel.aiGuidance : ''}
 - Keep proportions anatomically realistic relative to each other.
 - Only suggest values for parameters listed above, by their exact name, and stay within each parameter's min/max.
-- Leave hardware/visibility/color parameters at their current values unless the patient data clearly implies a change.${sideNote}${variantNote}
+- Leave hardware/visibility/color parameters at their current values unless the user's data clearly implies a change.${sideNote}${variantNote}
 
 Respond with ONLY a valid JSON object mapping parameter names to suggested values. No prose, no markdown.`;
 
@@ -2320,6 +2344,158 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
         // Update editor and render
         this.updateEditor();
         this.renderPreview();
+    }
+
+    // ── Chat with this model ──────────────────────────────────────────────
+    // Questions and change requests about the open model. The server grounds the AI in the
+    // model definition and validates proposed changes (POST /api/ai/chat); here they are
+    // applied like a user edit, listed under the answer, and can be undone.
+
+    resetChat() {
+        this.chatHistory = [];
+        const log = document.getElementById('model-chat-log');
+        if (log) log.replaceChildren();
+        const clear = document.getElementById('model-chat-clear');
+        if (clear) clear.hidden = true;
+    }
+
+    _chatT(key, fallback) {
+        const v = window.t ? t(key) : fallback;
+        return v === key ? fallback : v;
+    }
+
+    _chatBubble(role, text, extraClass = '') {
+        const log = document.getElementById('model-chat-log');
+        const div = document.createElement('div');
+        div.className = `chat-msg ${role}${extraClass ? ' ' + extraClass : ''}`;
+        div.textContent = text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        document.getElementById('model-chat-clear').hidden = false;
+        return div;
+    }
+
+    _paramLabel(name) {
+        const p = this.currentModel?.parameters.find(x => x.name === name);
+        return (p && this.locField(p, 'label')) || this.formatParamName(name);
+    }
+
+    // Apply validated changes like edits in the Parameters tab (with the auto-link cascade for
+    // parameters the AI did not set itself). Returns the values before, for undo.
+    _applyChatChanges(changes) {
+        const before = { ...this.parameters };
+        for (const [name, value] of Object.entries(changes)) {
+            this.setParameterValue(name, value);
+            if (this.autoLink && this.dependencyGraph[name] && typeof value === 'number') {
+                for (const dep of this.dependencyGraph[name]) {
+                    if (Object.prototype.hasOwnProperty.call(changes, dep.param)) continue;
+                    const d = this.currentModel.parameters.find(p => p.name === dep.param);
+                    if (!d) continue;
+                    let v = value * dep.ratio;
+                    if (d.min !== undefined) v = Math.max(d.min, v);
+                    if (d.max !== undefined) v = Math.min(d.max, v);
+                    this.setParameterValue(dep.param, v);
+                }
+            }
+        }
+        this.updateEditor();
+        this.validateParameters();
+        this.renderPreview();
+        return before;
+    }
+
+    async sendChatMessage() {
+        const input = document.getElementById('model-chat-input');
+        const text = (input?.value || '').trim();
+        if (!text || this.chatBusy || !this.currentModel) return;
+        this.chatBusy = true;
+        const send = document.getElementById('model-chat-send');
+        if (send) send.disabled = true;
+        input.value = '';
+
+        this._chatBubble('user', text);
+        this.chatHistory.push({ role: 'user', content: text });
+        const pending = this._chatBubble('assistant', this._chatT('chat.thinking', 'Thinking…'), 'pending');
+        const modelId = this.currentModel.id;
+
+        try {
+            const res = await Auth.fetchWithAuth('/api/ai/chat', {
+                method: 'POST',
+                body: JSON.stringify({
+                    provider: document.getElementById('ai-provider')?.value || 'anthropic',
+                    model_id: modelId,
+                    messages: this.chatHistory.slice(-20),
+                    values: this.parameters,
+                    render_error: this.lastRenderError ? this.lastRenderError.slice(0, 1000) : undefined,
+                    lang: (window.I18n && I18n.getLang && I18n.getLang()) === 'pt' ? 'pt' : 'en',
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+            if (this.currentModel?.id !== modelId) return;   // model switched meanwhile
+
+            pending.remove();
+            const bubble = this._chatBubble('assistant', data.reply || '');
+            const changes = data.changes || {};
+            const names = Object.keys(changes);
+            if (names.length || (data.rejected || []).length) {
+                const list = document.createElement('ul');
+                list.className = 'chat-changes';
+                let before = null;
+                if (names.length) {
+                    before = this._applyChatChanges(changes);
+                    const head = document.createElement('li');
+                    head.className = 'rejected';
+                    head.textContent = this._chatT('chat.changed', 'Changed:');
+                    list.appendChild(head);
+                    for (const n of names) {
+                        const li = document.createElement('li');
+                        li.textContent = `${this._paramLabel(n)}: ${before[n]} → ${changes[n]}`;
+                        list.appendChild(li);
+                    }
+                }
+                for (const r of data.rejected || []) {
+                    const li = document.createElement('li');
+                    li.className = 'rejected';
+                    const why = r.reason === 'chosen by the user'
+                        ? this._chatT('chat.reasonFixed', 'chosen by you in "About the prosthesis"')
+                        : this._chatT('chat.reasonOther', 'not valid for this model');
+                    li.textContent = `${this._chatT('chat.notChanged', 'Not changed:')} ${this._paramLabel(r.name)} (${why})`;
+                    list.appendChild(li);
+                }
+                bubble.appendChild(list);
+                if (before) {
+                    const undo = document.createElement('button');
+                    undo.type = 'button';
+                    undo.className = 'chat-undo';
+                    undo.textContent = this._chatT('chat.undo', 'Undo');
+                    undo.addEventListener('click', () => {
+                        if (this.currentModel?.id !== modelId) return;
+                        const restore = {};
+                        for (const [k, v] of Object.entries(before)) if (this.parameters[k] !== v) restore[k] = v;
+                        for (const [k, v] of Object.entries(restore)) this.setParameterValue(k, v);
+                        this.updateEditor();
+                        this.validateParameters();
+                        this.renderPreview();
+                        undo.disabled = true;
+                        undo.textContent = this._chatT('chat.undone', 'Undone');
+                        this.chatHistory.push({ role: 'user', content: `[I undid those changes: ${Object.keys(restore).join(', ')}]` });
+                        this.chatHistory.push({ role: 'assistant', content: '{"reply": "OK.", "changes": {}}' });
+                    });
+                    bubble.appendChild(undo);
+                }
+            }
+            // Keep the assistant's turns in the format it answers in, with what was actually applied.
+            this.chatHistory.push({ role: 'assistant', content: JSON.stringify({ reply: data.reply || '', changes }) });
+        } catch (err) {
+            pending.remove();
+            this._chatBubble('assistant', this._chatT('chat.error', 'The assistant could not answer: ') + err.message, 'error');
+            this.chatHistory.pop();   // drop the unanswered question so the history stays paired
+        } finally {
+            this.chatBusy = false;
+            if (send) send.disabled = false;
+            input.focus();
+        }
     }
 
     // ── Population baselines ──────────────────────────────────────────────

@@ -70,7 +70,8 @@ server/
 - **DB**: All queries use Node's built-in `node:sqlite` (`DatabaseSync`, synchronous) — **requires Node ≥ 22**. No native module to compile. `server/db.js` adds a `db.transaction(fn)` shim (BEGIN/COMMIT/ROLLBACK) for better-sqlite3-style call sites. Wrap async-only code (bcrypt, fetch) in `async` route handlers with `try/catch → next(err)`.
 - **Validation**: All request bodies validated with `zod` before touching the DB.
 - **Error responses**: Always `{ error: "message" }` JSON — never HTML error pages from API routes.
-- **AI-fixed choices**: a parameter with `role: "laterality"` (side) or `role: "variant"` (which variant of the device, e.g. limb level) is the user's choice, shown at the top of the AI tab; the AI never sets it (`fixedChoiceParams()` in `app.js`).
+- **AI-fixed choices**: a parameter with `role: "laterality"` (side) or `role: "variant"` (which variant of the device, e.g. limb level) is the user's choice, shown at the top of the AI tab; the AI never sets it (`fixedChoiceParams()` in `app.js`; for the model chat, `validateChanges()` in `server/services/modelChat.js`).
+- **Model chat**: AI-proposed changes are validated server-side against the registry definition (`modelChat.validateChanges`) — never trust parameter definitions sent by the client.
 - **RBAC**: `admin` > `tech` > `user`. Tech users can access configs for their assigned patients. Ownership checks are in `configRoutes.js` `canAccessConfig()`.
 - **AI keys**: Only read from `process.env` in `server/services/aiService.js`. Never reference `config.json` — it is blocked at the Express level.
 
@@ -198,7 +199,7 @@ After login, `Auth.fetchWithAuth(url, opts)` handles token injection and silent 
 |----------|-------|
 | POST /api/auth/login | 5 / 15 min per IP |
 | POST /api/auth/register | 3 / hour per IP |
-| POST /api/ai/suggest | 10 / min per user |
+| POST /api/ai/suggest, /api/ai/chat | 30 / min per user (shared) |
 | All others | 500 / 15 min per IP |
 
 ## Changelog Maintenance

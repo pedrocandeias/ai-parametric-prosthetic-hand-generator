@@ -211,7 +211,7 @@ router.post('/:techId/patients', requireAuth, requireRole('admin'), (req, res, n
         if (tech.role !== 'tech') return res.status(400).json({ error: 'Target user is not a tech' });
 
         const patient = db.prepare(`SELECT id FROM users WHERE id = ? AND is_active = 1`).get(user_id);
-        if (!patient) return res.status(404).json({ error: 'Patient user not found' });
+        if (!patient) return res.status(404).json({ error: 'User not found' });
 
         const info = db.prepare(
             `INSERT OR IGNORE INTO tech_assignments (tech_id, user_id, assigned_by) VALUES (?, ?, ?)`
