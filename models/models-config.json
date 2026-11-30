@@ -141,24 +141,24 @@
         },
         {
           "id": "arm",
-          "name": "Arm shells (gauntlet or cuff, forearm, shoulder cap)",
-          "name_pt": "Carcaças do braço (braçadeira ou manga, antebraço, ombreira)",
+          "name": "Arm shells (gauntlet or cuff, forearm and its cover, shoulder cap)",
+          "name_pt": "Carcaças do braço (braçadeira ou manga, antebraço e tampa, ombreira)",
           "toggles": [
             "export_arm"
           ]
         },
         {
           "id": "actuation",
-          "name": "Tensioner / tendon carriage / servo pod",
-          "name_pt": "Tensor / carro dos tendões / módulo de servos",
+          "name": "Tensioner / tendon carriage / servo pod or drums",
+          "name_pt": "Tensor / carro dos tendões / módulo ou tambores dos servos",
           "toggles": [
             "export_actuation"
           ]
         },
         {
           "id": "pins",
-          "name": "Hinge pins (set)",
-          "name_pt": "Pinos das charneiras (conjunto)",
+          "name": "Hinge and elbow pins (set)",
+          "name_pt": "Pinos das charneiras e do cotovelo (conjunto)",
           "toggles": [
             "export_pins"
           ]
@@ -348,8 +348,8 @@
           "caption": "Circumference of the limb at the wrist — sets the width and thickness of the wrist and forearm sections, in the native 58 × 40 mm proportion (mm)",
           "label_pt": "Circunferência do Pulso (em mm)",
           "caption_pt": "Circunferência do membro no pulso — define a largura e a espessura das secções do pulso e do antebraço, na proporção original de 58 × 40 mm (mm)",
-          "help": "Objective: fit the wrist hinge and the gauntlet to the limb — measure around the wrist with a tape. Outcome: the wrist and all forearm and upper-arm sections scale with circumference / 155; the wrist lugs and wrist pin follow within their limits. In the wrist-powered variant a thin wrist under a large hand cannot give the tendon travel the fingers need, and the model then stops with an error: keep it near twice the palm breadth.",
-          "help_pt": "Objetivo: ajustar a charneira do pulso e a braçadeira ao membro — meça à volta do pulso com uma fita. Resultado: o pulso e todas as secções do antebraço e do braço escalam com circunferência / 155; as orelhas e o pino do pulso acompanham dentro dos seus limites. Na variante acionada pelo pulso, um pulso fino sob uma mão grande não dá o curso de tendão de que os dedos precisam, e o modelo pára com erro: mantenha-a perto do dobro da largura da palma.",
+          "help": "Objective: fit the wrist hinge and the gauntlet to the limb — measure around the wrist with a tape. Outcome: the wrist and all forearm and upper-arm sections scale with circumference / 155; the wrist lugs and wrist pin follow within their limits. In the wrist-powered variant a thin wrist under a large hand cannot give the tendon travel the fingers need, and the model then stops with an error: keep it near twice the palm breadth. Not used by the shoulder variant: with no residual arm to fit, its forearm keeps the native size its servo housing is designed for.",
+          "help_pt": "Objetivo: ajustar a charneira do pulso e a braçadeira ao membro — meça à volta do pulso com uma fita. Resultado: o pulso e todas as secções do antebraço e do braço escalam com circunferência / 155; as orelhas e o pino do pulso acompanham dentro dos seus limites. Na variante acionada pelo pulso, um pulso fino sob uma mão grande não dá o curso de tendão de que os dedos precisam, e o modelo pára com erro: mantenha-a perto do dobro da largura da palma. Não é usada na variante de ombro: sem braço residual a ajustar, o antebraço mantém o tamanho nativo para o qual a caixa dos servos foi desenhada.",
           "group": "Anthropometric"
         },
         {
@@ -376,8 +376,8 @@
           "caption": "Elbow, transhumeral and shoulder variants only: wrist position of the hand to the elbow axis. No platform import: measure from the wrist crease to the elbow crease. Limited to about the printer bed size minus 45 mm, because the forearm part prints in one piece (mm)",
           "label_pt": "Comprimento do Antebraço (em mm)",
           "caption_pt": "Só nas variantes cotovelo, transumeral e ombro: da posição do pulso da mão ao eixo do cotovelo. Sem importação na plataforma: meça da prega do pulso à prega do cotovelo. Limitado a cerca do tamanho da mesa da impressora menos 45 mm, porque a peça do antebraço é impressa inteira (mm)",
-          "help": "Objective: place the elbow hinge. Outcome: the forearm part is made this long. It prints in one piece, so on a 220 mm bed it stops at about 175–185 mm; raise the printer bed size under Hardware for a longer forearm. Has no effect on the wrist-powered variant.",
-          "help_pt": "Objetivo: posicionar a charneira do cotovelo. Resultado: a peça do antebraço fica com este comprimento. É impressa inteira, pelo que numa mesa de 220 mm pára em cerca de 175–185 mm; aumente o tamanho da mesa em Ferragens para um antebraço mais comprido. Não tem efeito na variante acionada pelo pulso.",
+          "help": "Objective: place the elbow hinge. Outcome: the forearm part is made this long. It prints in one piece, so on a 220 mm bed it stops at about 175–185 mm; raise the printer bed size under Hardware for a longer forearm. Has no effect on the wrist-powered variant. The shoulder variant needs at least 175 mm, the length of its servo housing; shorter values are raised to it.",
+          "help_pt": "Objetivo: posicionar a charneira do cotovelo. Resultado: a peça do antebraço fica com este comprimento. É impressa inteira, pelo que numa mesa de 220 mm pára em cerca de 175–185 mm; aumente o tamanho da mesa em Ferragens para um antebraço mais comprido. Não tem efeito na variante acionada pelo pulso. A variante de ombro precisa de pelo menos 175 mm, o comprimento da caixa dos servos; valores menores sobem para esse.",
           "group": "Anthropometric"
         },
         {
@@ -492,8 +492,8 @@
           "caption": "Printer bed size, X and Y — every part must fit on it (mm)",
           "label_pt": "Mesa da Impressora (em mm)",
           "caption_pt": "Tamanho da mesa da impressora, X e Y — todas as peças têm de caber (mm)",
-          "help": "Objective: tell the model how large a part it may make. Outcome: the model stops with an error when a part does not fit, and the forearm part of the elbow variants is limited to this size minus about 45 mm. It also sets the spacing of the plates in the print layout.",
-          "help_pt": "Objetivo: indicar ao modelo o tamanho máximo de uma peça. Resultado: o modelo pára com erro quando uma peça não cabe, e a peça do antebraço das variantes de cotovelo é limitada a este tamanho menos cerca de 45 mm. Define também o espaçamento das mesas na disposição de impressão.",
+          "help": "Objective: tell the model how large a part it may make. Outcome: the model stops with an error when a part does not fit, and the forearm part of the elbow variants is limited to this size minus about 45 mm. It also sets the spacing of the plates in the print layout. The shoulder variant needs at least 218 mm: its forearm holds the servos and electronics in one piece.",
+          "help_pt": "Objetivo: indicar ao modelo o tamanho máximo de uma peça. Resultado: o modelo pára com erro quando uma peça não cabe, e a peça do antebraço das variantes de cotovelo é limitada a este tamanho menos cerca de 45 mm. Define também o espaçamento das mesas na disposição de impressão. A variante de ombro precisa de pelo menos 218 mm: o antebraço leva os servos e a eletrónica numa só peça.",
           "group": "Hardware"
         },
         {

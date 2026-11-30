@@ -10,6 +10,17 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.2.0 — 2026-11-30
+
+feat: PEC HAND updated to upstream v0.50.0 (`ea6ca1b`): the shoulder variant gains a carrying angle and a forearm that houses the servos, board and cell (new parts: forearm cover, elbow pin, servo drums), a wider and lower default shoulder cap, and the servo pod takes the new electronics board. Body-powered wrist, elbow and humeral parts are as before.
+fix: PEC HAND wrapper follows the new upstream defaults (shoulder cap 180 × 130 mm, servo tray offset 46 mm) and its print layout places the new shoulder parts — in the "Arm shells", "Tensioner / … / servo drums" and "Hinge and elbow pins" export groups.
+feat: PEC HAND shoulder variant: with no residual arm to fit, its forearm keeps the native size its servo housing is designed for (wrist circumference is not used there), the forearm is at least 175 mm, and the cap grows with a larger hand. On a bed under 218 mm it stops with a plain message instead of upstream's technical one. Help texts explain this (EN/PT).
+chore: `pechand-sync` verification is stricter: defaults are compared with upstream in every arm variant and with the servo pod (was the wrist variant only), the wrapper's print layout is compared with upstream's in each of them, and limits the wrapper states itself ("PEC HAND (platform): …") are listed instead of counted as failures.
+
+## v17.1.0 — 2026-11-30
+
+feat: the "Saved" tab is now "Save / Open" ("Guardar / Abrir") — a configuration can be saved there without an earlier one; its "Load" button reads "Open" ("Abrir") to match.
+
 ## v17.0.0 — 2026-11-30
 
 fix: AI requests no longer fail with "Internal server error" when the first connection to the AI provider is slow on a host without IPv6 (Node tries each address for only 250 ms by default; now 3 s). Network failures reaching the provider now return a 502 with a clear message, and a request with no answer is abandoned after 2 minutes.

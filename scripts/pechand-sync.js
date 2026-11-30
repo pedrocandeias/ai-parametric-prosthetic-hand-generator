@@ -18,10 +18,15 @@
  * keep the new file anyway, e.g. to adapt the wrapper to it).
  *
  * Verification needs the OpenSCAD CLI (`openscad` on PATH, or $OPENSCAD) and checks that
- *   1. the wrapper at its defaults renders exactly what upstream renders at its defaults
- *      (catches changed upstream defaults or reference dimensions),
+ *   1. the wrapper at its defaults renders exactly what upstream renders at its defaults, in
+ *      each arm variant and with the servo pod (catches changed upstream defaults or
+ *      reference dimensions),
  *   2. every numeric parameter of the platform model builds at its minimum and maximum in
- *      all four arm variants (catches new or tightened upstream assert()s),
+ *      all four arm variants (catches new or tightened upstream assert()s); a case stopped
+ *      by one of the wrapper's own stated limits ("PEC HAND (platform): …") is listed, not
+ *      counted as a problem,
+ *   1a. the wrapper's print layout (all export groups on) places exactly the parts upstream's
+ *      print_layout() places, in each variant (same volume, area, centre of mass, bounds),
  *   3. the upstream modules the wrapper replaces or relies on are unchanged
  *      (print_layout, part_print) — if they changed, the wrapper's layout needs a look.
  *
@@ -44,6 +49,13 @@ const REPO = 'pedrocandeias/pechand';
 const UPSTREAM_PATH = 'openscad/pechand.scad';
 const WATCHED_MODULES = ['print_layout', 'part_print'];
 const ARM_STYLES = ['wrist', 'elbow', 'humeral', 'shoulder'];
+// [label, wrapper -D, upstream -D]: defaults compared in each variant and with the servo pod
+const IDENTITY_CASES = [
+    ...ARM_STYLES.map(s => [s, [`arm_style="${s}"`], [`arm_style="${s}"`]]),
+    ['wrist + servo', ['servo_drive=true'], ['drive="servo"']],
+];
+// Assertion messages the wrapper itself raises for a known, explained limit.
+const PLATFORM_LIMIT = 'PEC HAND (platform):';
 
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const readState = () => (fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {});
@@ -105,6 +117,33 @@ function render(bin, file, out, defines = [], format) {
     return { ok: r.status === 0 && !errors.length, error: errors[0] || (r.status ? `exit ${r.status}` : '') };
 }
 
+// Shape summary of a binary STL that does not depend on how the mesh is triangulated (the
+// same parts merged in another order can triangulate slightly differently): volume, area,
+// centre of mass and bounding box. A part added, removed or moved changes them.
+function stlShape(file) {
+    const buf = fs.readFileSync(file);
+    const n = buf.readUInt32LE(80);
+    let vol = 0, area = 0; const c = [0, 0, 0]; const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < n; i++) {
+        const o = 84 + i * 50 + 12;
+        const p = [0, 1, 2].map(k => [0, 1, 2].map(j => buf.readFloatLE(o + k * 12 + j * 4)));
+        for (const q of p) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], q[j]); hi[j] = Math.max(hi[j], q[j]); }
+        const [a, b, d] = p;
+        const v = (a[0] * (b[1] * d[2] - b[2] * d[1]) - a[1] * (b[0] * d[2] - b[2] * d[0]) + a[2] * (b[0] * d[1] - b[1] * d[0])) / 6;
+        vol += v;
+        for (let j = 0; j < 3; j++) c[j] += v * (a[j] + b[j] + d[j]) / 4;
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+        area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+    }
+    return { vol, area, com: c.map(x => x / vol), lo, hi };
+}
+function sameShape(x, y) {
+    const rel = (a, b) => Math.abs(a - b) <= 1e-3 * Math.max(Math.abs(a), Math.abs(b), 1);
+    const abs = (a, b) => Math.abs(a - b) <= 0.05;   // mm
+    return rel(x.vol, y.vol) && rel(x.area, y.area)
+        && [0, 1, 2].every(j => abs(x.com[j], y.com[j]) && abs(x.lo[j], y.lo[j]) && abs(x.hi[j], y.hi[j]));
+}
+
 // Verify a candidate upstream file (Buffer) against the wrapper, in a temporary copy of the
 // model folder so nothing in the tree changes.
 function verify(candidate, bin) {
@@ -117,14 +156,32 @@ function verify(candidate, bin) {
         }
         const wrapper = path.join(tmp, 'pec_hand.scad');
 
-        // 1. identity at the defaults
-        const a = path.join(tmp, 'wrapper.off'), b = path.join(tmp, 'upstream.off');
-        const ra = render(bin, wrapper, a), rb = render(bin, path.join(tmp, 'pechand.scad'), b);
-        if (!ra.ok || !rb.ok) problems.push(`default render failed: ${ra.error || rb.error}`);
-        else if (!fs.readFileSync(a).equals(fs.readFileSync(b))) {
-            problems.push('wrapper defaults no longer reproduce upstream defaults — an upstream default or reference dimension changed (compare the Customizer block with PW_REF_* and the overrides in pec_hand.scad)');
+        // 1. identity at the defaults, in every variant (and with the servo pod): the wrapper's
+        //    reference values and overrides must reproduce upstream exactly
+        const same = [];
+        for (const [label, wDefs, uDefs] of IDENTITY_CASES) {
+            const a = path.join(tmp, 'wrapper.off'), b = path.join(tmp, 'upstream.off');
+            const ra = render(bin, wrapper, a, wDefs), rb = render(bin, path.join(tmp, 'pechand.scad'), b, uDefs);
+            if (!ra.ok || !rb.ok) problems.push(`default render failed (${label}): ${ra.error || rb.error}`);
+            else if (!fs.readFileSync(a).equals(fs.readFileSync(b))) {
+                problems.push(`wrapper defaults no longer reproduce upstream defaults (${label}) — an upstream default or reference dimension changed (compare the Customizer block with PW_REF_* and the overrides in pec_hand.scad)`);
+            } else same.push(label);
         }
-        console.log(`  defaults identical to upstream: ${problems.length ? 'NO' : 'yes'}`);
+        console.log(`  defaults identical to upstream: ${same.length}/${IDENTITY_CASES.length} (${same.join(', ') || 'none'})`);
+
+        // 1a. print layout: the wrapper's own print_layout() (all groups on) must place the same
+        //     parts as upstream's, in every variant — the per-group export depends on it
+        const sameLayout = [];
+        for (const [label, wDefs, uDefs] of IDENTITY_CASES) {
+            const a = path.join(tmp, 'wl.stl'), b = path.join(tmp, 'ul.stl');
+            const ra = render(bin, wrapper, a, [...wDefs, 'print_layout=true'], 'binstl');
+            const rb = render(bin, path.join(tmp, 'pechand.scad'), b, [...uDefs, 'view="print_layout"'], 'binstl');
+            if (!ra.ok || !rb.ok) problems.push(`print layout render failed (${label}): ${ra.error || rb.error}`);
+            else if (!sameShape(stlShape(a), stlShape(b))) {
+                problems.push(`the wrapper's print_layout() no longer matches upstream's (${label}) — a part was added, removed or moved upstream; update print_layout() in pec_hand.scad (and its export groups)`);
+            } else sameLayout.push(label);
+        }
+        console.log(`  print layout identical to upstream: ${sameLayout.length}/${IDENTITY_CASES.length}`);
 
         // 1b. the colour names the wrapper remaps must still be the ones upstream paints with
         const mapped = [...fs.readFileSync(WRAPPER, 'utf8').matchAll(/c == "(\w+)" \? color_/g)].map(m => m[1]);
@@ -136,17 +193,20 @@ function verify(candidate, bin) {
         const model = JSON.parse(fs.readFileSync(CONFIG, 'utf8')).models.find(m => m.id === 'pec_hand');
         const quick = ['print_layout=true', ...model.parts.filter(p => p.id !== 'pins').map(p => `${p.toggles[0]}=false`)];
         const numeric = model.parameters.filter(p => p.type === 'number' && p.name !== 'pose');
-        let runs = 0; const failed = [];
+        let runs = 0; const failed = []; const limits = [];
         for (const style of ARM_STYLES) {
             const cases = [[]];
             for (const p of numeric) for (const v of [p.min, p.max]) cases.push([`${p.name}=${v}`]);
             for (const c of cases) {
                 runs++;
                 const r = render(bin, wrapper, path.join(tmp, 'q.stl'), [...quick, `arm_style="${style}"`, ...c], 'binstl');
-                if (!r.ok) failed.push(`${style} ${c[0] || '(defaults)'}: ${r.error.replace(/ in file.*/, '').slice(0, 200)}`);
+                if (r.ok) continue;
+                // the wrapper's own, stated limits ("PEC HAND (platform): …") are expected
+                (r.error.includes(PLATFORM_LIMIT) ? limits : failed).push(`${style} ${c[0] || '(defaults)'}: ${r.error.replace(/ in file.*/, '').slice(0, 200)}`);
             }
         }
-        console.log(`  parameter limits: ${runs - failed.length}/${runs} build`);
+        console.log(`  parameter limits: ${runs - failed.length - limits.length}/${runs} build, ${limits.length} stopped by a stated platform limit`);
+        for (const l of limits) console.log(`    · ${l.replace(/ERROR: Assertion '.*?' failed: /, '')}`);
         for (const f of failed) problems.push(`range check — ${f}`);
     } finally {
         fs.rmSync(tmp, { recursive: true, force: true });

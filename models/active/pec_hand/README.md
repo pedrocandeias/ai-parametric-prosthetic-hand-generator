@@ -60,3 +60,12 @@ other colours pass through. The built-in `color()` is reached through `pw_paint(
 `pec_hand_paint.scad`, loaded with `use<>` (a used file still sees the built-in). Two upstream
 parts that share a colour name share a parameter (e.g. all proximal segments). If upstream
 renames a colour, `npm run pechand:verify` reports it; update `pw_col()`.
+
+## Shoulder variant (since upstream 0.50)
+
+The shoulder variant's forearm houses the servos, board and cell in one piece of fixed
+size. The wrapper therefore keeps its forearm and upper arm at the native size (no residual
+arm to fit; `wrist_circumference_mm` is not used), raises the forearm to at least 175 mm,
+grows the cap depth with the hand, and stops on a bed under 218 mm with a plain
+"PEC HAND (platform): …" message. `npm run pechand:verify` compares defaults and the print
+layout with upstream in every variant (and with the servo pod).

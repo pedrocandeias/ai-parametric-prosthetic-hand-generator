@@ -159,6 +159,10 @@ pw_L1 = [for (i = [0:4]) pw_clamp(
             pw_base[i] > 0 ? pw_base[i] : pw_tot[i] * PW_REF_L1[i] / PW_REF_L[i],
             max(0.40 * pw_tot[i], PW_MIN_L1), min(0.60 * pw_tot[i], pw_tot[i] - PW_MIN_L2))];
 pw_L2 = [for (i = [0:4]) pw_tot[i] - pw_L1[i]];
+// Shoulder cap: its lateral arm must clear a larger hand's upper-arm shell, so its depth
+// grows with the hand (palm breadth or the longest digit relative to the native hand).
+// (Defined before the include: the native variable it drives is evaluated there.)
+pw_hand_f = max(1, pw_k, max([for (i = [0:4]) pw_tot[i] / PW_REF_L[i]]));
 
 // Digit thickness follows the palm breadth, but no further than the shortest
 // phalanx allows: PEC HAND needs L1 >= 2.6 Re, L2 >= 3.4 Re and room for the
@@ -182,10 +186,27 @@ pw_stump = min(residual_palm_length_mm,
                    - (pw_W[2] + pw_W[3] + 3) * sin(4));
 pw_thumb_x = pw_clamp(palm_length_mm * 60 / 90, pw_stump + pw_pad_t + 12, palm_length_mm - 20);
 
+// The shoulder variant has no residual arm to fit: its forearm and upper arm keep
+// PEC HAND's native size, which its forearm housing (servos, board and cell, fixed
+// size since 0.50) is designed for, and the housing needs a forearm of at least
+// PW_SH_MIN_FOREARM. Functions, because arm_style is only known inside the include.
+PW_SH_MIN_FOREARM = 175;
+function pw_shoulder() = arm_style == "shoulder";
+function pw_kwv() = pw_shoulder() ? 1 : pw_kw;
+
 // Wrist lugs follow the wrist between PEC HAND's wrist_fit limits; the first
 // limb section must stay clear of their swing.
-pw_lug_r = 8 * pw_clamp(pw_kw, 0.85, 1.2);
-pw_shift = 1.5 * max(0, pw_lug_r - 8);       // moves the limb sections and the tensioner deck proximally
+function pw_lugr() = 8 * pw_clamp(pw_kwv(), 0.85, 1.2);
+function pw_sh() = 1.5 * max(0, pw_lugr() - 8);   // moves the limb sections and the tensioner deck proximally
+function pw_forearm() = pw_shoulder() ? max(forearm_length_mm, PW_SH_MIN_FOREARM) : forearm_length_mm;
+// longest forearm part that fits the bed (same sum as PEC HAND's build-volume assert)
+function pw_bed_forearm() = build_plate_mm - 3 * pw_lugr() - 2.1
+                            - (arm_style == "humeral" || pw_shoulder() ? 16 : pw_lugr());
+
+// Platform limit, stated plainly before PEC HAND's own (more technical) assertion.
+assert(!pw_shoulder() || pw_bed_forearm() >= PW_SH_MIN_FOREARM,
+       str("PEC HAND (platform): the shoulder variant needs a build plate of at least ",
+           ceil(PW_SH_MIN_FOREARM + 3 * 8 + 2.1 + 16), " mm — its forearm holds the servos and electronics in one piece."));
 
 if (pw_stump < residual_palm_length_mm)
     echo(str("PEC HAND: residual palm length limited to ", pw_stump, " mm by the palm length"));
@@ -232,21 +253,25 @@ thumb_width = pw_W[4];
 thumb_thick = pw_T[4];
 thumb_pos_x = pw_thumb_x;
 
-wrist_width = 58 * pw_kw;
-wrist_thick = 40 * pw_kw;
-forearm_sections = [[12 + pw_shift, 58 * pw_kw, 40 * pw_kw, 2.8], [75 + pw_shift, 68 * pw_kw, 52 * pw_kw, 2.6],
-                    [135 + pw_shift, 80 * pw_kw, 64 * pw_kw, 2.5]];
-// longest forearm part that fits the bed (same sum as PEC HAND's build-volume assert)
-elbow_dist = min(forearm_length_mm, build_plate_mm - 3 * pw_lug_r - 2.1
-                 - (arm_style == "humeral" || arm_style == "shoulder" ? 16 : pw_lug_r));
+wrist_width = 58 * pw_kwv();
+wrist_thick = 40 * pw_kwv();
+forearm_sections = [[12 + pw_sh(), 58 * pw_kwv(), 40 * pw_kwv(), 2.8], [75 + pw_sh(), 68 * pw_kwv(), 52 * pw_kwv(), 2.6],
+                    [135 + pw_sh(), 80 * pw_kwv(), 64 * pw_kwv(), 2.5]];
+elbow_dist = min(pw_forearm(), pw_bed_forearm());
 build_volume = [build_plate_mm, build_plate_mm, 250];
-shoulder_cap_ap = min(build_plate_mm, 120 * max(1, pw_kw));
-shoulder_cap_depth = min(248, 190 * max(1, pw_kw));
-elbow_width = 84 * pw_kw;
-act_deck_offset = 30 + pw_shift;
-servo_tray_offset = 30 + pw_shift;
-upper_sections = [[22 + pw_shift, 84 * pw_kw, 70 * pw_kw, 2.6], [70 + pw_shift, 90 * pw_kw, 84 * pw_kw, 2.5],
-                  [120 + pw_shift, 96 * pw_kw, 92 * pw_kw, 2.5]];
+// upstream defaults 180 / 130 (0.49), within its ranges (up to 200 / 240) and the bed
+shoulder_cap_ap = min(build_plate_mm, 200, 180 * max(1, pw_kwv()));
+shoulder_cap_depth = min(240, 130 * pw_hand_f);
+elbow_width = 84 * pw_kwv();
+act_deck_offset = 30 + pw_sh();
+servo_tray_offset = 46 + pw_sh();            // upstream default 46 since 0.50
+upper_sections = [[22 + pw_sh(), 84 * pw_kwv(), 70 * pw_kwv(), 2.6], [70 + pw_sh(), 90 * pw_kwv(), 84 * pw_kwv(), 2.5],
+                  [120 + pw_sh(), 96 * pw_kwv(), 92 * pw_kwv(), 2.5]];
+
+if (pw_shoulder() && wrist_circumference_mm != PW_REF_WRIST_CIRC)
+    echo("PEC HAND: the shoulder variant keeps the native forearm size (no residual arm to fit); wrist_circumference_mm is not used");
+if (pw_shoulder() && forearm_length_mm < PW_SH_MIN_FOREARM)
+    echo(str("PEC HAND: shoulder variant forearm raised to ", PW_SH_MIN_FOREARM, " mm to hold its servo housing"));
 
 // ---- print layout with selectable groups ----------------------------------
 // Same positions as the upstream print_layout(), so that the groups exported
@@ -268,10 +293,14 @@ module print_layout() {
             part_print(str(digit_names[i], "_dist"));
     }
 
-    // plate 1: gauntlet / upper-arm cuff; plates 3 and 4: forearm and shoulder cap
+    // plate 1: gauntlet / upper-arm cuff; plates 3 and 4: forearm (+ cover) and shoulder cap
     if (export_arm) {
-        color("SteelBlue") translate([bx + g_d1 + 8, 52, 0]) part_print("gauntlet");
-        if (elbow) color("CadetBlue") translate([3 * bx + elbow_dist + lug_r + 4, 62, 0]) part_print("forearm");
+        color("SteelBlue") translate([bx + (shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8), shoulder ? 60 : 52, 0])
+            part_print("gauntlet");
+        if (elbow) color("CadetBlue")
+            translate([3 * bx + (shoulder ? elbow_dist + lock_r + lock_tab_r + 2 : elbow_dist + lug_r + 4), 62, 0])
+                part_print("forearm");
+        if (shoulder) color("LightSteelBlue") translate([3 * bx + 4, 168, 0]) part_print("forearm_cover");
         if (shoulder) color("SlateBlue") translate([4 * bx + sh_off + sh_top + 8, 70, 0]) part_print("shoulder_cap");
     }
 
@@ -284,10 +313,12 @@ module print_layout() {
         } else if (!humeral) {
             for (j = [0:4]) color("Orange") translate([bx + 130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) part_print("act_slider");
             color("LightSteelBlue") translate([bx + 190, 150, 0]) rotate(90) part_print("act_cover");
-        } else {
+        } else if (carriage) {
             color("Orange") translate([bx + 140, 130, 0]) part_print("tendon_carriage");
             color("Orange") translate([bx + 150, 160, 0]) part_print("cable_hanger");
         }
+        // shoulder variant: the servo drums of its forearm housing (plate 2)
+        if (shoulder) for (k = [0:servo_count - 1]) color("Orange") translate([2 * bx + 120 + 26 * k, 30, 0]) part_print("servo_drum");
     }
 
     // plate 1: fit-test coupon
@@ -309,6 +340,7 @@ module print_layout() {
         translate([2 * bx + 70, 92, 0]) part_print("knuckle_pin_r");
         translate([2 * bx + 70, 104, 0]) part_print("knuckle_pin_u");
         for (k = [0, 1]) translate([2 * bx + 70, 116 + 12 * k, 0]) part_print("wrist_pin");
+        if (shoulder) translate([2 * bx + 10, 140, 0]) part_print("elbow_pin");
     }
 }
 

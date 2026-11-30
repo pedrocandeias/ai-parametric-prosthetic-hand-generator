@@ -1,3 +1,4 @@
+// pechand-version: 0.50.0 (2026-11-30)
 // PEC HAND — pechand.scad
 // Standalone, fully parametric reference prototype. No includes, no libraries.
 //
@@ -23,11 +24,14 @@
 //   device; "elbow" adds the part `forearm`, fixed to the palm, and the `gauntlet` part becomes
 //   the upper-arm cuff that carries the tensioner; "humeral" has an artificial elbow that is
 //   pinned at an angle, and the tendons end in `tendon_carriage`, pulled by a control cable;
-//   "shoulder" adds `shoulder_cap` on a free hinge.
+//   "shoulder" has a free shoulder hinge under `shoulder_cap`, the elbow pinned at an angle and the
+//   hand closed by servos in a housing in the forearm part; its elbow and shoulder axes are turned so
+//   that, with the arm hanging, the palm faces the body and the thumb points forward.
 //
 // Part identifiers (variable `part`): palm, gauntlet, forearm (not in the wrist variant),
-//   tendon_carriage, cable_hanger, shoulder_cap (humeral / shoulder variants),
-//   servo_tray, servo_cover, servo_drum (drive = "servo", wrist variant),
+//   tendon_carriage, cable_hanger (humeral variant), shoulder_cap, forearm_cover, elbow_pin
+//   (shoulder variant), servo_tray, servo_cover (drive = "servo", wrist variant),
+//   servo_drum (wrist variant with drive = "servo", and shoulder variant),
 //   act_slider, act_cover, <digit>_prox, <digit>_dist, <digit>_pad,
 //   <digit>_pin (middle joint), thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin,
 //   palm_cover, palm_pad, coupon, coupon_lid   with <digit> = index | middle | ring | little | thumb
@@ -42,10 +46,10 @@
 /* [1. View and export] */
 // What to show
 view = "assembled"; // [assembled, exploded, section, print_layout, part, interference, none]
-// Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = as humeral plus a shoulder cap on a free hinge; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
+// Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
+part = "palm"; // [palm, palm_cover, palm_pad, gauntlet, forearm, forearm_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -157,22 +161,26 @@ elbow_width = 84; // [60:1:110]
 elbow_flex_max = 60; // [20:1:110]
 // Elbow-powered variant only: upper-arm cross-sections [distance proximal of the elbow axis, width, thickness, superellipse exponent]
 upper_sections = [[22, 84, 70, 2.6], [70, 90, 84, 2.5], [120, 96, 92, 2.5]];
-// Shoulder variant only: height of the shoulder cap above its floor, at the side of the trunk
-shoulder_cap_len = 90; // [60:1:140]
+// Shoulder variant only: height of the shoulder cap above its floor, at the side of the trunk (assumed; to be set from measurements). Default: as low as keeps pad_t over the five generated MPFB bodies of tools/render/person.py; each mm lower lifts the arm by 1 mm
+shoulder_cap_len = 65; // [60:1:140]
 // Shoulder variant only: flexion of the free shoulder hinge shown in the assembly and used by the interference check
 shoulder_flex = 0; // [0:1:50]
 // Transhumeral and shoulder variants: angle at which the artificial elbow is shown and checked (lock positions every 30 deg)
 elbow_angle = 0; // [0:30:90]
-// Shoulder variant only: anterior-posterior size of the shoulder cap (assumed; to be set from measurements)
-shoulder_cap_ap = 120; // [80:1:180]
-// Shoulder variant only: depth of the cap from its medial rim to its lateral wall (assumed; to be set from measurements)
-shoulder_cap_depth = 190; // [150:1:240]
-// Shoulder variant only: how far the cap reaches over the trunk, medial of the side of the trunk (assumed)
-shoulder_cap_reach = 45; // [20:1:80]
-// Shoulder variant only: rise of the top of the shoulder towards the neck (assumed)
-shoulder_slope = 15; // [0:1:30]
-// Shoulder variant only: how far the anterior and posterior wings hang below the floor of the cap (assumed)
-shoulder_wing_drop = 40; // [0:1:80]
+// Shoulder variant only: carrying angle. With the elbow straight the forearm angles outwards (laterally) by this much, so the hanging hand clears the hip; it vanishes towards 90 deg of flexion (the elbow axis is tilted in the upper-arm shell)
+carry_angle = 12; // [0:1:15]
+// Shoulder variant only: anterior-posterior size of the shoulder cap (assumed; to be set from measurements). Default: the wings clear five generated MPFB bodies of 1600-1800 mm by at least pad_t (tools/render/person.py)
+shoulder_cap_ap = 180; // [80:1:200]
+// Shoulder variant only: depth of the cap from its medial rim to its lateral wall (assumed; to be set from measurements). Default: the lateral end of the cap is flush with the upper-arm shell's lateral face, where no limb is (the assert allows down to about 129 mm)
+shoulder_cap_depth = 130; // [120:1:240]
+// Shoulder variant only: how far the cap reaches over the trunk, medial of the side of the trunk (assumed; to be set from measurements). Default: the body is deeper further medially, so a longer reach brings the wings into it
+shoulder_cap_reach = 25; // [20:1:80]
+// Shoulder variant only: rise of the top of the shoulder towards the neck (assumed; to be set from measurements). Default: the top band rises towards the neck; lateral of the side of the trunk the cap is a dome without this slope
+shoulder_slope = 25; // [0:1:30]
+// Shoulder variant only: superellipse exponent of the cap's sections and of its lateral end: 2 is elliptic (round), higher is squarer
+shoulder_cap_exp = 2; // [2:0.1:4]
+// Shoulder variant only: how far the anterior and posterior wings hang below the floor of the cap (assumed; to be set from measurements). Default: lower wings reach the deeper chest
+shoulder_wing_drop = 25; // [0:1:80]
 // Radial allowance for a foam liner between limb and shell
 pad_t = 3; // [0:0.5:6]
 // Outward flare of the proximal brim
@@ -289,7 +297,7 @@ layer_h = 0.2;
 fn_preview = 20;
 fn_export = 56;
 
-/* [12. Servo drive (wrist variant, experimental)] */
+/* [12. Servo drive (wrist variant pod, shoulder variant forearm; experimental)] */
 // body = body-powered tensioner on the gauntlet; servo = covered pod for servos, board and battery instead (docs/pechand-electronics.md)
 drive = "body"; // [body, servo]
 // Input variant: button = the button in the cover operates the hand; wrist = cable exit at the distal end for a wrist-angle sensor; emg = cable exit at the proximal end for a muscle sensor (the button stays, to select grips)
@@ -306,24 +314,40 @@ servo_shaft_x = 6; // [4:0.1:10]
 servo_tab_holes = 27.7; // [24:0.1:32]
 // Servo rotation used for the full tendon stroke
 servo_sweep = 120; // [60:5:180]
-// Controller board: length, width, thickness with its components (Seeed XIAO)
+// Controller module of the earlier XIAO board: length, width, thickness with its components (Seeed XIAO; shoulder variant only)
 board_size = [21, 17.8, 4.5];
 // Battery: length and diameter of one 18650 lithium-ion cell, with its tags or protection board (assumed; measure the one used)
 battery_size = [70, 18.6];
 // Charger module for the cell: length, width, thickness with its USB-C socket (assumed TP4056-type module with protection)
 charger_size = [28, 17.5, 4.8];
-// Power board: length, height, thickness with its components (assumed: stripboard with the boost converter, the capacitor, the fuse and a 3-pin header per servo)
-power_size = [30, 15, 8];
+// Electronics board (electronics/kicad/pechand-board): length, height, thickness of the single-sided PCB that carries the
+// ATtiny3224, the CH340N, the USB-C breakout, the charger module, the boost converter, the fuse and the connectors
+// (FR-1/FR-2 or FR-4; it stands on edge along the side of the pod, copper face outwards)
+pcb_size = [121.5, 21, 1.6];
+// Height of the parts on each face of the board: outer (copper) face with the USB-C breakout and the connectors, inner face with the charger module
+pcb_side_h = [6, 5];
+// USB-C breakout on the outer face: length, width, height of its receptacle's top above the copper face (with foam tape; assumed, measure)
+usb_breakout_size = [10, 12, 5.8];
+// Plug of a servo lead as it comes (female, 2.54 mm pitch, three contacts): width, thickness, length (assumed; measure the servos used)
+plug_size = [8.1, 3.2, 14];
 // Main switch: length, depth and height of the body of a slide switch (assumed SS12D00 type)
 switch_size = [8.6, 4.4, 4.7];
+// Button: total height of the 6 x 6 mm tactile switch, body and actuator (assumed; measure the one used)
+button_height = 7; // [5:0.5:13]
+// Guard ring round the button: its rim stands this far above the top of the actuator, so that a flat surface cannot press it
+button_recess = 1.5; // [1:0.5:4]
+// Guard ring: inner diameter (room for a fingertip)
+button_guard_d = 12; // [9:0.5:16]
 // Distance from the wrist axis to the distal end of the pod's cavity
-servo_tray_offset = 30; // [28:1:60]
+servo_tray_offset = 46; // [28:1:60]
 // Assembly step shown in the assembled view: 0 = base, 1 = + servos, 2 = + drums and tendons, 3 = + board, charger module and cell, 4 = + cover
 servo_step = 4; // [0:1:4]
 // Clearance per side around the servo, board and battery
 servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
+// version of this file: the newest changelog version that changed it (tools/version.py)
+pechand_version = "0.50.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -411,7 +435,16 @@ palm_thick_e = palm_thick * fit_t;
 z_cut = zfB - palm_thick_e;                              // palm bed plane
 // wide wrist: the lugs grow, so the limb sections and what sits on the shell move proximally with them
 sec_shift = auto_fit ? max(0, 1.5 * (lug_r - lug_r_ref)) : 0;
-fa_sections = [for (q = forearm_sections) [q[0] + sec_shift, q[1], q[2], q[3]]];
+// Servo pod cavity (servo drive): two servo rows in tandem, lengthened to hold the electronics board
+// with its ends 2 mm into the noses. With drive = "servo" the gauntlet grows to carry the pod: a
+// station with the size of the last one is added where the pod needs it.
+tr_wall = 2;                                             // pod wall
+tr_nose = 16;                                            // length of each rounded end
+tr_cell = servo_tab[0] + 2 * servo_fit;                  // length of one servo row
+tr_len = max(2 * tr_cell + 3 * tr_wall, pcb_size[0] - 4);   // cavity
+pod_g_end = servo_tray_offset + sec_shift + tr_len + tr_nose + 8;   // the gauntlet's distal end needed by the pod
+fa_sections = let (S = [for (q = forearm_sections) [q[0] + sec_shift, q[1], q[2], q[3]]], L = S[len(S) - 1])
+    drive == "servo" && arm_style == "wrist" && L[0] < pod_g_end ? concat(S, [[pod_g_end, L[1], L[2], L[3]]]) : S;
 up_sections = [for (q = upper_sections) [q[0] + sec_shift, q[1], q[2], q[3]]];
 act_off = act_deck_offset + sec_shift;
 tray_off = servo_tray_offset + sec_shift;
@@ -484,6 +517,7 @@ y_lug0 = y_arm0 + arm_t + arm_gap;                       // lug inner face
 // upper-arm cuff and the forearm part is fixed to the palm.
 shoulder = arm_style == "shoulder";                      // shoulder cap hinged to an artificial upper arm
 humeral = arm_style == "humeral" || shoulder;            // artificial elbow: no limb in the forearm part
+carriage = arm_style == "humeral";                       // tendons pulled by a harness cable through a carriage on the forearm part
 elbow = arm_style == "elbow" || humeral;                 // variants with a forearm part and an elbow hinge
 cable_hole_d = 2.4;                                      // control cable passage (inner cable up to about 1.6 mm)
 cable_housing_d = 5.4;                                   // seat for the cable housing (5 mm housing)
@@ -497,19 +531,15 @@ lock_tab_r = 4;
 // Shoulder hinge (shoulder variant): proximal of the upper-arm shell, axis parallel to the elbow axis.
 // The cap's arms run inside the shell's lugs. The cap is a saddle over the shoulder: a closed lateral
 // part with a floor that carries the arms, and a top band and two wings over the trunk.
+// (ys_arm0, ys_lug0, sh_yw and the cap's extent follow the upper-arm shell: see SHOULDER VARIANT below.)
 sh_n = len(up_sections);
-ys_arm0 = up_sections[sh_n - 1][1] / 2 + pad_t;       // inner face of the cap arms
-ys_lug0 = ys_arm0 + arm_t + arm_gap;                     // inner face of the upper-arm shell's shoulder lugs
-ys_cut = ys_arm0 + arm_t;                                // outer face of the cap arms
-sh_yw = ys_lug0 + lug_t + 3;                             // assumed side of the trunk, clear of the shell's medial lug
-sh_ymed = sh_yw + shoulder_cap_reach;                    // medial rim of the cap (its bed face) at Y = -sh_ymed
-sh_ylat = sh_depth - sh_ymed;                  // lateral end of the cap
 sh_top = shoulder_cap_len + shoulder_cap_reach * tan(shoulder_slope);   // height of the top band at the medial rim
 sh_Hz = sh_ap / 2;
-sh_exp = 2.5;
+sh_exp = 2.5;                                            // superellipse exponent of the servo pod's nose (pod_f); the cap uses shoulder_cap_exp
 function sh_f(t) = pow(1 - pow(t, sh_exp), 1 / sh_exp);
 // taper of the cap's sections lateral of the side of the trunk, for a surface that ends at Y = yl
-function sh_g(y, yl) = sh_f(min(0.985, max(0, (y + sh_yw) / (yl + sh_yw))));
+function cap_f(t) = pow(1 - pow(t, shoulder_cap_exp), 1 / shoulder_cap_exp);
+function sh_g(y, yl) = cap_f(min(0.985, max(0, (y + sh_yw) / (yl + sh_yw))));
 drive_sections = elbow ? up_sections : fa_sections;
 drive_flex_max = elbow ? elbow_flex_max : wrist_flex_max;
 drive_name = elbow ? "elbow" : "wrist";
@@ -579,7 +609,9 @@ access_d = tendon_hole_d + 2;                            // access window at eac
 g_n = len(drive_sections);
 g_d0 = drive_sections[0][0];
 g_d1 = drive_sections[g_n - 1][0];
-g_zcut = z_cut;                                          // gauntlet rim: level with the palmar face of the palm (wrist straight)
+// gauntlet rim: level with the palmar face of the palm (wrist straight); in the shoulder variant the
+// upper-arm shell's bed is its medial elbow plate, which lies just medial of the forearm part's bed
+g_zcut = shoulder ? z_cut - arm_gap - lug_t : z_cut;
 function fsec(d) = let (S = drive_sections)
     d <= g_d0 ? [S[0][1], S[0][2], S[0][3]] :
     d >= g_d1 ? [S[g_n - 1][1], S[g_n - 1][2], S[g_n - 1][3]] :
@@ -687,11 +719,7 @@ drum_gb = drum_nb * drum_tp + 0.4;                       // width of the large g
 drum_ft = 1;                                             // flange thickness
 drum_rim = 2;                                            // flange height above the groove
 drum_w = 3 * drum_ft + drum_gb + drum_gw;
-tr_wall = 2;                                             // pod wall
 tr_floor = 1.6;                                          // pod floor over the gauntlet
-tr_nose = 16;                                            // length of each rounded end
-tr_cell = servo_tab[0] + 2 * servo_fit;                  // length of one servo row
-tr_len = 2 * tr_cell + 3 * tr_wall;                      // cavity: two rows in tandem
 tr_hb = servo_body[2] / 2;                               // servos are centred on the centre line, shafts sideways
 tr_ytab = -tr_hb + servo_tab[2];                         // underside of the tabs (for the servo whose drum is on +Y)
 tr_zf = max(4, drum_rf + drum_rim + 1.5 - servo_body[1] / 2);   // servo seat above the crown
@@ -701,16 +729,42 @@ tr_zd = tr_zax + drum_rf + drum_rim + 0.8;               // top of a drum, with 
 pod_drop = 6;                                            // the pod's widest level, below the crown
 pod_n = 4;
 tr_yb = tr_hb + servo_fit + 1.6;                         // side face of a servo cradle
-brd_y0 = tr_yb + 1;                                      // board stands on edge beside the proximal servo
-chg_y0 = brd_y0 + board_size[2] + 2 * servo_fit + 1.2;   // charger module stands on edge beside the board
+// Electronics board on edge along +Y, outside the distal drum, its ends in grooves in the two noses.
+// The places below are those of the KiCad layout (electronics/kicad/pechand-board): u from the
+// board's proximal end, v up from its lower edge, on the outer (copper) face unless noted.
+// Outer face: USB-C breakout and status LED at the proximal end, CH340N, ATtiny3224, the two servo
+// plugs lying along the upper edge pointing distally, the upright headers along the lower edge, the
+// 5 V boost at the distal end. Inner face (towards the servos): the charger module at the proximal end.
+pcb_y0 = tr_yd + 1.5;                                    // inner face of the board
+pcb_z0 = -1.5;                                           // lower edge, below the crown, in a shallow groove in the floor (the floor falls away at the side)
+pcb_zt = pcb_z0 + pcb_size[1];                           // upper edge
+pcb_x0 = -pcb_size[0] / 2;                               // proximal end
+brd_y0 = pcb_y0 + pcb_size[2];                           // outer (copper) face
+chg_y0 = pcb_y0 - charger_size[2];                       // charger module: its back on the inner face, components towards the servos
+usb_uv = [0.5, 14.5];                                    // USB-C breakout: proximal end of the module, centre height
+usb_z = pcb_z0 + usb_uv[1];                              // its receptacle's centre height
+usb_y = brd_y0 + usb_breakout_size[2] - 1.6;             // its receptacle's centre (3.2 mm thick receptacle)
+led_uv = [6.0, 3.2];                                     // status LED (1206, emitting outwards)
+chg_uv = [14.5, 9.5];                                    // charger module centre (inner face; its USB-C at u = 0, unused, behind the end wall)
+srv_plug_u = [36.0, 55.44];                              // servo headers: proximal end of the housing (3 pins, plugs pointing distally)
+srv_plug_v = 16.46;                                      // their centre height
+// upright headers (u of the centre, number of pins): cell, button, sensor [GND, SEN, VDD], main switch
+conn_hdr = [[75.18, 2], [81.74, 2], [89.57, 3], [97.4, 2]];
+conn_v0 = 3.1;                                           // lower end of their housings
+conn_hh = 2.54;                                          // housing length, below the plug
+function conn_w(n) = plug_size[0] - (3 - n) * 2.54;      // a 2-contact plug is one pitch narrower
+conn_top = pcb_z0 + conn_v0 + conn_hh + plug_size[2];    // upper end of the upright plugs, where the leads leave
 cell_r = battery_size[1] / 2 + servo_fit;                // radius of the cell's seat
 cell_y = tr_yd + 1.2 + cell_r;                           // the cell lies along the pod on -Y, past the proximal drum
 cell_z = tr_zax;                                         // its axis is on the split plane: it drops into the base
 cell_sx = battery_size[0] / 2 - 10;                      // its two saddles
-pwr_y0 = tr_yd + 1.8;                                    // power board stands on edge outside the distal drum
-pwr_z0 = -3;                                             // its lower edge, below the crown (the floor falls away there)
-pod_yp = max(chg_y0 + charger_size[2] + 2 * servo_fit + 7.6, pwr_y0 + power_size[2] + 2 * servo_fit + 1.7);   // inner width on +Y (board and charger; power board)
 pod_ym = cell_y + cell_r + 2.5;                          // inner width on -Y (cell)
+// inner width on +Y: the parts on the board's outer face under the curved wall, and 3 mm over the
+// upright plugs for their leads (the width at which the inner surface clears point [y, z])
+function pod_yp_for(y, z) = let (r = pow(1 - pow((z + pod_drop) / (tr_zd + 2.5 + pod_drop), pod_n), 1 / pod_n))
+    (2 * y + pod_ym - r * pod_ym) / (1 + r);
+pod_yp = max(brd_y0 + pcb_side_h[0] + 2 * servo_fit + 3.6, pod_yp_for(brd_y0 + plug_size[1] + 1, conn_top + 3),
+             pod_yp_for(brd_y0 + usb_breakout_size[2] + servo_fit, usb_z + 4.5), pod_yp_for(brd_y0 + plug_size[1] + servo_fit, pcb_zt));
 pod_hy = (pod_yp + pod_ym) / 2;                          // inner half-width
 pod_yc = (pod_yp - pod_ym) / 2;                          // centre of the pod from the servo line; the pod is centred on the gauntlet
 sens_y = pod_yc - 7.5;                                   // sensor cable exit
@@ -729,12 +783,19 @@ tr_ang = atan((g_top(tray_off + tr_len) - g_top(tray_off)) / tr_len);
 tr_zc = g_top(tray_off + tr_len / 2);
 M_tray = Tm([-(tray_off + tr_len / 2), -pod_yc, tr_zc]) * Rym(tr_ang);
 M_tray_inv = Rym(-tr_ang) * Tm([tray_off + tr_len / 2, pod_yc, -tr_zc]);
+// One pod for both hands: on a left hand the pod is not mirrored with the rest (the top-level
+// mirror is undone here), so the same board, tray and cover serve both; the tendons change drums.
+M_pod = side == "left" ? [[1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] * M_tray : M_tray;
 // groove centre (Y, in the pod frame) and row (X) for each digit's tendon
 // (finger tendons that share a groove lie side by side in it, each with its own knot hole)
 function drum_k(i) = servo_count == 1 ? i - 1.5 : i == 0 ? 0 : i - 2;   // place across the large groove
-function drum_y(i) = i == 4 ? tr_hb + 1 + 2 * drum_ft + drum_gb + drum_gw / 2
-                   : (i == 0 || servo_count == 1 ? 1 : -1) * (tr_hb + 1 + drum_ft + drum_gb / 2 + drum_k(i) * drum_tp);
-function drum_x(i) = (i == 4 || i == 0 || servo_count == 1 ? tr_x1 : -tr_x1) + tr_xs;
+// servo row of each digit's tendon (0 = distal, drum on +Y, the board's side; 1 = proximal, drum on
+// -Y): thumb and index on the drum on their own side of the pod, so the tendons do not cross. The pod
+// is the same for both hands, so on a left hand thumb and index move to the other drum.
+function drum_s(i) = servo_count == 1 ? 0 : (i == 4 || i == 0) == (side != "left") ? 0 : 1;
+function drum_y(i) = (drum_s(i) == 0 ? 1 : -1) * (i == 4 ? tr_hb + 1 + 2 * drum_ft + drum_gb + drum_gw / 2
+                                                        : tr_hb + 1 + drum_ft + drum_gb / 2 + drum_k(i) * drum_tp);
+function drum_x(i) = (drum_s(i) == 0 ? tr_x1 : -tr_x1) + tr_xs;
 // Driving joint: straight span from the last fixed tendon guide P to the module entry G, both
 // relative to the joint axis. P is the palm fairlead mouth (wrist) or the guide at the proximal
 // end of the forearm part (elbow).
@@ -770,6 +831,102 @@ cable_w = cable_nipple_d / 2 + 2.1;                      // cable height above t
 car_top = trk_top + 3;
 fa_duct_end = humeral ? trk_d0 + 0.5 : fa_guide_d;
 function car_u(c) = trk_a0 + 1 + c * travel_max;         // carriage position along the track
+
+// ---------------------------------------------------------------------------
+//  SHOULDER VARIANT (arm_style = "shoulder")
+//  The palm frame is unchanged; the elbow and shoulder axes are its Z axis (lateral +Z, medial -Z)
+//  instead of its Y axis. With the arm hanging the palm therefore faces the body, the thumb points
+//  forward (+Y) and the elbow flexes forward. Assumed: no residual arm, so the shells hold no limb;
+//  the hand is closed by servos in the forearm part, the elbow is pinned at an angle and the
+//  shoulder hinge is free. The forearm part is a closed housing through forearm_sections, split on
+//  the palm bed plane into the shell (`forearm`, open towards the body) and a flat tray
+//  (`forearm_cover`) that carries the servos, the drums, the electronics board and the cell. Both
+//  hinges are pairs of plates parallel to the beds of the parts.
+// ---------------------------------------------------------------------------
+sf_tray_t = 2.4;                                         // tray plate, medial of the forearm's rim (the palm bed plane)
+sf_wall = shell_t;                                       // end walls of the housing
+sf_end_r = 3;                                            // rounding of the housing's end edges
+// Elbow: a solid tongue on the forearm part between a fork of two plates on the upper-arm shell.
+su_hw = max([for (q = up_sections) q[1]]) / 2 + pad_t + shell_t;   // widest half of the upper-arm shell, front to back
+sf_d0 = fa_d0;                                           // distal end of the housing
+sf_d1 = elbow_dist - su_hw - 2;                          // proximal end: clear of the upper arm at 90 deg of elbow flexion
+sf_ty = lug_r;                                           // front edge of the tongue (the upper arm folds in front of it)
+su_zb = g_zcut;                                          // outer face of the fork's medial plate (bed of the upper-arm shell)
+su_zt = g_hz(g_d0);                                      // outer face of the fork's lateral plate (crown of the upper arm at the elbow)
+sf_zt = su_zt - lug_t - arm_gap;                         // lateral face of the tongue
+sf_lock_a = 180 + lock_phi;                              // lock hole in the tongue: angle about the elbow axis, forearm frame
+sf_lock_p = [-elbow_dist + lock_r * cos(sf_lock_a), lock_r * sin(sf_lock_a)];
+// Carrying angle: the elbow axis is the forearm's Z axis, tilted by carry_angle in the upper-arm frame
+// (direction sf_n). w = distance along the axis in the upper-arm frame = palm-frame z + sf_ct. The medial
+// fork plate is a wedge flat on the bed whose inner face is perpendicular to the axis; it is lug_t thick at
+// its root, so the forearm (and everything on it) sits sf_ct further along the axis.
+sf_n = [-sin(carry_angle), 0, cos(carry_angle)];
+sf_root_x = -g_d0 - 20;                                  // proximal end of the fork plates' root (band of the shell wall)
+sf_win = (su_zb + lug_t) * cos(carry_angle) - sf_root_x * sin(carry_angle);   // inner face of the medial plate (w)
+sf_ct = sf_win + arm_gap - z_cut;                        // forearm offset along the axis
+su_wt = su_zt + sf_ct;                                   // outer face of the lateral plate (w)
+sf_wcb = su_zb * cos(carry_angle) + wrist_cb + wrist_cb_d / 2 * tan(carry_angle);   // top of the barb counterbore in the bed face (w)
+elbow_pin_len = su_wt - sf_wcb + snap_play;              // printed pin through the fork and the tongue, head on the lateral face
+sf_lock_len = su_wt - (su_zb * cos(carry_angle) - (lock_r + lock_tab_r) * sin(carry_angle)) + nut_h + 2;   // lock screw, at least
+// Shoulder: lugs at the bed and at the crown of the upper-arm shell, the cap's arms inside them
+su_ztop = g_top(g_d1) - rim_round;                       // outer face of the lateral shoulder lug
+sh_zc = (g_zcut + su_ztop) / 2;                          // middle of the shoulder hinge (origin of the cap frame)
+ys_lug0 = (su_ztop - g_zcut) / 2 - lug_t;                // inner face of the shoulder lugs, from sh_zc
+ys_arm0 = ys_lug0 - arm_gap - arm_t;                     // inner face of the cap arms
+ys_cut = ys_arm0 + arm_t;                                // outer face of the cap arms
+// assumed side of the trunk (cap frame): 3 mm medial of the most medial point of the arm, the
+// fingertips of the open hand (rest posture, without the grip pads), so the hanging hand clears the hip
+sh_med = min(concat([g_zcut, z_cut - sf_tray_t], [for (i = [0:4]) xf(Md(i, 0), [dL2[i], 0, -dZb[i]])[2]]));
+sh_yw = sh_zc - sh_med + 3;
+sh_ymed = sh_yw + shoulder_cap_reach;                    // medial rim of the cap (its bed face) at Y = -sh_ymed
+sh_ylat = sh_depth - sh_ymed;                            // lateral end of the cap
+// Servo housing. The servos stand on the tray with their shafts lateral, in two rows in tandem as
+// in the pod; the drums lie above them, so the tendons run along the forearm. The board stands on
+// edge in front of the servos (towards the thumb side), the cell lies behind them.
+// The forearm housing still holds the envelope of the earlier XIAO board (74 x 19 mm); the
+// 121.5 mm ATtiny board of the pod does not fit it yet (docs/pechand-variants.md).
+sf_pcb_size = [74, 19, 1.6];
+sf_pcb_side_h = [5.5, 5];
+sb_hy = servo_body[1] / 2;                               // half thickness of a servo, front to back
+sf_ys = drum_rim + 2;                                    // the proximal servo sits this much further back: its tendons pass the distal drum
+function sf_sy_off(k) = k == 0 || servo_count == 1 ? 0 : -sf_ys;
+sf_pcb_off = max(sb_hy + 0.5, sf_sy_off(1) + sb_hy + sf_pcb_side_h[1] + 2 * servo_fit);   // inner face of the board from the distal servo's centre line
+sf_cell_off = sf_sy_off(1) - sb_hy - 0.5 - cell_r;       // axis of the cell from the distal servo's centre line
+// centre the layout on the forearm, but keep the USB plugs in front of the tongue
+sf_y0 = max(-(sf_pcb_off + sf_pcb_size[2] + sf_pcb_side_h[0] + servo_fit + sf_cell_off - cell_r) / 2,
+            sf_ty + 2 + 1.5 + charger_size[2] - sf_pcb_off);
+function sf_sy(k) = sf_y0 + sf_sy_off(k);                // centre line of servo k (0 = distal)
+sf_pcb_y = sf_y0 + sf_pcb_off;                           // inner face of the board
+sf_cell_y = sf_y0 + sf_cell_off;
+sf_x1 = tr_x1;                                           // half the pitch of the two rows
+sf_xc = -sf_d1 + sf_wall + 1 + sf_x1 + tr_cell / 2;      // between the rows (the proximal row ends 1 mm from the end wall)
+function sf_sx(k) = sf_xc + (k == 0 ? sf_x1 : -sf_x1);   // middle of row k
+function sf_dx(k) = sf_sx(k) + tr_xs;                    // shaft of servo k
+sf_zd0 = z_cut + servo_body[2] + 1;                      // horn face of the drums (servos stand on the tray)
+sf_zf = sf_zd0 + drum_ft + drum_gb / 2;                  // finger groove
+sf_zth = sf_zd0 + 2 * drum_ft + drum_gb + drum_gw / 2;   // thumb groove
+sf_zdt = sf_zd0 + drum_w;                                // top of the drums
+// tendon leaving drum k: the distal drum on its front, the proximal drum on its back
+function sf_tan(i) = let (k = i == 4 || i == 0 || servo_count == 1 ? 0 : 1, r = i == 4 ? drum_rt : drum_rf)
+    [sf_dx(k), sf_sy(k) + (k == 0 ? r : -r), i == 4 ? sf_zth : sf_zf + drum_k(i) * drum_tp];
+sf_mod_x0 = -sf_d1 + sf_wall + 0.3;                      // modules at the proximal end, USB sockets in the end wall
+sf_pcb_x0 = sf_mod_x0 - 0.3 - 1.1;                       // board end, 1.1 mm into a groove in the end wall
+sf_pcb_z0 = z_cut - 1;                                   // lower edge of the board, in a groove in the tray
+sf_cell_x = -sf_d1 + sf_wall + 1 + battery_size[0] / 2 + servo_fit;
+sf_cell_z = z_cut + cell_r + 0.4;
+// tendon bores through the distal end wall, level, at the palm fairlead pitch
+sf_bore_z = min([for (i = [0:4]) fa_zo(sf_d0 + sf_end_r, fl_slot[i] * fairlead_pitch)]) - tendon_hole_d / 2 - 1.6;
+// main switch and button on the front wall (thumb side), at the widest level of the forearm
+sf_sw_x = -(sf_d0 + sf_wall + 8);
+sf_btn_x = sf_sw_x - 13;
+function sf_yi(d, z) = let (s = secS(fa_sections, d))   // inner front-back half-width of the housing at height z
+    (s[0] / 2 + pad_t) * pow(1 - pow(min(1, abs(z) / (s[1] / 2 + pad_t)), s[2]), 1 / s[2]);
+function sf_zi(d, y) = let (s = secS(fa_sections, d))   // inner crown height of the housing at y
+    (s[1] / 2 + pad_t) * pow(1 - pow(min(1, abs(y) / (s[0] / 2 + pad_t)), s[2]), 1 / s[2]);
+sf_btn_y = sf_yi(-sf_btn_x, 0);                          // inner face of the front wall at the button
+sf_sw_y = sf_yi(-sf_sw_x, 0);
+// tray screws: two into bosses on the distal end wall, two into the underside of the tongue
+sf_screws = [[-(sf_d0 + sf_wall + 3.4), 16], [-(sf_d0 + sf_wall + 3.4), -16], [-sf_d1 - 7, -6], [-sf_d1 - 7, -26]];
 
 // ===========================================================================
 //  PARAMETER CHECKS (dimensional relationships only — not mesh, interference,
@@ -876,7 +1033,7 @@ assert(humeral || wrist_travel(drive_flex_max) >= travel_max,
        str(drive_name, " travel ", wrist_travel(drive_flex_max), " mm is below the required tendon travel ",
            travel_max, " mm: raise ", drive_name, "_flex_max or reduce the joint limits"));
 assert(drive == "body" || (drive == "servo" && arm_style == "wrist"), "drive must be body or servo; the servo drive exists for the wrist variant only");
-assert(!servo_on || ((servo_count == 1 || servo_count == 2) && drum_rt >= 3 && servo_sweep >= 60 && servo_sweep <= 180
+assert(!(servo_on || shoulder) || ((servo_count == 1 || servo_count == 2) && drum_rt >= 3 && servo_sweep >= 60 && servo_sweep <= 180
                      && servo_tab[0] > servo_body[0] && servo_tab[2] + servo_tab[1] < servo_body[2] && servo_tab_holes < servo_tab[0] - 3),
        "servo drive: servo_count must be 1 or 2, the thumb step of the drum must be at least 3 mm in radius, and the servo sizes must be consistent");
 assert(!servo_on || (tray_off >= g_d0 + tr_nose && tray_off + tr_len + tr_nose <= g_d1
@@ -884,36 +1041,67 @@ assert(!servo_on || (tray_off >= g_d0 + tr_nose && tray_off + tr_len + tr_nose <
        "servo pod does not fit on the gauntlet: change servo_tray_offset or use a longer or wider gauntlet");
 assert(!servo_on || (pod_z(tr_yd) >= tr_zd && battery_size[0] + 2 * servo_fit <= tr_len
                      && min([for (a = [0:15:90]) pod_z(-cell_y - cell_r * sin(a)) - cell_z - cell_r * cos(a)]) >= 0.3
-                     && charger_size[0] + 2 * servo_fit <= tr_cell && pod_z(chg_y0 + charger_size[2] + 2 * servo_fit) >= charger_size[1] + 2
-                     && board_size[0] + 2 * servo_fit <= tr_cell && pod_z(brd_y0 + board_size[2] + 2 * servo_fit) >= board_size[1] + 2
                      && servo_step >= 0 && servo_step <= 4 && pod_zt - btn_h >= tr_zf + servo_body[1] + 1
                      && (servo_input == "button" || servo_input == "wrist" || servo_input == "emg")
-                     && power_size[0] + 2 * servo_fit <= tr_cell && pwr_y0 + power_size[2] + 2 * servo_fit <= pod_yc + pod_w(pwr_z0 + power_size[1])
                      && pod_zt - switch_size[2] - 1.5 >= tr_zf + servo_body[1] && spine_y + spine_w + 1.5 <= tr_hb - 2),
-       "servo pod: the drum, the cell, the charger module, the power board, the switch or the board does not fit under the cover");
+       "servo pod: the drum, the cell, the switch or the button does not fit under the cover");
+assert(!servo_on || (pcb_size[0] / 2 >= tr_len / 2 + 0.8 && pcb_size[0] / 2 <= tr_len / 2 + 4 && pcb_size[2] >= 0.8 && pcb_size[2] <= 2.4
+                     && pcb_size[0] >= 121.5 && pcb_size[1] >= 21
+                     && pcb_y0 >= tr_yd + 1 && chg_y0 - servo_fit >= tr_yb + 0.5
+                     && charger_size[1] <= pcb_size[1] && charger_size[2] <= pcb_side_h[1]
+                     && usb_breakout_size[2] <= pcb_side_h[0] && usb_uv[1] + usb_breakout_size[1] / 2 <= pcb_size[1] + 0.5
+                     && pcb_zt + 0.5 <= pod_z(brd_y0)
+                     && brd_y0 + plug_size[1] + servo_fit <= pod_yc + pod_w(pcb_zt)
+                     && brd_y0 + usb_breakout_size[2] + servo_fit <= pod_yc + pod_w(usb_z + 4.5)
+                     && pcb_x0 + led_uv[0] >= -tr_len / 2 + 1.5
+                     && srv_plug_u[1] + conn_hh + plug_size[2] + 0.4 <= conn_hdr[0][0] - conn_w(conn_hdr[0][1]) / 2
+                     && plug_size[1] + 1 <= pcb_side_h[0] && conn_top + 3 <= pod_z(brd_y0 + plug_size[1] + 1)),
+       "electronics board: it must be the 121.5 x 21 mm board with its ends 0.8 to 4 mm into the noses, clear the distal drum, carry the charger module clear of the proximal servo, keep the USB-C breakout and the plugs within its face clearance, fit under the roof and inside the wall with room for the leads, and have its status LED inside the cavity");
+assert(!servo_on || (button_height >= btn_h + tr_wall && button_recess >= 1 && button_guard_d >= 9
+                     && min([for (y = [-1, 1] * (button_guard_d / 2 + btn_gw + btn_rim_z - pod_zt)) pod_z(y)]) + tr_wall >= pod_zt + 0.3),
+       "button guard: the actuator must reach the outer face of the roof, the rim must stand at least 1 mm above it, and the ring must sit on the roof");
 assert(arm_style == "wrist" || arm_style == "elbow" || arm_style == "humeral" || arm_style == "shoulder",
        "arm_style must be wrist, elbow, humeral or shoulder");
-assert(!shoulder || (g_d1 + sh_off + lug_r <= build_volume[0] && 2 * (ys_lug0 + lug_t) <= build_volume[1]
+assert(!shoulder || (g_d1 + sh_off + lug_r + lock_r + lock_tab_r <= build_volume[0] && 2 * su_hw <= build_volume[1]
+                     && su_ztop - g_zcut <= build_volume[2]
                      && sh_off + sh_top + max(lug_r, shoulder_wing_drop - sh_off) <= build_volume[0] && 2 * sh_Hz <= build_volume[1]
                      && sh_depth <= build_volume[2]),
        "shoulder variant: the upper-arm shell or the shoulder cap does not fit the build volume");
-assert(shoulder_flex >= 0 && shoulder_flex <= 50, "shoulder_flex out of range: the cap meets the upper-arm shell between 55 and 60 deg");
-assert(!humeral || (trk_d0 >= fa_d0 + 20 && car_w / 2 + trk_wall + 4 < fa_sections[0][1] / 2 + pad_t),
+assert(carry_angle >= 0 && carry_angle <= 15 && (!shoulder || (sf_ct >= 0 && sf_ct <= 12)),
+       "carry_angle must be 0 to 15 deg (the medial elbow plate is a wedge whose inner face rises with the angle; above 15 deg the forearm moves more than 12 mm along the elbow axis)");
+assert(shoulder_flex >= 0 && shoulder_flex <= 50, "shoulder_flex out of range: the cap meets the upper-arm shell between 52 and 54 deg");
+assert(!carriage || (trk_d0 >= fa_d0 + 20 && car_w / 2 + trk_wall + 4 < fa_sections[0][1] / 2 + pad_t),
        "tendon carriage track does not fit on the forearm part: extend forearm_sections");
-assert(!humeral || (lock_r * sin(lock_phi - (lock_n - 1) * lock_step) - lock_tab_r >= z_cut + 0.5 && lock_r + lock_tab_r + 1 <= g_d0
+assert(!carriage || (lock_r * sin(lock_phi - (lock_n - 1) * lock_step) - lock_tab_r >= z_cut + 0.5 && lock_r + lock_tab_r + 1 <= g_d0
                     && lock_r * 2 * sin(lock_step / 2) - lock_hole_d >= 2),
        "elbow lock: the hole sector must stay above the bed plane and clear of the upper-arm shell");
-assert(!shoulder || (sh_Hz >= up_sections[sh_n - 1][2] / 2 + pad_t + shell_t
-                     && sh_ylat >= ys_cut + shell_t + 2 && sh_Hz * sh_g(ys_cut, sh_ylat) >= lug_r + shell_t),
+assert(!shoulder || (sh_Hz >= su_hw && sh_ylat >= ys_cut + shell_t + 2 && sh_Hz * sh_g(ys_cut, sh_ylat) >= lug_r + shell_t
+                     && ys_arm0 >= lug_r && sh_yw >= ys_lug0 + lug_t + 3),
        "shoulder_cap_ap / shoulder_cap_depth too small for the upper-arm shell and the lateral arm of the cap");
+// shoulder variant: elbow hinge, forearm housing and servo layout
+assert(!shoulder || (lug_r + 2 <= g_d0 && lock_r + lock_tab_r + 1 <= g_d0 && sf_zt - z_cut >= 4 * lug_r
+                     && elbow_pin_len <= 2 * build_volume[0] / 3 && sf_d1 - fa_d0 >= 2 * tr_cell + 3 * tr_wall + 2 * sf_wall + 24),
+       "shoulder variant: the elbow fork or the forearm housing does not fit: the upper-arm sections must start at least lug_r + 2 and lock_r + lock_tab_r + 1 mm from the elbow axis, the tongue must be 4 lug_r thick, and the housing (elbow_dist minus the upper arm's half width) must hold the two servo rows and 24 mm for the button and switch");
+assert(!shoulder || (servo_input == "button" && sf_ys - drum_rim >= 1
+                     && min([for (k = [0:servo_count - 1], dx = [-1, 0, 1], dy = [-1, 1])
+                             sf_zi(-(sf_dx(k) + dx * (drum_rf + drum_rim)), sf_sy(k) + dy * (drum_rf + drum_rim)) - sf_zdt]) >= 1
+                     && min([for (z = [z_cut, sf_pcb_z0 + sf_pcb_size[1] + 1]) sf_yi(-(sf_pcb_x0 + sf_pcb_size[0]), z)])
+                        - (sf_pcb_y + sf_pcb_size[2] + sf_pcb_side_h[0] + servo_fit) >= 1
+                     && min([for (z = [z_cut, sf_cell_z + cell_r]) sf_yi(-(sf_cell_x + battery_size[0] / 2), z)]) + sf_cell_y - cell_r >= 1
+                     && sf_pcb_z0 + 1 + 2.5 + plug_size[2] + 3 <= sf_zd0
+                     && sf_pcb_y - charger_size[2] - 1.5 >= sf_ty + 2
+                     && sf_pcb_x0 + sf_pcb_size[0] + 2 <= sf_btn_x - btn_w / 2 - 1.6
+                     && sf_sx(0) + tr_cell / 2 <= -(sf_d0 + sf_wall) - 12),
+       "shoulder variant: the servos, drums, board or cell do not fit the forearm housing (drums under the crown, board and cell inside the walls, room for the plugs under the distal drum, USB plugs in front of the elbow tongue, board clear of the main switch)");
 assert(shoulder_cap_reach >= strap_t + 16 && shoulder_cap_reach <= 80 && shoulder_slope >= 0 && shoulder_slope <= 30
-       && shoulder_wing_drop >= 0 && shoulder_wing_drop <= 80, "shoulder_cap_reach, shoulder_slope or shoulder_wing_drop out of range");
+       && shoulder_wing_drop >= 0 && shoulder_wing_drop <= 80 && shoulder_cap_exp >= 2 && shoulder_cap_exp <= 4,
+       "shoulder_cap_reach, shoulder_slope, shoulder_wing_drop or shoulder_cap_exp out of range");
 assert(elbow_angle >= 0 && elbow_angle <= (lock_n - 1) * lock_step, "elbow_angle out of range");
 assert(fa_duct_cover >= 5 * 0.2 && fa_duct_rise - fa_duct_d / 2 >= 0.3 && fa_duct_w / 2 + 4 < fa_sections[0][1] / 2 + pad_t,
        "forearm tendon duct: cover, floor or width out of range for the forearm sections");
 assert(!elbow || (fa_d1 + lug_swing_r + 2 <= elbow_dist && elbow_dist + (humeral ? lock_r + lock_tab_r : lug_r) + wrist_lock_x + lug_r <= build_volume[0]),
        "elbow_dist: the forearm part must end clear of the elbow hinge and fit the build volume");
-assert(!elbow || fa_sections[len(fa_sections) - 1][1] / 2 + pad_t + shell_t <= yd_lug0,
+assert(!elbow || shoulder || fa_sections[len(fa_sections) - 1][1] / 2 + pad_t + shell_t <= yd_lug0,
        "elbow_width too small: the forearm part is wider than the gap between its elbow lugs");
 // Bounding-size estimates against the build volume (print orientation)
 assert(lug_r + palm_len + 2 <= build_volume[0] && palm_width + 2 * thumb_standoff + 30 <= build_volume[1]
@@ -921,10 +1109,13 @@ assert(lug_r + palm_len + 2 <= build_volume[0] && palm_width + 2 * thumb_standof
 assert(g_d1 + lug_r <= build_volume[0] && 2 * (max(y_lug0, yd_lug0) + lug_t) <= build_volume[1]
        && deck_z(act_off + act_len) - g_zcut <= build_volume[2], "gauntlet does not fit the build volume");
 
-echo(str("PEC HAND reference prototype — ", side, " hand, quality=", quality));
+echo(str("PEC HAND reference prototype ", pechand_version, " — ", side, " hand, quality=", quality));
 echo(str("Tendon travel required [index, middle, ring, little, thumb] mm: ", travel_req));
 if (servo_on) echo(str("Servo drum radii for ", servo_sweep, " deg: fingers ", drum_rf, " mm, thumb ", drum_rt, " mm; pod ", tr_len + 2 * tr_nose, " x ", 2 * (pod_hy + tr_wall), " x ", pod_zt + tr_wall, " mm"));
-if (humeral) echo(str("Control cable stroke for full closure: ", travel_max, " mm; elbow shown at ", elbow_angle, " deg"));
+if (shoulder) echo(str("Shoulder variant: elbow shown at ", elbow_angle, " deg, shoulder at ", shoulder_flex, " deg; servo drum radii for ", servo_sweep,
+                       " deg: fingers ", drum_rf, " mm, thumb ", drum_rt, " mm; forearm housing ", sf_d1 - sf_d0, " mm long; elbow pin shank ",
+                       elbow_pin_len, " mm; elbow lock screw at least ", sf_lock_len, " mm; carrying angle ", carry_angle, " deg, forearm offset along the elbow axis ", sf_ct, " mm"));
+else if (humeral) echo(str("Control cable stroke for full closure: ", travel_max, " mm; elbow shown at ", elbow_angle, " deg"));
 else echo(str(elbow ? "Elbow" : "Wrist", " travel available at ", drive_flex_max, " deg: ", wrist_travel(drive_flex_max),
          " mm; ", drive_name, " flexion needed for full closure: ", wrist_needed, " deg"));
 echo(str("Printed finger pins: digit size factor ", pin_fit_raw, ", applied ", pin_fit, snap && pin_fit != pin_fit_raw ? " (limited)" : "",
@@ -1650,7 +1841,8 @@ module gauntlet_solid() {
     }
 }
 module gauntlet_make() {
-    difference() {
+    if (shoulder) upper_sh_make();
+    else difference() {
         union() {
             gauntlet_solid();
             // artificial elbow: guide for the control cable housing on the crown
@@ -1666,18 +1858,6 @@ module gauntlet_make() {
             for (sy = [-1, 1]) {
                 hull() for (x = [0, -g_d0 - 8])
                     translate([x, sy * (yd_arm0 + arm_t / 2), 0]) pill_disc(lug_r, arm_t, edge_r);
-                // shoulder variant: lugs at the proximal end, outside the cap's arms
-                if (shoulder) {
-                    hull() for (x = [-g_d1 - sh_off, -g_d1 + 8])
-                        translate([x, sy * (ys_lug0 + lug_t / 2), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);
-                    hull() {
-                        translate([-g_d1 + 8, sy * (ys_lug0 + lug_t / 2), 0]) pill_disc(lug_r, lug_t, edge_r, [sy]);
-                        intersection() {
-                            g_loft(pad_t + shell_t - 0.05, g_zcut, rim = -rim_round);
-                            translate([-g_d1, sy > 0 ? 18 : -118, g_zcut]) cube([arm_blend_len, 100, lug_r - g_zcut - 0.05]);
-                        }
-                    }
-                }
                 // artificial elbow: lock tab on the arm, above and proximal of the pivot
                 if (humeral) hull() {
                     translate([0, sy * (yd_arm0 + arm_t / 2), 0]) y_cyl(2 * lug_r - 1, arm_t - 0.6);
@@ -1702,7 +1882,6 @@ module gauntlet_make() {
         for (sy = [-1, 1]) translate([0, sy * yd_arm0, 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
         translate([-500, -500, g_zcut - 1000]) cube(1000);
         y_cyl(wrist_hole_d, 4 * yd_lug0);
-        if (shoulder) translate([-g_d1 - sh_off, 0, 0]) y_cyl(wrist_hole_d, 4 * ys_lug0);
         if (humeral) {
             translate([-lock_r * cos(lock_phi), 0, lock_r * sin(lock_phi)]) y_cyl(lock_hole_d, 4 * yd_lug0);
             translate([-g_d0 - 30, 0, g_hz(g_d0 + 30) + cable_housing_d / 2 + 1]) rotate([0, 90, 0])
@@ -1711,7 +1890,7 @@ module gauntlet_make() {
         // integrated tensioner: slider channels, tendon holes, adjuster holes, lid pocket
         if (!noact) multmatrix(M_deck) { act_body_cut(); act_lid_cut(); }
         // servo drive: two M3 holes for the screws that hold the pod, under the servo seats
-        if (servo_on) multmatrix(M_tray) for (sx = [-1, 1]) translate([sx * tr_x1, 0, -20]) cylinder(d = 3.4, h = 40, $fn = 24);
+        if (servo_on) multmatrix(M_pod) for (sx = [-1, 1]) translate([sx * tr_x1, 0, -20]) cylinder(d = 3.4, h = 40, $fn = 24);
         // strap slots through both side walls
         for (f = [0.2, 0.86]) translate([-lerp(g_d0, g_d1, f) - strap_w / 2, -500, g_zcut + 5])
             cube([strap_w, 1000, strap_t]);
@@ -1836,9 +2015,11 @@ module part_print(id) {
         if (id == "forearm" && elbow) translate([0, 0, -z_cut]) forearm_make();
         if (id == "servo_tray" && servo_on) translate([0, 0, tr_zax]) rotate([180, 0, 0]) multmatrix(M_tray_inv) servo_tray_make();
         if (id == "servo_cover" && servo_on) translate([0, 0, -tr_zax]) multmatrix(M_tray_inv) servo_cover_make();
-        if (id == "servo_drum" && servo_on) servo_drum_make();
-        if (id == "tendon_carriage" && humeral) translate([0, 0, -trk_w0 - 0.2]) tendon_carriage_make();
-        if (id == "cable_hanger" && humeral) cable_hanger_make();
+        if (id == "servo_drum" && (servo_on || shoulder)) servo_drum_make();
+        if (id == "forearm_cover" && shoulder) translate([sf_d1 + 14, 0, sf_tray_t - z_cut]) forearm_cover_make();
+        if (id == "elbow_pin" && shoulder) elbow_pin_make();
+        if (id == "tendon_carriage" && carriage) translate([0, 0, -trk_w0 - 0.2]) tendon_carriage_make();
+        if (id == "cable_hanger" && carriage) cable_hanger_make();
         if (id == "shoulder_cap" && shoulder) translate([0, 0, sh_ymed]) rotate([90, 0, 0]) shoulder_cap_make();
         if (id == "act_slider") act_slider_make();
         // the lid prints top face down, so the detent points up
@@ -1915,7 +2096,8 @@ module forearm_make() {
         fa_loft(off - 0.05, z_cut);                        // just inside the skin: no shared faces
         translate([x0, sy > 0 ? 18 : -118, z_cut]) cube([arm_blend_len, 100, lug_r - z_cut - 0.05]);
     }
-    difference() {
+    if (shoulder) forearm_sh_make();
+    else difference() {
         union() {
             fa_loft(off, z_cut);
             for (sy = [-1, 1]) {
@@ -1996,9 +2178,9 @@ module cap_loft(inset, y0, y1) {
     yl = sh_ylat - inset;
     rs = [for (k = [0:n]) let (y = lerp(y0, y1, k / n), g = sh_g(y, yl),
                                hz = sh_Hz * g - inset,
-                               zt = (shoulder_cap_len - (y + sh_yw) * tan(shoulder_slope)) * g - inset,
+                               zt = (shoulder_cap_len - min(0, y + sh_yw) * tan(shoulder_slope)) * g - inset,   // slope over the trunk only: a dome lateral of it
                                zb = (shoulder_wing_drop + 60) * g)
-        if (min(hz, zt) > 2) ring(y, hz, zt, zb, sh_exp, sh_off)];
+        if (min(hz, zt) > 2) ring(y, hz, zt, zb, shoulder_cap_exp, sh_off)];
     multmatrix([[0, 0, -1, 0], [1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 0, 1]]) loft(rs);
 }
 module shoulder_cap_make() {
@@ -2030,7 +2212,225 @@ module shoulder_cap_make() {
             cube([strap_w, strap_t, 1000]);
     }
 }
-function M_cap() = Tm([-g_d1 - sh_off, 0, 0]) * Rym(shoulder_flex);   // in the upper-arm shell's frame
+// In the upper-arm shell's frame: the cap's hinge axis (its Y axis) is the shell's Z axis, its medial
+// side (-Y) is the shell's medial side (-Z), and shoulder_flex swings the arm forward (+Y).
+function M_cap() = Tm([-g_d1 - sh_off, 0, sh_zc]) * Rxm(90) * Rym(-shoulder_flex);
+
+// ===========================================================================
+//  SHOULDER VARIANT: forearm housing for the servo drive and its tray, elbow pin, upper-arm shell
+//  (palm frame for the forearm parts, upper-arm frame for the shell; see SHOULDER VARIANT above)
+// ===========================================================================
+// Disc on the Z axis: a pill_disc turned upright. zsides lists the faces (+1 = +Z) with a rounded rim.
+module z_disc(R, t, re, zsides = [-1, 1]) { rotate([-90, 0, 0]) pill_disc(R, t, re, [for (s = zsides) -s]); }
+// Housing solid through forearm_sections from sf_d0 to sf_d1, grown by off; its end edges are
+// rounded with radius sf_end_r (the sections shrink by a quarter-round at both ends).
+function sf_rim(d) = let (u = clamp01(1 - min(d - sf_d0, sf_d1 - d) / sf_end_r)) -sf_end_r * (1 - sqrt(1 - u * u));
+module sf_loft(off, zmin) {
+    U = [0, 0.07, 0.2, 0.4, 0.7];
+    ds = concat([for (u = U) sf_d1 - sf_end_r * u], [for (k = [0:3 * NS]) lerp(sf_d1 - sf_end_r, sf_d0 + sf_end_r, k / (3 * NS))],
+                [for (j = [len(U) - 1:-1:0]) sf_d0 + sf_end_r * U[j]]);
+    loft([for (d = ds) let (s = secS(fa_sections, d), o = off + sf_rim(d)) ring(-d, s[0] / 2 + o, s[1] / 2 + o, s[1] / 2 + o, s[2], zmin = zmin)]);
+}
+// Inside of the housing between the end walls, open on the medial side.
+module sf_cavity() {
+    n = 3 * NS;
+    loft([for (k = [0:n]) let (d = lerp(sf_d1 - sf_wall, sf_d0 + sf_wall, k / n), s = secS(fa_sections, d))
+        ring(-d, s[0] / 2 + pad_t, s[1] / 2 + pad_t, s[1] / 2 + pad_t, s[2], zmin = z_cut - 1)]);
+}
+// Elbow tongue: from the proximal end wall to the elbow axis, behind the line y = sf_ty, tapering
+// from the housing's last section to the pivot and the lock hole, from the bed plane to sf_zt.
+module sf_tongue() {
+    off = pad_t + shell_t;
+    s = secS(fa_sections, sf_d1);
+    intersection() {
+        loft([for (d = [elbow_dist + lug_r + lock_r + 4, sf_d1 - 2]) ring(-d, s[0] / 2 + off, s[1] / 2 + off, s[1] / 2 + off, s[2], zmin = z_cut)]);
+        translate([0, 0, z_cut - 1]) linear_extrude(height = sf_zt - z_cut + 1) hull() {
+            translate([-elbow_dist, 0]) circle(r = lug_r);
+            translate(sf_lock_p) circle(r = lock_tab_r);
+            translate([-sf_d1 + 2 - 1, -(s[0] / 2 + off)]) square([1, s[0] / 2 + off + sf_ty]);
+        }
+    }
+}
+// Seat of a part that pushes against the inside of the front wall at (x, z): two cheeks and a roof
+// on the wall, from the bed plane up, open towards the bed and the cavity (the part goes in from the
+// medial side; a post on the tray holds it up, and its legs leave at the back).
+// size = [along x, through the wall, along z] of the part; y_in = inner face of the wall.
+module sf_seat(x, z, size, y_in, cut) {
+    w = 1.6;
+    if (!cut) intersection() {
+        sf_loft(pad_t + shell_t - 0.05, z_cut);
+        translate([x - size[0] / 2 - w, y_in - size[1] - w, z_cut]) cube([size[0] + 2 * w, 60, z + size[2] / 2 + w - z_cut]);
+    }
+    else translate([x - size[0] / 2 - 0.15, y_in - size[1] - 10, z_cut - 1]) cube([size[0] + 0.3, size[1] + 10.3, z + size[2] / 2 + 0.15 - z_cut + 1]);
+}
+// The post on the tray under such a part.
+module sf_seat_post(x, z, size, y_in) {
+    translate([x - size[0] / 2 + 0.5, y_in - size[1] + 0.3, z_cut - 0.5]) cube([size[0] - 1, size[1] - 0.8, z - size[2] / 2 - 0.2 - z_cut + 0.5]);
+}
+module forearm_sh_make() {
+    off = pad_t + shell_t;
+    module wall_patch(x0, sy) intersection() {
+        sf_loft(off - 0.05, z_cut);                        // just inside the skin: no shared faces
+        translate([x0, sy > 0 ? 18 : -118, z_cut]) cube([arm_blend_len, 100, lug_r - z_cut - 0.05]);
+    }
+    hg = button_recess + (button_height - btn_h) - shell_t;   // guard ring height above the wall
+    difference() {
+        union() {
+            difference() { sf_loft(off, z_cut); sf_cavity(); }
+            // wrist arms: inside the palm lugs, reaching past the pivot to the lock pin (as in the elbow variant)
+            for (sy = [-1, 1]) {
+                hull() for (x = [wrist_lock_x, -fa_d0 - 8])
+                    translate([x, sy * (y_arm0 + arm_t / 2), 0]) pill_disc(lug_r, arm_t, edge_r);
+                difference() {
+                    hull() {
+                        translate([-fa_d0 - 8, sy * (y_arm0 + arm_t / 2), 0]) pill_disc(lug_r, arm_t, edge_r);
+                        wall_patch(-fa_d0 - arm_blend_len, sy);
+                    }
+                    sf_cavity();
+                }
+            }
+            sf_tongue();
+            // bosses on the distal end wall for the tray screws
+            intersection() {
+                sf_loft(off - 0.05, z_cut);
+                for (p = [sf_screws[0], sf_screws[1]]) hull() {
+                    translate([p[0], p[1], z_cut]) cylinder(d = 7, h = 10);
+                    translate([-(sf_d0 + sf_wall) + 0.5, p[1] - 3.5, z_cut]) cube([1, 7, 10]);
+                }
+            }
+            // seats of the button and the main switch, and the guard ring round the button
+            sf_seat(sf_btn_x, 0, [btn_w, btn_h, btn_w], sf_btn_y, false);
+            sf_seat(sf_sw_x, 0, [switch_size[0], switch_size[2], switch_size[1]], sf_sw_y, false);
+            translate([sf_btn_x, sf_btn_y + shell_t - 2, 0]) rotate([-90, 0, 0]) difference() {
+                cylinder(d1 = button_guard_d + 2 * btn_gw + 2 * (hg + 2), d2 = button_guard_d + 2 * btn_gw, h = hg + 2, $fn = 48);
+                translate([0, 0, 1.5]) cylinder(d = button_guard_d, h = hg + 1, $fn = 48);
+            }
+        }
+        translate([-500, -500, z_cut - 1000]) cube(1000);
+        // wrist pivot and lock pins, with barb counterbores on the inner faces of the arms
+        for (x = [0, wrist_lock_x]) translate([x, 0, 0]) {
+            y_cyl(wrist_hole_d, 4 * y_lug0);
+            for (sy = [-1, 1]) translate([0, sy * y_arm0, 0]) y_cyl(wrist_cb_d, 2 * wrist_cb);
+        }
+        // elbow pivot and lock hole through the tongue
+        translate([-elbow_dist, 0, 0]) cylinder(d = wrist_hole_d, h = 400, center = true);
+        translate(sf_lock_p) cylinder(d = lock_hole_d, h = 400, center = true, $fn = 24);
+        // tendon bores through the distal end wall, at the fairlead pitch
+        for (i = [0:4]) let (y = fl_slot[i] * fairlead_pitch)
+            channel([[-(sf_d0 + sf_wall) - 2, y, sf_bore_z], [-sf_d0 + 2, y, sf_bore_z]], tendon_hole_d);
+        // USB plugs of the board and of the charger module through the proximal end wall
+        translate([-sf_d1 - 5, sf_pcb_y - charger_size[2] - 1.5, sf_pcb_z0 + sf_pcb_size[1] / 2 - 6.5])
+            cube([sf_wall + 6, sf_pcb_size[2] + charger_size[2] + board_size[2] + 3, 13]);
+        // groove in the proximal end wall for the end of the board
+        translate([-sf_d1 + sf_wall - 1.5, sf_pcb_y - 0.2, z_cut - 1]) cube([1.6, sf_pcb_size[2] + 0.4, sf_pcb_size[1] + 1]);
+        // button: pocket and actuator hole; main switch: pocket and lever slot
+        sf_seat(sf_btn_x, 0, [btn_w, btn_h, btn_w], sf_btn_y, true);
+        translate([sf_btn_x, 0, 0]) rotate([-90, 0, 0]) cylinder(d = 3.8, h = 100, $fn = 20);
+        sf_seat(sf_sw_x, 0, [switch_size[0], switch_size[2], switch_size[1]], sf_sw_y, true);
+        translate([sf_sw_x - 3.4, 0, -1.3]) cube([6.8, 100, 2.6]);
+        // pilot holes for the tray screws
+        for (p = sf_screws) translate([p[0], p[1], z_cut - 1]) cylinder(d = screw_pilot_d, h = 10, $fn = 16);
+    }
+}
+// Tray: the medial face of the housing, printed on its outer face. It carries the servos on posts
+// under their tabs, the drums on the servo horns, two saddles for the cell and a groove and a slot
+// post for the electronics board; a flange under the tongue takes two of the four screws.
+module forearm_cover_make() {
+    bl = servo_body[0] + 2 * servo_fit;
+    xe = sf_pcb_x0 + sf_pcb_size[0];                       // distal end of the board
+    difference() {
+        union() {
+            intersection() {
+                sf_loft(pad_t + shell_t, z_cut - sf_tray_t);
+                translate([-500, -500, z_cut - sf_tray_t]) cube([1000, 1000, sf_tray_t]);
+            }
+            hull() {
+                for (p = [sf_screws[2], sf_screws[3]]) translate([p[0], p[1], z_cut - sf_tray_t]) cylinder(r = 5, h = sf_tray_t);
+                translate([-sf_d1 + 4, sf_screws[3][1] - 5, z_cut - sf_tray_t]) cube([1, sf_screws[2][1] - sf_screws[3][1] + 10, sf_tray_t]);
+            }
+            // posts under the servo tabs
+            for (k = [0:servo_count - 1], sx = [-1, 1]) translate([sf_sx(k) + sx * (bl / 2 + servo_tab[0] / 2 + 0.5) / 2, sf_sy(k), z_cut])
+                translate([-(servo_tab[0] / 2 + 0.5 - bl / 2) / 2, -sb_hy, -0.5]) cube([servo_tab[0] / 2 + 0.5 - bl / 2, 2 * sb_hy, servo_tab[2] + 0.5]);
+            // saddles for the cell
+            for (sx = [-1, 1]) let (y0 = sf_cell_y - cell_r - 2, y1 = min(sf_cell_y + cell_r + 2, sf_sy(1) - sb_hy - 0.3))
+                translate([sf_cell_x + sx * cell_sx - 1.5, y0, z_cut - 0.5]) cube([3, y1 - y0, cell_r + 0.9]);
+            // post with a slot for the distal end of the board
+            translate([xe - 4, sf_pcb_y - 2.2, z_cut - 0.5]) cube([6, sf_pcb_size[2] + 4.4, 12.5]);
+            // posts under the button and the main switch
+            sf_seat_post(sf_btn_x, 0, [btn_w, btn_h, btn_w], sf_btn_y);
+            sf_seat_post(sf_sw_x, 0, [switch_size[0], switch_size[2], switch_size[1]], sf_sw_y);
+        }
+        translate([sf_cell_x, sf_cell_y, sf_cell_z]) rotate([0, 90, 0]) cylinder(r = cell_r, h = battery_size[0] + 2 * servo_fit, center = true);
+        // the servos' own screws into the posts
+        for (k = [0:servo_count - 1], sx = [-1, 1]) translate([sf_sx(k) + sx * servo_tab_holes / 2, sf_sy(k), z_cut + servo_tab[2] - 8])
+            cylinder(d = 1.6, h = 10, $fn = 12);
+        // groove and slot for the board, and a recess under the controller and the charger module
+        translate([sf_pcb_x0 - 1, sf_pcb_y - 0.2, sf_pcb_z0]) cube([sf_pcb_size[0] + 1.3, sf_pcb_size[2] + 0.4, 20]);
+        translate([sf_pcb_x0 - 1, sf_pcb_y - charger_size[2] - 0.3, sf_pcb_z0]) cube([1.4 + max(board_size[0], charger_size[0]) + 1, charger_size[2] + sf_pcb_size[2] + board_size[2] + 0.6, 2]);
+        // countersunk M3 screws from the outer face
+        for (p = sf_screws) translate([p[0], p[1], z_cut - sf_tray_t - 0.01]) {
+            cylinder(d = screw_clear_d, h = 10, $fn = 20);
+            cylinder(d1 = 6, d2 = screw_clear_d, h = (6 - screw_clear_d) / 2, $fn = 24);
+        }
+    }
+}
+// The servo drums on the servo horns, in the palm frame (shoulder variant).
+module sf_drums_place() { for (k = [0:servo_count - 1]) translate([sf_dx(k), sf_sy(k), sf_zd0]) servo_drum_make(); }
+// Elbow pin: a printed snap pin through the fork and the tongue.
+module elbow_pin_make() {
+    snap_pin(elbow_pin_len, wrist_pin_d, wrist_pin_lip, wrist_head_h, wrist_barb_len, 2 * wrist_pin_lip + 0.2, wrist_pin_d * pin_flat_ratio, true);
+}
+// Upper-arm shell of the shoulder variant, in its own frame (elbow axis = Z axis through the origin):
+// a C-shell through upper_sections, open on the medial side, with the elbow fork at its distal end and
+// the shoulder lugs at its proximal end. Each plate fades into a band of the shell wall at its level.
+module upper_sh_make() {
+    off = pad_t + shell_t;
+    module band(x0, z0, t) intersection() {
+        difference() { g_loft(off - 0.05, g_zcut, rim = -rim_round, wide = 0); g_loft(pad_t + 0.05, g_zcut - 1, ext = 1, rim = rim_round, wide = 0); }
+        translate([x0, -500, z0]) cube([20, 1000, t]);
+    }
+    // plate of thickness t from z0, rounded on its outer face zs: the hull of the discs in ends
+    // ([x, y, r]), and from the disc at x = root to a band of the shell wall from x = bx
+    module plate(z0, t, zs, ends, root, bx) {
+        hull() for (p = ends) translate([p[0], p[1], z0 + t / 2]) z_disc(p[2], t, edge_r, [zs]);
+        hull() { translate([root, 0, z0 + t / 2]) z_disc(lug_r, t, edge_r, [zs]); band(bx, z0, t); }
+    }
+    fork = concat([[0, 0, lug_r], [-g_d0 - 8, 0, lug_r]], [for (k = [0:lock_n - 1]) let (a = sf_lock_a + k * lock_step) [lock_r * cos(a), lock_r * sin(a), lock_tab_r]]);
+    lugs = [[-g_d1 - sh_off, 0, lug_r], [-g_d1 + 8, 0, lug_r]];
+    difference() {
+        union() {
+            difference() {
+                g_loft(off, g_zcut, rim = -rim_round, wide = 0);
+                g_loft(pad_t, g_zcut - 1, ext = 1, rim = rim_round, wide = 0);
+            }
+            // elbow fork, perpendicular to the tilted elbow axis: the medial plate a wedge on the bed, the lateral plate
+            intersection() {
+                union() {
+                    multmatrix(Rym(-carry_angle)) hull() for (p = fork) translate([p[0], p[1], sf_win - 15]) z_disc(p[2], 30, edge_r, [1]);
+                    hull() { multmatrix(Rym(-carry_angle)) translate([-g_d0 - 8, 0, sf_win - 15]) z_disc(lug_r, 30, edge_r, [1]); band(sf_root_x, su_zb, lug_t); }
+                }
+                translate([-500, -500, su_zb]) cube(1000);
+                multmatrix(Rym(-carry_angle)) translate([-500, -500, sf_win - 1000]) cube(1000);
+            }
+            multmatrix(Rym(-carry_angle)) hull() for (p = fork) translate([p[0], p[1], su_wt - lug_t / 2]) z_disc(p[2], lug_t, edge_r, [1]);
+            hull() {
+                multmatrix(Rym(-carry_angle)) translate([-g_d0 - 8, 0, su_wt - lug_t / 2]) z_disc(lug_r, lug_t, edge_r, [1]);
+                band(sf_root_x, (su_wt - lug_t + (-g_d0 - 8) * sin(carry_angle)) / cos(carry_angle), lug_t);
+            }
+            plate(su_zb, lug_t, -1, lugs, -g_d1 + 8, -g_d1);
+            plate(su_ztop - lug_t, lug_t, 1, lugs, -g_d1 + 8, -g_d1);
+        }
+        translate([-500, -500, g_zcut - 1000]) cube(1000);
+        // elbow pivot along the tilted axis, with the counterbore for the barbs of the elbow pin in the bed face
+        multmatrix(Rym(-carry_angle)) {
+            cylinder(d = wrist_hole_d, h = 400, center = true);
+            translate([0, 0, sf_wcb - 30]) cylinder(d = wrist_cb_d, h = 30);
+            for (k = [0:lock_n - 1]) let (a = sf_lock_a + k * lock_step) translate([lock_r * cos(a), lock_r * sin(a), 0])
+                cylinder(d = lock_hole_d, h = 400, center = true, $fn = 24);
+        }
+        translate([-g_d1 - sh_off, 0, 0]) cylinder(d = wrist_hole_d, h = 400, center = true);
+    }
+}
 
 // ===========================================================================
 //  ASSEMBLY, AIDS AND VIEWS
@@ -2050,16 +2450,44 @@ module pod_loft(inset) {
 module pod_half(upper) { translate([-200, -200, upper ? tr_zax : tr_zax - 100]) cube([400, 400, 100]); }
 // the two servos: k = 0 distal (drum on +Y), k = 1 proximal (drum on -Y); children are drawn for the first
 module servo_rows() { for (k = [0:servo_count - 1]) translate([k == 0 ? tr_x1 : -tr_x1, 0, 0]) mirror([0, k, 0]) children(); }
-// opening for the USB plugs of the board and of the charger module through the proximal end
 // button in the cover: a 6 x 6 mm tactile switch under the roof, between the two servos, its actuator through the roof
 btn_w = 6.3;
 btn_h = 3.6;
+btn_act_z = pod_zt - btn_h + button_height;              // top of the actuator
+btn_rim_z = btn_act_z + button_recess;                   // rim of the guard ring
+btn_gw = 2;                                              // guard ring wall at the rim
+// guard ring: a short cone that widens down to the roof, so it prints without overhang
+module button_guard() {
+    hg = btn_rim_z - pod_zt;
+    difference() {
+        translate([0, 0, pod_zt]) cylinder(d1 = button_guard_d + 2 * btn_gw + 2 * hg, d2 = button_guard_d + 2 * btn_gw, h = hg, $fn = 48);
+        translate([0, 0, pod_zt + tr_wall - 0.5]) cylinder(d = button_guard_d, h = hg + 1, $fn = 48);
+    }
+}
 // exit for the sensor cable on the split plane (wrist sensor: distal end; muscle sensor: proximal end)
 module sensor_cut() {
     if (servo_input != "button") translate([(servo_input == "wrist" ? 1 : -1) * (tr_len / 2 + tr_nose / 2), sens_y, tr_zax])
         rotate([0, 90, 0]) cylinder(d = 4, h = tr_nose + 12, center = true, $fn = 20);
 }
-module usb_cut() { translate([-tr_len / 2 - tr_nose - 5, brd_y0 - 2, 2]) cube([tr_nose + 6, chg_y0 - brd_y0 + charger_size[2] + 6, 15]); }
+// one opening through the proximal end for a USB-C plug into the breakout's receptacle (the charger
+// module's own USB-C stays behind the end wall), and a light hole in the outer wall over the status LED
+module usb_cut() {
+    translate([-tr_len / 2 - tr_nose - 5, usb_y - 3.75, usb_z - 6.5]) cube([tr_nose + 5.5, 7.5, 13]);
+    translate([pcb_x0 + led_uv[0], brd_y0 + 0.5, pcb_z0 + led_uv[1]]) rotate([-90, 0, 0]) cylinder(d = 2.4, h = 40, $fn = 16);
+}
+// grooves in the two noses that hold the ends of the electronics board (cut in base and cover)
+module pcb_groove_cut() {
+    for (sx = [-1, 1]) translate([sx > 0 ? tr_len / 2 - 0.5 : -pcb_size[0] / 2 - 0.4, pcb_y0 - 0.2, pcb_z0 - 0.5])
+        cube([pcb_size[0] / 2 - tr_len / 2 + 0.9, pcb_size[2] + 0.4, pcb_size[1] + 1]);
+    // where the floor rises over the crown of the gauntlet, the lower edge sits in a shallow groove,
+    // and the charger module on the inner face in a recess
+    translate([-tr_len / 2 - 0.1, pcb_y0 - 0.2, pcb_z0 - 0.3]) cube([tr_len + 0.2, pcb_size[2] + 0.4, 4]);
+    translate([-tr_len / 2 - 0.1, chg_y0 - 0.4, pcb_z0 + chg_uv[1] - charger_size[1] / 2 - 0.5])
+        cube([pcb_x0 + charger_size[0] + tr_len / 2 + 0.6, charger_size[2] + 0.6, 4]);
+    // the proximal end of the board's two modules (both receptacles) reaches into the proximal nose
+    translate([pcb_x0 - 0.4, chg_y0 - 0.4, pcb_z0 + chg_uv[1] - charger_size[1] / 2 - 0.5])
+        cube([-pcb_x0 - tr_len / 2 + 0.6, charger_size[2] + 0.6, charger_size[1] + 1]);
+}
 // the cell, along the pod
 module cell_cut(grow = 0) { translate([0, -cell_y, cell_z]) rotate([0, 90, 0]) cylinder(r = cell_r + grow, h = battery_size[0] + 2 * servo_fit, center = true); }
 // Base of the pod, in the gauntlet frame; printed upside down on the split plane.
@@ -2068,28 +2496,25 @@ module servo_tray_make() {
     difference() {
         union() {
             difference() {
-                multmatrix(M_tray) intersection() { pod_loft(0); pod_half(false); }
+                multmatrix(M_pod) intersection() { pod_loft(0); pod_half(false); }
                 difference() {
-                    multmatrix(M_tray) intersection() { pod_loft(tr_wall); translate([-tr_len / 2, -200, -100]) cube([tr_len, 400, 200]); }
+                    multmatrix(M_pod) intersection() { pod_loft(tr_wall); translate([-tr_len / 2, -200, -100]) cube([tr_len, 400, 200]); }
                     g_loft(pad_t + shell_t + 0.15 + tr_floor, g_zcut);
                 }
             }
-            multmatrix(M_tray) intersection() {
+            multmatrix(M_pod) intersection() {
                 pod_loft(tr_wall / 2);
                 pod_half(false);
                 union() {
                     // seats under both rows (they hold the nuts), cradles behind the tabs of each servo
                     for (sx = [-1, 1]) translate([sx * tr_x1 - tr_cell / 2 - 1, -tr_yb, -40]) cube([tr_cell + 2, 2 * tr_yb, 40 + tr_zf]);
                     servo_rows() translate([-tr_cell / 2 - 1, -tr_yb, -40]) cube([tr_cell + 2, tr_yb + tr_ytab - servo_fit, 140]);
-                    // two saddles for the cell; low fences for the board and the charger module
+                    // two saddles for the cell
                     for (x = [-cell_sx, cell_sx]) translate([x - 1.5, -cell_y - cell_r - 3, -40]) cube([3, 2 * cell_r + 3.6, 40 + cell_z]);
-                    for (y = [brd_y0 - 1.2, chg_y0 - 1.2, chg_y0 + charger_size[2] + 2 * servo_fit]) translate([-tr_len / 2 + 3, y, -40]) cube([14, 1.2, 44]);
-                    // fence between the distal drum and the power board
-                    translate([tr_x1 - 9, pwr_y0 - 1.2, -40]) cube([18, 1.2, 44]);
                 }
             }
         }
-        multmatrix(M_tray) {
+        multmatrix(M_pod) {
             servo_rows() {
                 translate([-bl / 2, -tr_hb - servo_fit, tr_zf]) cube([bl, 60, 40]);                    // servo body
                 for (sx = [-1, 1]) translate([sx * servo_tab_holes / 2, tr_ytab - 4, tr_zax]) y_cyl(1.6, 10, $fn = 12);   // its own screws
@@ -2105,13 +2530,14 @@ module servo_tray_make() {
             cell_cut();
             usb_cut();
             sensor_cut();
+            pcb_groove_cut();
         }
         g_loft(pad_t + shell_t + 0.15, g_zcut);
     }
 }
 // Cover of the pod, in the gauntlet frame; printed on the split plane.
 module servo_cover_make() {
-    multmatrix(M_tray) difference() {
+    multmatrix(M_pod) difference() {
         union() {
             difference() {
                 intersection() { pod_loft(0); pod_half(true); }
@@ -2124,6 +2550,8 @@ module servo_cover_make() {
             }
             // two ribs over the cell keep it in its saddles
             intersection() { pod_loft(tr_wall / 2); for (x = [-cell_sx, cell_sx]) translate([x - 1.2, -cell_y - cell_r, cell_z + 2]) cube([2.4, 2 * cell_r, 60]); }
+            // guard ring round the button
+            button_guard();
             // seat for the button
             intersection() { pod_loft(tr_wall / 2); translate([-btn_w / 2 - 1.6, -btn_w / 2 - 1.6, pod_zt - btn_h]) cube([btn_w + 3.2, btn_w + 3.2, 60]); }
             // seat for the main switch
@@ -2140,6 +2568,7 @@ module servo_cover_make() {
         }
         usb_cut();
         sensor_cut();
+        pcb_groove_cut();
         translate([-btn_w / 2, -btn_w / 2, pod_zt - btn_h - 1]) cube([btn_w, btn_w, btn_h + 1]);
         translate([0, 0, pod_zt - 1]) cylinder(d = 3.8, h = 20, $fn = 20);
         // main switch: body under the roof, lever through a slot
@@ -2170,12 +2599,12 @@ module servo_drum_make() {
     }
 }
 module servo_drums_place() {
-    multmatrix(M_tray) servo_rows() translate([tr_xs, tr_hb + 1, tr_zax]) rotate([-90, 0, 0]) servo_drum_make();
+    multmatrix(M_pod) servo_rows() translate([tr_xs, tr_hb + 1, tr_zax]) rotate([-90, 0, 0]) servo_drum_make();
 }
 // Visual aids only: the purchased servos, board and battery (never exported).
 module servo_parts_aid(step, what = "all") {
     function on(w) = what == "all" || what == w;
-    multmatrix(M_tray) {
+    multmatrix(M_pod) {
         if (step >= 1) servo_rows() {
             if (on("servo")) color("RoyalBlue") {
                 translate([-servo_body[0] / 2, -tr_hb, tr_zf]) cube(servo_body + [0, servo_body[2] - servo_body[1], servo_body[1] - servo_body[2]]);
@@ -2184,32 +2613,108 @@ module servo_parts_aid(step, what = "all") {
             if (on("shaft")) color("Gainsboro") translate([tr_xs, tr_hb, tr_zax]) rotate([-90, 0, 0]) cylinder(d = 4.8, h = 2.2, $fn = 20);
         }
         if (step >= 3) {
-            // board on edge, component side towards the centre line: USB-C socket, shield can, pad rows
-            translate([-tr_len / 2 + 0.3, brd_y0 + servo_fit + board_size[2] - 1.6, 0.6]) {
-                if (on("board")) color("SeaGreen") cube([board_size[0], 1.6, board_size[1]]);
-                if (on("metal")) color("Silver") {
-                    translate([-1.2, -3.2, board_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
-                    translate([8.5, -2.4, 3]) cube([11.5, 2.4, 11.5]);
-                }
-                if (on("pads")) color("Gold") for (z = [0.6, board_size[1] - 1.6], k = [0:6])
-                    translate([1.5 + k * 2.54, -0.15, z]) cube([1.5, 0.2, 1]);
-            }
-            // charger module on edge beside the board, its USB-C socket at the same end
-            translate([-tr_len / 2 + 0.3, chg_y0 + servo_fit + charger_size[2] - 1.6, 0.6]) {
-                if (on("charger")) color("MidnightBlue") cube([charger_size[0], 1.6, charger_size[1]]);
-                if (on("metal")) color("Silver") translate([-1.2, -3.2, charger_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
-            }
-            // 18650 cell along the pod: can, a tag at each end, and two leads
-            translate([0, -cell_y, cell_z]) {
-                if (on("battery")) color("LightSlateGray") rotate([0, 90, 0]) cylinder(d = battery_size[1], h = battery_size[0] - 3, center = true);
-                if (on("tape")) color("Gold") for (sx = [-1, 1]) translate([sx * (battery_size[0] / 2 - 0.75), 0, 0]) rotate([0, 90, 0]) cylinder(d = 10, h = 1.5, center = true, $fn = 24);
-                if (on("leadp")) color("Crimson") translate([battery_size[0] / 2 - 0.75, 2, 2]) rotate([-90, 0, 0]) cylinder(d = 1.4, h = 6, $fn = 10);
-                if (on("leadn")) color("Black") translate([-battery_size[0] / 2 + 0.75, 2, 2]) rotate([-90, 0, 0]) cylinder(d = 1.4, h = 6, $fn = 10);
-            }
+            pcb_parts_aid(what);
+            translate([0, -cell_y, cell_z]) cell_aid(what);
         }
     }
 }
-function M_gauntlet(c) = Tm([elbow ? -elbow_dist : 0, 0, 0]) * Rym(-(humeral ? elbow_angle : wrist_for(c * travel_max)));
+// The electronics board with its modules and connectors, in the pod frame (visual aid only).
+module pcb_parts_aid(what = "all") {
+    function on(w) = what == "all" || what == w;
+    function at(uv) = [pcb_x0 + uv[0], brd_y0, pcb_z0 + uv[1]];   // a place on the outer face
+    // electronics board on edge
+    if (on("pcb")) color("DarkGreen") translate([pcb_x0, pcb_y0, pcb_z0]) cube([pcb_size[0], pcb_size[2], pcb_size[1]]);
+    // USB-C breakout on foam tape at the proximal end, and the status LED below it
+    if (on("board")) {
+        color("SeaGreen") translate([pcb_x0 + usb_uv[0], brd_y0 + 1, usb_z - usb_breakout_size[1] / 2])
+            cube([usb_breakout_size[0], 1.6, usb_breakout_size[1]]);
+        color("White") translate(at(led_uv) - [1.6, 0, 0.8]) cube([3.2, 0.8, 1.6]);
+    }
+    if (on("metal")) color("Silver") {
+        translate([pcb_x0 + usb_uv[0] - 0.5, usb_y - 1.6, usb_z - 4.5]) cube([7.4, 3.2, 9]);             // breakout's receptacle
+        translate([pcb_x0, pcb_y0 - 1.2 - 3.2, pcb_z0 + chg_uv[1] - 4.5]) cube([7.4, 3.2, 9]);         // charger's own receptacle (unused)
+    }
+    // the larger parts: CH340N, ATtiny3224, boost inductor and diode, the 470 uF capacitor
+    if (on("pads")) color("Black") for (p = [[14.465, 11.0, 4.9, 3.9, 1.75], [27.5, 8.6, 8.7, 3.9, 1.75], [111.4, 5.3, 6, 6, 4.5],
+                                              [116.5, 11.5, 2.6, 4.3, 2.3], [104.4, 16.0, 4.3, 7.3, 3.1]])
+        translate(at(p) - [p[2] / 2, 0, p[3] / 2]) cube([p[2], p[4], p[3]]);
+    // charger module on the inner face, its USB-C socket at the proximal end
+    if (on("charger")) color("MidnightBlue") translate([pcb_x0 + 1.5, pcb_y0 - 1.2, pcb_z0 + chg_uv[1] - charger_size[1] / 2])
+        cube([charger_size[0] - 2, 1.2, charger_size[1]]);
+    // connectors: the servo headers along the upper edge with the servo plugs pointing distally (dark),
+    // the upright headers along the lower edge with the plugs of the cell, button, sensor and switch (white)
+    if (on("connectors")) {
+        for (u = srv_plug_u) {
+            color("Black") translate(at([u, srv_plug_v - 3.81])) cube([conn_hh, 2.54, 7.62]);
+            color("DimGray") translate(at([u + conn_hh, srv_plug_v - plug_size[0] / 2])) cube([plug_size[2], plug_size[1], plug_size[0]]);
+        }
+        for (h = conn_hdr) let (w = conn_w(h[1])) {
+            color("Black") translate(at([h[0] - w / 2, conn_v0])) cube([w, 2.54, conn_hh]);
+            color("WhiteSmoke") translate(at([h[0] - w / 2, conn_v0 + conn_hh])) cube([w, plug_size[1], plug_size[2]]);
+        }
+    }
+}
+// Shoulder variant: the earlier XIAO board's envelope, as drawn before, in the palm frame (visual aid only).
+module sf_pcb_aid(what = "all") {
+    function on(w) = what == "all" || what == w;
+    n = [3, 3, 2, 2, 2, 3];
+    function w(k) = plug_size[0] - (3 - n[k]) * 2.54;
+    function x(k) = 23.9 + k + (k == 0 ? 0 : [for (j = [0:k - 1]) w(j)] * [for (j = [0:k - 1]) 1]);
+    translate([sf_pcb_x0, sf_pcb_y, sf_pcb_z0]) {
+        if (on("pcb")) color("DarkGreen") cube([sf_pcb_size[0], sf_pcb_size[2], sf_pcb_size[1]]);
+        translate([1.4, sf_pcb_size[2], sf_pcb_size[1] / 2 - board_size[1] / 2]) {
+            if (on("board")) color("SeaGreen") cube([board_size[0], 1.2, board_size[1]]);
+            if (on("metal")) color("Silver") {
+                translate([-1.2, 1.2, board_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
+                translate([8.5, 1.2, 3]) cube([11.5, 2.4, 11.5]);
+            }
+            if (on("pads")) color("Gold") for (z = [0.4, board_size[1] - 1.4], k = [0:6])
+                translate([1.5 + k * 2.54, -0.1, z]) cube([1.5, 1.4, 1]);
+        }
+        translate([1.4, -1.2, sf_pcb_size[1] / 2 - charger_size[1] / 2]) {
+            if (on("charger")) color("MidnightBlue") cube([charger_size[0], 1.2, charger_size[1]]);
+            if (on("metal")) color("Silver") translate([-1.2, -3.2, charger_size[1] / 2 - 4.5]) cube([7.4, 3.2, 9]);
+        }
+        if (on("connectors")) for (k = [0:5]) translate([x(k), sf_pcb_size[2], 1]) {
+            color("Black") cube([w(k), 2.5, 2.5]);
+            color(k < 2 ? "DimGray" : "WhiteSmoke") translate([0, 0, 2.5]) cube([w(k), plug_size[1], plug_size[2]]);
+        }
+    }
+}
+// 18650 cell, centred on its axis along X: can, a tag at each end, and two leads (visual aid only).
+module cell_aid(what = "all") {
+    function on(w) = what == "all" || what == w;
+    if (on("battery")) color("LightSlateGray") rotate([0, 90, 0]) cylinder(d = battery_size[1], h = battery_size[0] - 3, center = true);
+    if (on("tape")) color("Gold") for (sx = [-1, 1]) translate([sx * (battery_size[0] / 2 - 0.75), 0, 0]) rotate([0, 90, 0]) cylinder(d = 10, h = 1.5, center = true, $fn = 24);
+    if (on("leadp")) color("Crimson") translate([battery_size[0] / 2 - 0.75, 2, 2]) rotate([-90, 0, 0]) cylinder(d = 1.4, h = 6, $fn = 10);
+    if (on("leadn")) color("Black") translate([-battery_size[0] / 2 + 0.75, 2, 2]) rotate([-90, 0, 0]) cylinder(d = 1.4, h = 6, $fn = 10);
+}
+// Shoulder variant: the servos standing on the tray, the board, the cell, the button and the main
+// switch, in the palm frame (visual aids only, never exported).
+module sf_parts_aid(step, what = "all") {
+    function on(w) = what == "all" || what == w;
+    if (step >= 1) for (k = [0:servo_count - 1]) translate([sf_sx(k), sf_sy(k), z_cut]) {
+        if (on("servo")) color("RoyalBlue") {
+            translate([-servo_body[0] / 2, -sb_hy, 0]) cube([servo_body[0], servo_body[1], servo_body[2]]);
+            translate([-servo_tab[0] / 2, -sb_hy, servo_tab[2]]) cube([servo_tab[0], servo_body[1], servo_tab[1]]);
+        }
+        if (on("shaft")) color("Gainsboro") translate([tr_xs, 0, servo_body[2]]) cylinder(d = 4.8, h = 2.2, $fn = 20);
+    }
+    if (step >= 3) {
+        sf_pcb_aid(what);
+        translate([sf_cell_x, sf_cell_y, sf_cell_z]) cell_aid(what);
+        if (on("button")) color("Black") {
+            translate([sf_btn_x - 3, sf_btn_y - btn_h, -3]) cube([6, btn_h, 6]);
+            translate([sf_btn_x, sf_btn_y - 0.5, 0]) rotate([-90, 0, 0]) cylinder(d = 3.4, h = button_height - btn_h + 0.5, $fn = 16);
+        }
+        if (on("switch")) color("Black") {
+            translate([sf_sw_x - switch_size[0] / 2, sf_sw_y - switch_size[2], -switch_size[1] / 2]) cube([switch_size[0], switch_size[2], switch_size[1]]);
+            translate([sf_sw_x - 2.8, sf_sw_y - 0.5, -1]) cube([2.4, shell_t + 2.5, 2]);
+        }
+    }
+}
+function M_gauntlet(c) = shoulder ? Tm([-elbow_dist, 0, -sf_ct]) * Rzm(-elbow_angle) * Rym(carry_angle)
+    : Tm([elbow ? -elbow_dist : 0, 0, 0]) * Rym(-(humeral ? elbow_angle : wrist_for(c * travel_max)));
 
 // Half-space removed by the section view. The finger pads are also cut one by one as real
 // meshes (render): seen from the cut side, the preview does not subtract the half-space from
@@ -2230,7 +2735,12 @@ module hand_assembly(c = 0, e = 0) {
         }
     }
     if (elbow) color("CadetBlue") translate([-0.75 * e, 0, 0]) forearm_make();
-    if (humeral) color("Orange") translate([-0.75 * e, 0, e]) multmatrix(M_trk) translate([car_u(c), 0, 0]) tendon_carriage_make();
+    if (shoulder) translate([-0.75 * e, 0, -e]) {
+        color("LightSteelBlue") forearm_cover_make();
+        sf_parts_aid(servo_step);
+        if (servo_step >= 2) color("Orange") sf_drums_place();
+    }
+    if (carriage) color("Orange") translate([-0.75 * e, 0, e]) multmatrix(M_trk) translate([car_u(c), 0, 0]) tendon_carriage_make();
     translate([-1.5 * e, 0, 0]) multmatrix(M_gauntlet(c)) {
         color("SteelBlue") gauntlet_make();
         if (shoulder) color("SlateBlue") translate([-0.75 * e, 0, 0]) multmatrix(M_cap()) shoulder_cap_make();
@@ -2258,10 +2768,12 @@ module aids(c = 0) {
             xf(Mp(i, c), [dL1[i] + bore_end_x(Re, dRest2[i] + dFlex2[i]), 0, -rt]), xf(Mp(i, c), [fx, 0, -rt]),
             xf(Mf(i), [bore_end_x(Re, dFlex1[i]), 0, -rt]), xf(Mf(i), [-(Re + joint_gap + (i == 4 ? 4 : palm_run)), 0, -rt]),
             xf(M_D, [p[0], p[1], -run_ctr]), xf(M_D, [u_fl, y_fl, -run_ctr]), xf(M_D, [0, y_fl, -run_ctr])],
+            shoulder ? (servo_step < 2 ? [] : [[-sf_d0 + 2, y_fl, sf_bore_z], [-(sf_d0 + sf_wall) - 2, y_fl, sf_bore_z], sf_tan(i)]) :
             elbow ? [for (k = [0:4:fa_duct_n]) [-fa_duct_s(k), fl_slot[i] * fa_duct_pitch, fa_tz(fa_duct_s(k))]] : [],
+            shoulder ? [] :
             servo_on ? let (r = i == 4 ? drum_rt : drum_rf) (servo_step < 2 ? [] :
-                       [xf(MG * M_tray, [tr_len / 2 + tr_nose - 2, drum_y(i), tr_zax + r]), xf(MG * M_tray, [drum_x(i), drum_y(i), tr_zax + r])]) :
-            humeral ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
+                       [xf(MG * M_pod, [tr_len / 2 + tr_nose - 2, drum_y(i), tr_zax + r]), xf(MG * M_pod, [drum_x(i), drum_y(i), tr_zax + r])]) :
+            carriage ? [xf(M_trk, [car_u(c) + car_len, fl_slot[i] * fa_duct_pitch, 0.4])]
                     : [xf(MG * M_deck, [act_len / 2, fl_slot[i] * act_pitch, act_axis_z]),
                        xf(MG * M_deck, [8, fl_slot[i] * act_pitch, act_axis_z])]), tendon_d);
         color("RoyalBlue") channel([
@@ -2277,8 +2789,13 @@ module aids(c = 0) {
         multmatrix(M_grp_u) translate([0, -grp_len[1] / 2, 0]) y_cyl(pin_d, grp_len[1]);
         for (sy = [-1, 1], x = elbow ? [0, wrist_lock_x] : [0]) translate([x, sy * (y_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
             y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
-        if (elbow) for (sy = [-1, 1]) translate([-elbow_dist, sy * (yd_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
+        if (elbow && !shoulder) for (sy = [-1, 1]) translate([-elbow_dist, sy * (yd_arm0 + (lug_t + arm_gap + arm_t) / 2), 0])
             y_cyl(wrist_pin_d, lug_t + arm_gap + arm_t + 2);
+        if (shoulder) {
+            translate([-elbow_dist, 0, sf_wcb - sf_ct - 1]) cylinder(d = wrist_pin_d, h = su_wt - sf_wcb + 2);
+            multmatrix(MG) for (sy = [-1, 1]) translate([-g_d1 - sh_off, 0, sh_zc + sy * (ys_arm0 + (lug_t + arm_gap + arm_t) / 2)])
+                cylinder(d = wrist_pin_d, h = lug_t + arm_gap + arm_t + 2, center = true);
+        }
     }
 }
 
@@ -2298,12 +2815,18 @@ module interference(c) {
     if (elbow) {
         intersection() { palm_make(); forearm_make(); }
         intersection() { forearm_make(); multmatrix(M_gauntlet(c)) gauntlet_make(); }
-        if (shoulder) intersection() { gauntlet_make(); multmatrix(M_cap()) shoulder_cap_make(); }
+        if (shoulder) {
+            intersection() { gauntlet_make(); multmatrix(M_cap()) shoulder_cap_make(); }
+            intersection() { forearm_make(); forearm_cover_make(); }
+            intersection() { palm_make(); forearm_cover_make(); }
+            intersection() { forearm_cover_make(); multmatrix(M_gauntlet(c)) gauntlet_make(); }
+            intersection() { union() { forearm_make(); forearm_cover_make(); } sf_drums_place(); }
+        }
     }
     intersection() { palm_make(); translate([0, 0, z_cut]) palm_cover_make(); }
     for (i = [0:4]) intersection() { translate([0, 0, z_cut - pad_t_tpu]) palm_pad_make(); union() { dp(i); dd(i); } }
     // carriage in its track (lifted 0.05 mm off the floor)
-    if (humeral) intersection() { forearm_make(); multmatrix(M_trk) translate([car_u(c), 0, 0.05]) tendon_carriage_make(); }
+    if (carriage) intersection() { forearm_make(); multmatrix(M_trk) translate([car_u(c), 0, 0.05]) tendon_carriage_make(); }
     // sliders in their channels (lifted 0.05 mm off the floor), under the retaining lips
     if (servo_on) multmatrix(M_gauntlet(c)) {
         intersection() { gauntlet_make(); servo_tray_make(); }
@@ -2328,7 +2851,7 @@ module plate(n) { %translate([n * (build_volume[0] + 20), 0, -0.6]) cube([build_
 function ends(id, x) = let (n = len(id), m = len(x)) n >= m && [for (k = [0:m - 1]) id[n - m + k]] == [for (ch = x) ch];
 function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" ? "DimGray" : id == "palm_pad" ? "DarkSlateGray"
     : id == "gauntlet" || id == "servo_tray" ? "SteelBlue" : id == "forearm" ? "CadetBlue" : id == "shoulder_cap" ? "SlateBlue"
-    : id == "servo_cover" || id == "act_cover" ? "LightSteelBlue"
+    : id == "servo_cover" || id == "act_cover" || id == "forearm_cover" ? "LightSteelBlue"
     : id == "servo_drum" || id == "act_slider" || id == "tendon_carriage" || id == "cable_hanger" ? "Orange"
     : ends(id, "_prox") ? "Wheat" : ends(id, "_dist") ? "Tan" : ends(id, "_pad") ? "DimGray"
     : id == "coupon" || id == "coupon_lid" ? "Gainsboro" : "Silver";
@@ -2348,7 +2871,7 @@ module print_layout() {
         }
     }
     on_plate(1) {
-        translate([g_d1 + 8, 52, 0]) lp("gauntlet");
+        translate([shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8, shoulder ? 60 : 52, 0]) lp("gauntlet");
         if (servo_on) {
             translate([150, 130, 0]) rotate(90) lp("servo_tray");
             translate([80, 130, 0]) rotate(90) lp("servo_cover");
@@ -2356,7 +2879,7 @@ module print_layout() {
         } else if (!humeral) {
             for (j = [0:4]) translate([130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) lp("act_slider");
             translate([190, 150, 0]) rotate(90) lp("act_cover");
-        } else {
+        } else if (carriage) {
             translate([140, 130, 0]) lp("tendon_carriage");
             translate([150, 160, 0]) lp("cable_hanger");
         }
@@ -2364,7 +2887,10 @@ module print_layout() {
         translate([140, 190, 0]) lp("coupon_lid");
     }
     if (shoulder) on_plate(4) translate([sh_off + sh_top + 8, 70, 0]) lp("shoulder_cap");
-    if (elbow) on_plate(3) translate([elbow_dist + lug_r + 4, 62, 0]) lp("forearm");
+    if (elbow) on_plate(3) {
+        translate([shoulder ? elbow_dist + lock_r + lock_tab_r + 2 : elbow_dist + lug_r + 4, 62, 0]) lp("forearm");
+        if (shoulder) translate([4, 168, 0]) lp("forearm_cover");
+    }
     on_plate(2) {
         for (i = [0:4]) translate([10, 15 + 22 * i, 0]) lp(str(digit_names[i], "_pad"));
         for (i = [0:4]) translate([70, 15 + 12 * i, 0]) lp(str(digit_names[i], "_pin"));
@@ -2372,6 +2898,10 @@ module print_layout() {
         translate([70, 92, 0]) lp("knuckle_pin_r");
         translate([70, 104, 0]) lp("knuckle_pin_u");
         for (k = [0, 1]) translate([70, 116 + 12 * k, 0]) lp("wrist_pin");
+        if (shoulder) {
+            translate([10, 140, 0]) lp("elbow_pin");
+            for (k = [0:servo_count - 1]) translate([120 + 26 * k, 30, 0]) lp("servo_drum");
+        }
     }
 }
 
