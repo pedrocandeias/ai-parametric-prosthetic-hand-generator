@@ -10,6 +10,10 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.3.0 — 2026-12-01
+
+fix: help menu "Contact support" link now points to hello@handfab.pedrocandeias.net (was the wrong support@handfab.app)
+
 ## v17.2.0 — 2026-11-30
 
 feat: PEC HAND updated to upstream v0.50.0 (`ea6ca1b`): the shoulder variant gains a carrying angle and a forearm that houses the servos, board and cell (new parts: forearm cover, elbow pin, servo drums), a wider and lower default shoulder cap, and the servo pod takes the new electronics board. Body-powered wrist, elbow and humeral parts are as before.
