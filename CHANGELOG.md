@@ -10,6 +10,12 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.4.0 — 2026-12-02
+
+feat: login banner now reads "Ler a última versão do projecto - Actualizada a 25/10/2026" (EN: "Read the latest version of the project - Updated 25/10/2026"); the date pill is gone
+feat: login banner gains two buttons, "Projecto →" (project homepage, `IPCA-MDDP-2026-PEC/index.html`) and "Tese →" (manuscript), replacing the single "Abrir manuscrito →" link
+feat: login banner gains a third button, "Conheça a PEC HAND →" (EN: "Meet PEC HAND →"), linking to https://pedrocandeias.github.io/pechand/
+
 ## v17.3.0 — 2026-12-01
 
 fix: help menu "Contact support" link now points to hello@handfab.pedrocandeias.net (was the wrong support@handfab.app)

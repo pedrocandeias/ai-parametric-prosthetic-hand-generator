@@ -1355,16 +1355,18 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
     text-decoration: none;
     box-shadow: var(--shadow-lg);
 }
-.thesis-banner:hover, .thesis-banner:focus-visible { filter: brightness(1.08); }
-.thesis-banner:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-.thesis-banner-date {
-    font-weight: 500;
+.thesis-banner-links { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.thesis-banner-btn {
+    color: #fff;
+    text-decoration: none;
     font-size: 0.875em;
-    padding: 2px 10px;
+    padding: 4px 12px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.5);
 }
-.thesis-banner-cta { text-decoration: underline; text-underline-offset: 3px; }
+.thesis-banner-btn:hover, .thesis-banner-btn:focus-visible { background: rgba(255, 255, 255, 0.35); }
+.thesis-banner-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Header strip shown above the login card */
 .login-page-header {
@@ -1785,11 +1787,14 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 <!-- Login Modal (fixed overlay, shown before session restore)   -->
 <!-- ═══════════════════════════════════════════════════════════ -->
 <div id="login-modal">
-    <a class="thesis-banner" href="https://pedrocandeias.github.io/IPCA-MDDP-2026-PEC/manuscrito.html" target="_blank" rel="noopener">
-        <span>📄 <span data-i18n="thesis.banner">Read the latest version of the master's dissertation</span></span>
-        <span class="thesis-banner-date"><span data-i18n="thesis.updated">Updated</span> 25/10/2026</span>
-        <span class="thesis-banner-cta" data-i18n="thesis.open">Open manuscript →</span>
-    </a>
+    <div class="thesis-banner">
+        <span>📄 <span data-i18n="thesis.banner">Read the latest version of the project</span> - <span data-i18n="thesis.updated">Updated</span> 25/10/2026</span>
+        <span class="thesis-banner-links">
+            <a class="thesis-banner-btn" href="https://pedrocandeias.github.io/IPCA-MDDP-2026-PEC/index.html" target="_blank" rel="noopener" data-i18n="thesis.project">Project →</a>
+            <a class="thesis-banner-btn" href="https://pedrocandeias.github.io/IPCA-MDDP-2026-PEC/manuscrito.html" target="_blank" rel="noopener" data-i18n="thesis.thesis">Thesis →</a>
+            <a class="thesis-banner-btn" href="https://pedrocandeias.github.io/pechand/" target="_blank" rel="noopener" data-i18n="thesis.pechand">Meet PEC HAND →</a>
+        </span>
+    </div>
     <!-- Reference: Header above the login card -->
     <div class="login-page-header">
         <div class="hf-logo">
@@ -2767,11 +2772,11 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 <script type="module" src="./model-viewer.min.js"></script>
 <!-- ?v= cache-buster: bump to match package.json version on every release so
      returning browsers fetch fresh JS instead of a stale cached copy. -->
-<script src="translations.js?v=17.2.0"></script>
-<script src="i18n.js?v=17.2.0"></script>
-<script src="auth.js?v=17.2.0"></script>
-<script src="footer.js?v=17.2.0"></script>
-<script src="screens.js?v=17.2.0"></script>
-<script src="app.js?v=17.2.0"></script>
+<script src="translations.js?v=17.4.0"></script>
+<script src="i18n.js?v=17.4.0"></script>
+<script src="auth.js?v=17.4.0"></script>
+<script src="footer.js?v=17.4.0"></script>
+<script src="screens.js?v=17.4.0"></script>
+<script src="app.js?v=17.4.0"></script>
 </body>
 </html>
