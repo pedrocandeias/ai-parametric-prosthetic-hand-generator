@@ -10,6 +10,13 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.5.0 — 2026-12-06
+
+fix: Paraglider · Hand print layout — each fingertip row is now offset by that finger's own scale (phalanx + fingertip footprint × finger scale + 6 mm). The fixed 50 mm row left the two segments touching or fused on the bed from a finger scale of ~1.2 upward (e.g. adult index/middle/ring, teen middle, adult thumb), so they printed glued together. Now 6 mm clear across the whole 40–120 mm finger range.
+fix: UnLimbited Phoenix print layout — the distal (fingertip) row of every finger and of the thumb is placed from the measured column extents and the tip extension (`distal_row_y()`), 6 mm clear of the proximal. The fixed 70 mm row overlapped the two segments by ~33 mm at every size, fusing them in the exported plate.
+Both changes apply only to the print layout (`print_layout = true`); the assembled preview geometry is unchanged (verified identical before/after).
+feat: export modal defaults to 3MF (was STL). Choosing STL shows a warning (EN/PT): STL keeps only vertex positions, so slicers re-merge coincident points and report non-manifold edges where parts of a model just touch — Bambu Studio flagged "2508 non-manifold edges" on the UnLimbited Phoenix. The 3MF export keeps OpenSCAD's indexed mesh; a browser export of the whole Phoenix reads as manifold in Bambu Studio.
+
 ## v17.4.0 — 2026-12-02
 
 feat: login banner now reads "Ler a última versão do projecto - Actualizada a 25/10/2026" (EN: "Read the latest version of the project - Updated 25/10/2026"); the date pill is gone

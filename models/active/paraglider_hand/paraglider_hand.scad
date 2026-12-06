@@ -336,7 +336,7 @@ if (print_layout) {
 // ════════════════════════════════════════════════════════════════════════════════
 // _fp = X origin, shifted 65 mm right of the palm thumb-side edge.
 // Each finger has a single X anchor (_x_*); both its phalanx (Y=0) and its
-// fingertip (Y=_tip_row) share that anchor — move one, the other follows.
+// fingertip (Y = span × scale + _seg_gap) share that anchor — move one, the other follows.
 _fp = 31 * overall_scale + 65;
 
 // ── Per-finger column X positions — edit these to reposition a whole finger column
@@ -346,35 +346,43 @@ _x_ring   = _fp +  60;
 _x_pinky  = _fp +  90;
 _x_thumb  = _fp + 125;
 
-// ── Row Y offsets — phalanxes at Y=0, fingertips offset above
-_tip_row   = 50;  // mm above phalanx row
+// ── Row Y offsets — phalanxes at Y=0, fingertips offset above.
+// The fingertip row is per finger: both segments grow with that finger's scale,
+// so a fixed offset (formerly 50 mm) left them touching or fused from a finger
+// scale of ~1.2 upward (e.g. adult index/middle/ring), gluing the segments on the
+// bed. Offset = (phalanx far edge + fingertip near edge, measured at scale 1)
+// × finger scale + a constant clear gap.
+_seg_gap   = 6;      // mm of clear bed between phalanx and fingertip
+_span_long  = 40.9;  // phalanx + long fingertip footprint per unit scale (mm)
+_span_short = 38.5;  // phalanx + short fingertip (ring, pinky)
+_span_thumb = 35.4;  // thumb phalanx + thumb tip
 
 // Parts are emitted in their native (authored) orientation, which rests flat on
 // the bed (Zmin=0, flat back down). No 180° flip — that would push parts below
 // the bed and seat them on the rounded grip face, both bad for slicing.
 if (show_index) color(color_index) {
     translate([_x_index, 0,        0]) _finger_phalanx(index_scale);
-    translate([_x_index, _tip_row, 0]) _long_finger(index_scale);
+    translate([_x_index, _span_long * index_scale + _seg_gap, 0]) _long_finger(index_scale);
 }
 
 if (show_middle) color(color_middle) {
     translate([_x_middle, 0,        0]) _finger_phalanx(global_scale);
-    translate([_x_middle, _tip_row, 0]) _long_finger(global_scale);
+    translate([_x_middle, _span_long * global_scale + _seg_gap, 0]) _long_finger(global_scale);
 }
 
 if (show_ring) color(color_ring) {
     translate([_x_ring, 0,        0]) _finger_phalanx(ring_scale);
-    translate([_x_ring, _tip_row, 0]) _short_finger(ring_scale);
+    translate([_x_ring, _span_short * ring_scale + _seg_gap, 0]) _short_finger(ring_scale);
 }
 
 if (show_pinky) color(color_pinky) {
     translate([_x_pinky, 0,        0]) _finger_phalanx(pinky_scale);
-    translate([_x_pinky, _tip_row, 0]) _short_finger(pinky_scale);
+    translate([_x_pinky, _span_short * pinky_scale + _seg_gap, 0]) _short_finger(pinky_scale);
 }
 
 if (show_thumb) color(color_thumb) {
     translate([_x_thumb, 0,        0]) _thumb_phalanx(global_scale);
-    translate([_x_thumb, _tip_row, 0]) _thumb_tip(global_scale);
+    translate([_x_thumb, _span_thumb * global_scale + _seg_gap, 0]) _thumb_tip(global_scale);
 }
 
 // Pivot pins laid flat in a row beside the fingers, resting on the bed, so the

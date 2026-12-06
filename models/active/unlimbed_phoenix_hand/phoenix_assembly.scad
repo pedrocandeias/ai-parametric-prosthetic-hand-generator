@@ -157,6 +157,13 @@ FN_FORK_Y    = -11.2; FN_FORK_Z    = 6.6;   // fingertip PIP fork pin
 PIP_LOCAL  = PH_KNUCKLE_Y - PH_DISTAL_Y;    // MCP->PIP along finger (+Y after flip)
 PROX_PIN_Z = 1.7;                           // pin-hole height in the finger frame
 MCP_HOLE_Y = 3.2;  PIP_HOLE_Y = 26.1;       // MCP & PIP hole Y in the finger frame
+// Print-layout row spacing: native Y extents of each column as laid out (stretch 0).
+// The proximal's far (+Y) edge is the fixed MCP end; the distal's near (-Y) edge is
+// its tip, which moves by -td when the finger is lengthened (fn_col_s).
+PH_YMAX = 51.1;                              // ph_col_s(i,·) max Y, all columns
+FN_YMIN = [-52.0, -52.0, -48.5, -48.5, -52.0]; // fn_col_s(i,0) min Y per column
+ROW_GAP = 6;                                 // mm of clear bed between proximal and distal
+function distal_row_y(i) = PH_YMAX - (FN_YMIN[i] - td_of(i)) + ROW_GAP;
 
 // ============================================================================
 //  HELPER MODULES  (part modules Phoenix_*/Gauntlet_V4 come from the includer)
@@ -261,15 +268,17 @@ module phoenix_assembly(){
 module phoenix_printlayout(){
     if(show_palm)     color(PALM_COL)   translate([0,   0,  0]) palm_preview();
     // fingers laid out per-column at their CUSTOM lengths (stretched shafts, holes intact),
-    // so the exported STL matches the assembled preview. Proximals row + distals row.
+    // so the exported STL matches the assembled preview. Proximals row + distals row; the
+    // distal row sits ROW_GAP clear of the proximal at every length (was a fixed 70 mm,
+    // which overlapped the two segments by ~33 mm and fused them on the bed).
     if(show_fingers)
       for(f=[0:3]){
         color(FCOL[f]) translate([120+f*24,  0, 0]) translate([-PH_XC[f],0,0]) ph_col_s(f, bd_of(f));
-        color(FCOL[f]) translate([120+f*24, 70, 0]) translate([-FN_XC[f],0,0]) fn_col_s(f, td_of(f));
+        color(FCOL[f]) translate([120+f*24, distal_row_y(f), 0]) translate([-FN_XC[f],0,0]) fn_col_s(f, td_of(f));
       }
     if(show_thumb){
         color(TH_COL) translate([120+4*24,  0, 0]) translate([-PH_XC[4],0,0]) ph_col_s(4, bd_of(4));
-        color(TH_COL) translate([120+4*24, 70, 0]) translate([-FN_XC[4],0,0]) fn_col_s(4, td_of(4));
+        color(TH_COL) translate([120+4*24, distal_row_y(4), 0]) translate([-FN_XC[4],0,0]) fn_col_s(4, td_of(4));
     }
     if(show_pins)     color(PIN_COL)    translate([215, -40, 0]) Phoenix_Pins();
     if(show_gauntlet) color(GAUNT_COL)  translate([-10, 60, 0]) rotate([90,0,0]) Gauntlet_V4();

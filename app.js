@@ -1597,6 +1597,16 @@ class ParameterEditor {
         document.getElementById('export-cancel-btn').onclick = close;
         modal.onclick = (e) => { if (e.target === modal) close(); };
 
+        // STL loses the indexed topology (slicers re-merge coincident points and
+        // report non-manifold edges), so 3MF is the default and STL shows a warning.
+        const stlWarn = document.getElementById('export-stl-warning');
+        const syncFmtWarn = () => {
+            const f = document.querySelector('input[name="export-format-opt"]:checked');
+            if (stlWarn) stlWarn.hidden = !(f && f.value === 'stl');
+        };
+        document.querySelectorAll('input[name="export-format-opt"]').forEach(r => { r.onchange = syncFmtWarn; });
+        syncFmtWarn();
+
         document.getElementById('export-confirm-btn').onclick = () => {
             const selected = checkboxes().filter(c => c.checked).map(c => c.value);
             if (!selected.length) { status.textContent = 'Select at least one item.'; return; }
@@ -1605,7 +1615,7 @@ class ParameterEditor {
                 ? { id: 'combined', name: 'Whole model', combined: true }
                 : modelParts.find(p => p.id === id));
             const fmtEl = document.querySelector('input[name="export-format-opt"]:checked');
-            const format = (fmtEl && fmtEl.value === '3mf') ? '3mf' : 'stl';
+            const format = (fmtEl && fmtEl.value === 'stl') ? 'stl' : '3mf';
             this.closeExportModal();
             this.runExport(selections, format);
         };
@@ -1618,9 +1628,9 @@ class ParameterEditor {
         if (modal) modal.classList.remove('active');
     }
 
-    // Render and download one STL per selection. A single selection downloads
+    // Render and download one file (3MF by default, or STL) per selection. A single selection downloads
     // directly; multiple selections are bundled into a ZIP.
-    async runExport(selections, format = 'stl') {
+    async runExport(selections, format = '3mf') {
         if (!this.currentModel) return;
         const baseCode = document.getElementById('editor').value;
         this.showLoading(true);

@@ -1591,6 +1591,11 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 .export-fmt-opt:has(input:checked) { border-color: var(--accent); background: var(--surface-2); }
 .export-fmt-opt input[type="radio"] { cursor: pointer; }
 .export-fmt-opt small { color: var(--text-muted); }
+.export-fmt-warn {
+    flex-basis: 100%; margin: 4px 0 0; padding: 8px 12px;
+    border-left: 3px solid var(--warning, #d97706); background: var(--surface-2);
+    border-radius: var(--radius-sm); font-size: 0.8125rem; color: var(--text-secondary);
+}
 
 .anthro-box {
     background: var(--surface);
@@ -2670,12 +2675,13 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
             <div class="export-format" id="export-format">
                 <span class="export-format-label" data-i18n="cfg.exportFormat">Format</span>
                 <label class="export-fmt-opt">
-                    <input type="radio" name="export-format-opt" value="stl" checked> STL
-                </label>
-                <label class="export-fmt-opt">
-                    <input type="radio" name="export-format-opt" value="3mf"> 3MF
+                    <input type="radio" name="export-format-opt" value="3mf" checked> 3MF
                     <small data-i18n="cfg.exportFmtRec">(recommended)</small>
                 </label>
+                <label class="export-fmt-opt">
+                    <input type="radio" name="export-format-opt" value="stl"> STL
+                </label>
+                <p class="export-fmt-warn" id="export-stl-warning" hidden data-i18n="cfg.exportStlWarn">STL stores only vertex positions. Where parts of a model just touch, slicers merge those points and report non-manifold edges (e.g. Bambu Studio on the UnLimbited Phoenix). Prefer 3MF, which keeps the exact mesh.</p>
             </div>
         </div>
         <div class="export-footer">
