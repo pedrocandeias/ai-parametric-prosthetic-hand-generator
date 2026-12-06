@@ -1836,9 +1836,12 @@ class ParameterEditor {
     // and merged — matching the STL path so every part sits coplanar on Z=0.
     async _renderColoredSelection(sel, exportCode) {
         const parts = (this.currentModel && this.currentModel.parts) || [];
-        const acc = { verts: [], groups: new Map() }; // groups: "#RRGGBB" → [i,j,k,...]
-        const addMesh = (mesh) => {
+        const acc = { verts: [], groups: new Map(), labels: [] }; // groups: "#RRGGBB" → [i,j,k,...]
+        // labels: [{ from: firstVertexIndex, label }] — the part each vertex range came
+        // from, used to name the separate bodies in the exported 3MF.
+        const addMesh = (mesh, label) => {
             const base = acc.verts.length / 3;
+            acc.labels.push({ from: base, label });
             for (const c of mesh.verts) acc.verts.push(c);
             for (const [hex, tris] of mesh.groups) {
                 let g = acc.groups.get(hex);
@@ -1849,11 +1852,12 @@ class ParameterEditor {
         if (sel.combined && parts.length) {
             for (const p of parts) {
                 const off = await this._renderOffFromCode(this._buildPartCode(exportCode, p));
-                addMesh(this._seatColoredMesh(this._parseColoredOff(off)));
+                addMesh(this._seatColoredMesh(this._parseColoredOff(off)), p.id);
             }
         } else {
             const code = sel.combined ? exportCode : this._buildPartCode(exportCode, sel);
-            addMesh(this._seatColoredMesh(this._parseColoredOff(await this._renderOffFromCode(code))));
+            const label = sel.combined ? (this.currentModel && this.currentModel.id) || 'model' : sel.id;
+            addMesh(this._seatColoredMesh(this._parseColoredOff(await this._renderOffFromCode(code))), label);
         }
         return acc;
     }
@@ -1913,27 +1917,41 @@ class ParameterEditor {
         const colors = [...acc.groups.keys()];
         if (!colors.length || !acc.verts.length) throw new Error('Nothing to export (empty mesh)');
 
-        const vXml = [];
-        for (let i = 0; i < acc.verts.length; i += 3) {
-            vXml.push(`<vertex x="${this._fmtCoord(acc.verts[i])}" y="${this._fmtCoord(acc.verts[i + 1])}" z="${this._fmtCoord(acc.verts[i + 2])}"/>`);
-        }
-        const tXml = [];
+        // Flatten triangles with their material index.
+        const tris = []; // [a, b, c, materialIndex]
         colors.forEach((hex, ci) => {
-            const tris = acc.groups.get(hex);
-            for (let i = 0; i < tris.length; i += 3) {
-                tXml.push(`<triangle v1="${tris[i]}" v2="${tris[i + 1]}" v3="${tris[i + 2]}" p1="${ci}"/>`);
-            }
+            const t = acc.groups.get(hex);
+            for (let i = 0; i < t.length; i += 3) tris.push([t[i], t[i + 1], t[i + 2], ci]);
         });
+
+        const bodies = this._splitBodies(acc.verts, tris, acc.labels || []);
         const bases = colors.map((hex, ci) => `<base name="c${ci}" displaycolor="${hex}FF"/>`).join('');
+        const objXml = [], itemXml = [];
+        bodies.forEach((body, k) => {
+            const id = k + 2; // id 1 is the material palette
+            const remap = new Map(), vXml = [], tXml = [];
+            const vid = (v) => {
+                let n = remap.get(v);
+                if (n === undefined) {
+                    n = remap.size; remap.set(v, n);
+                    vXml.push(`<vertex x="${this._fmtCoord(acc.verts[3 * v])}" y="${this._fmtCoord(acc.verts[3 * v + 1])}" z="${this._fmtCoord(acc.verts[3 * v + 2])}"/>`);
+                }
+                return n;
+            };
+            for (const ti of body.tris) {
+                const [a, b, c, ci] = tris[ti];
+                tXml.push(`<triangle v1="${vid(a)}" v2="${vid(b)}" v3="${vid(c)}" p1="${ci}"/>`);
+            }
+            objXml.push(`<object id="${id}" name="${this._xmlEscape(body.name)}" type="model" pid="1" pindex="0"><mesh>`
+                + `<vertices>${vXml.join('')}</vertices><triangles>${tXml.join('')}</triangles></mesh></object>`);
+            itemXml.push(`<item objectid="${id}"/>`);
+        });
 
         const model = `<?xml version="1.0" encoding="UTF-8"?>\n`
             + `<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">`
             + `<metadata name="Application">Hand Fab</metadata>`
-            + `<resources><basematerials id="1">${bases}</basematerials>`
-            + `<object id="2" type="model" pid="1" pindex="0"><mesh>`
-            + `<vertices>${vXml.join('')}</vertices><triangles>${tXml.join('')}</triangles>`
-            + `</mesh></object></resources>`
-            + `<build><item objectid="2"/></build></model>`;
+            + `<resources><basematerials id="1">${bases}</basematerials>${objXml.join('')}</resources>`
+            + `<build>${itemXml.join('')}</build></model>`;
         const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>\n`
             + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
             + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
@@ -1950,6 +1968,68 @@ class ParameterEditor {
             { name: '_rels/.rels', data: enc.encode(rels) },
             { name: '3D/3dmodel.model', data: enc.encode(model) },
         ]);
+    }
+
+    // Split an indexed triangle mesh into its physical bodies (shells joined by shared
+    // vertex indices or touching at a shared vertex position), so each
+    // finger segment, pin, washer… is its own 3MF object a slicer can move or rotate.
+    // Tiny shells (near-zero volume leftovers) join the nearest real body instead of
+    // becoming loose objects. Bodies are named after the part they came from.
+    _splitBodies(verts, tris, labels) {
+        const nV = verts.length / 3, parent = new Int32Array(nV);
+        for (let i = 0; i < nV; i++) parent[i] = i;
+        const find = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+        const unite = (x, y) => { const rx = find(x), ry = find(y); if (rx !== ry) parent[ry] = rx; };
+        for (const [a, b, c] of tris) { unite(a, b); unite(a, c); }
+        // Shells that share a vertex position touch and print as one piece, so they
+        // stay in the same object (the mesh keeps its distinct indices — manifold).
+        const byPos = new Map();
+        for (let v = 0; v < nV; v++) {
+            const key = `${verts[3 * v].toFixed(4)},${verts[3 * v + 1].toFixed(4)},${verts[3 * v + 2].toFixed(4)}`;
+            const w = byPos.get(key);
+            if (w === undefined) byPos.set(key, v); else unite(w, v);
+        }
+        const comps = new Map();
+        tris.forEach((t, ti) => {
+            const r = find(t[0]);
+            let c = comps.get(r);
+            if (!c) { c = { tris: [], vol: 0, lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity], first: t[0] }; comps.set(r, c); }
+            c.tris.push(ti);
+            const P = [t[0], t[1], t[2]].map(v => [verts[3 * v], verts[3 * v + 1], verts[3 * v + 2]]);
+            c.vol += (P[0][0] * (P[1][1] * P[2][2] - P[1][2] * P[2][1])
+                    - P[0][1] * (P[1][0] * P[2][2] - P[1][2] * P[2][0])
+                    + P[0][2] * (P[1][0] * P[2][1] - P[1][1] * P[2][0])) / 6;
+            for (const p of P) for (let k = 0; k < 3; k++) { c.lo[k] = Math.min(c.lo[k], p[k]); c.hi[k] = Math.max(c.hi[k], p[k]); }
+        });
+        let list = [...comps.values()];
+        list.forEach(c => { c.vol = Math.abs(c.vol); });
+        const vmax = Math.max(...list.map(c => c.vol));
+        const cut = Math.min(50, 0.02 * vmax); // mm³
+        const big = list.filter(c => c.vol >= cut), small = list.filter(c => c.vol < cut);
+        if (!big.length) return [{ name: (labels[0] && labels[0].label) || 'model', tris: tris.map((_, i) => i) }];
+        for (const f of small) {
+            const cen = f.lo.map((v, k) => (v + f.hi[k]) / 2);
+            let best = big[0], bd = Infinity;
+            for (const b of big) {
+                const d = Math.hypot(...[0, 1, 2].map(k => Math.max(0, b.lo[k] - cen[k], cen[k] - b.hi[k])));
+                if (d < bd) { bd = d; best = b; }
+            }
+            best.tris.push(...f.tris);
+        }
+        const labelOf = (v) => { let l = 'model'; for (const e of labels) { if (e.from <= v) l = e.label; else break; } return l; };
+        big.forEach(b => { b.label = labelOf(b.first); b.cx = (b.lo[0] + b.hi[0]) / 2; b.cy = (b.lo[1] + b.hi[1]) / 2; });
+        big.sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : (a.cx - b.cx) || (a.cy - b.cy)));
+        const perLabel = new Map();
+        big.forEach(b => perLabel.set(b.label, (perLabel.get(b.label) || 0) + 1));
+        const seen = new Map();
+        return big.map(b => {
+            const n = (seen.get(b.label) || 0) + 1; seen.set(b.label, n);
+            return { name: perLabel.get(b.label) > 1 ? `${b.label}_${String(n).padStart(2, '0')}` : b.label, tris: b.tris };
+        });
+    }
+
+    _xmlEscape(s) {
+        return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
     }
 
     // Format a coordinate for 3MF XML: fixed 4-decimal (0.1 µm) precision, trailing

@@ -1440,6 +1440,64 @@
           "path": "phoenix_gauntlet_curved.scad"
         }
       ],
+      "parts": [
+        {
+          "id": "palm",
+          "name": "Palm",
+          "name_pt": "Palma",
+          "toggles": [
+            "show_palm"
+          ]
+        },
+        {
+          "id": "fingers",
+          "name": "Fingers (proximal + distal)",
+          "name_pt": "Dedos (falanges e pontas)",
+          "toggles": [
+            "show_fingers"
+          ]
+        },
+        {
+          "id": "thumb",
+          "name": "Thumb",
+          "name_pt": "Polegar",
+          "toggles": [
+            "show_thumb"
+          ]
+        },
+        {
+          "id": "pins",
+          "name": "Snap pins",
+          "name_pt": "Pinos",
+          "toggles": [
+            "show_pins"
+          ]
+        },
+        {
+          "id": "gauntlet",
+          "name": "Gauntlet",
+          "name_pt": "Braçadeira",
+          "toggles": [
+            "show_gauntlet"
+          ]
+        },
+        {
+          "id": "tensioner",
+          "name": "Tensioner block + pins",
+          "name_pt": "Bloco tensor e pinos",
+          "toggles": [
+            "show_tensioner"
+          ]
+        },
+        {
+          "id": "washers",
+          "name": "Wrist washers",
+          "name_pt": "Anilhas do pulso",
+          "toggles": [
+            "show_washers"
+          ]
+        }
+      ],
       "parameters": [
         {
           "name": "mirrored",

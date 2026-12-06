@@ -10,6 +10,12 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.6.0 — 2026-12-06
+
+fix: UnLimbited Phoenix — the repaired palm and fingertip meshes (`phoenix_preview_meshes.scad`) were wound inside-out (negative volume). Face winding reversed (vertices unchanged): the palm, fingertips and thumb tip now export as proper solids. Before, Bambu Studio reported hundreds of non-manifold edges on each fingertip (e.g. "866 non-manifold edges" on the pinky tip) and "empty layer" warnings on the thumb; the inverted solids also subtracted from overlapping parts in the assembled preview, which is now a correct solid with the same shape and bounds.
+feat: 3MF export writes one object per physical body (each finger segment, pin, washer, tensioner block…), named after its part, so slicers can move, rotate or re-plate each piece on its own. Shells that touch stay in the same object; near-zero-volume leftovers join the nearest body.
+feat: UnLimbited Phoenix declares its printable parts (palm, fingers, thumb, pins, gauntlet, tensioner, washers): per-part export in the modal, and each part is seated on the bed separately in the whole-model export.
+
 ## v17.5.0 — 2026-12-06
 
 fix: Paraglider · Hand print layout — each fingertip row is now offset by that finger's own scale (phalanx + fingertip footprint × finger scale + 6 mm). The fixed 50 mm row left the two segments touching or fused on the bed from a finger scale of ~1.2 upward (e.g. adult index/middle/ring, teen middle, adult thumb), so they printed glued together. Now 6 mm clear across the whole 40–120 mm finger range.
