@@ -10,6 +10,13 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.9.0 — 2026-12-08
+
+fix: a re-sized model now looks re-sized. `<model-viewer>` framed every new render to its own bounding box, so after "Get AI suggestions" (e.g. an 8-year-old's hand) the smaller hand filled the view exactly as before and the change looked like no render had happened. While the same model is re-rendered the camera (orbit, target, field of view) now stays where it was; opening another model frames it afresh.
+fix: "Get AI suggestions" waits for the render: the loading overlay stays up until the resized model is shown, and the status no longer replaces "Rendering preview…" with "applied successfully" before the render has started.
+feat: the status line gives the rendered model's overall size (`Rendered in … ms · W × L × H mm`), so a sizing change can be read as numbers.
+fix: AI-suggested and loaded values go through `setParameterValue` (slider fill and AI-tab choices follow) and are validated like a manual edit.
+
 ## v17.8.1 — 2026-12-08
 
 chore: `deploy.sh` deploys over SSH on port 22022 by default (the cPanel host no longer answers on 22; same port as bragagenda).

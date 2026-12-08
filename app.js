@@ -1120,9 +1120,20 @@ class ParameterEditor {
 
                     // Update model viewer
                     const viewer = document.getElementById('viewer');
+                    this._holdViewerCamera(viewer);
+                    const statusMsg = `Rendered in ${result.elapsedMillis}ms`;
+                    // Report the overall size once the new model is in the viewer, so a
+                    // re-sizing (e.g. after AI suggestions) is visible as numbers too.
+                    viewer.addEventListener('load', () => {
+                        if (viewer.src !== this.currentGlbUrl) return;
+                        const d = viewer.getDimensions?.();
+                        if (!d) return;
+                        const mm = [d.x, d.y, d.z].map(v => Math.round(v)).join(' × ');
+                        this.updateStatus(`${statusMsg} · ${mm} mm`, 'success');
+                    }, { once: true });
                     viewer.src = this.currentGlbUrl;
 
-                    this.updateStatus(`Rendered in ${result.elapsedMillis}ms`, 'success');
+                    this.updateStatus(statusMsg, 'success');
                 } catch (e) {
                     console.error('GLB conversion error:', e);
                     this.updateStatus('Failed to convert to GLB: ' + e.message, 'error');
@@ -1143,6 +1154,29 @@ class ParameterEditor {
         } finally {
             this.showLoading(false);
         }
+    }
+
+    // <model-viewer> frames every new model to its own bounding box (camera radius, target and
+    // field of view all 'auto'), so a hand re-rendered smaller — e.g. after AI sizing for a
+    // child — filled the view exactly as before and looked unchanged. While the same model is
+    // re-rendered, pin the camera where it is so a size change shows; a new model is framed afresh.
+    _holdViewerCamera(viewer) {
+        const modelId = this.currentModel?.id;
+        if (modelId && modelId === this._framedModelId && viewer.loaded) {
+            const o = viewer.getCameraOrbit();
+            const t = viewer.getCameraTarget();
+            // 'auto' radius limits follow the model's size and would clamp the held radius.
+            viewer.minCameraOrbit = 'auto auto 0m';
+            viewer.maxCameraOrbit = `auto auto ${Math.max(o.radius * 20, 10000)}m`;
+            viewer.fieldOfView = `${viewer.getFieldOfView()}deg`;
+            viewer.cameraOrbit = `${o.theta}rad ${o.phi}rad ${o.radius}m`;
+            viewer.cameraTarget = `${t.x}m ${t.y}m ${t.z}m`;
+        } else {
+            for (const a of ['camera-orbit', 'camera-target', 'field-of-view', 'min-camera-orbit', 'max-camera-orbit']) {
+                viewer.removeAttribute(a);
+            }
+        }
+        this._framedModelId = modelId;
     }
 
     // A model that checks its own dimensional relationships stops with
@@ -2244,8 +2278,9 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
                 throw new Error('AI response was not valid JSON. Please try again.');
             }
 
-            this.applySuggestions(suggestions);
-            this.updateStatus('AI suggestions applied successfully', 'success');
+            // Wait for the render, so the loading overlay stays up until the resized model
+            // is shown and the status ends with the render result rather than hiding it.
+            await this.applySuggestions(suggestions);
 
         } catch (error) {
             console.error('AI suggestion error:', error);
@@ -2411,29 +2446,15 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
         for (const [paramName, value] of Object.entries(suggestions)) {
             if (lateralityNames.has(paramName)) continue;
             if (this.parameters.hasOwnProperty(paramName)) {
-                this.parameters[paramName] = value;
-
-                // Update UI controls
-                const input = document.getElementById(`param-${paramName}`);
-                if (input) {
-                    if (input.type === 'checkbox') {
-                        input.checked = value;
-                    } else {
-                        input.value = value;
-                    }
-                }
-
-                // Update value display
-                const valueDisplay = document.getElementById(`value-${paramName}`);
-                if (valueDisplay) {
-                    valueDisplay.textContent = value;
-                }
+                // Same path as a user edit: control, value label and slider fill follow.
+                this.setParameterValue(paramName, value);
             }
         }
 
         // Update editor and render
         this.updateEditor();
-        this.renderPreview();
+        this.validateParameters();
+        return this.renderPreview();
     }
 
     // ── Chat with this model ──────────────────────────────────────────────
