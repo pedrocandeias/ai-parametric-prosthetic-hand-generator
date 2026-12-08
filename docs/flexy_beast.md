@@ -267,34 +267,48 @@ dogbone/eyelet outlines were traced from an STL — geometry that could not foll
 hand's parameters.
 
 That plate is now **generated parametrically inside `flexy_beast.scad`** instead of
-imported. A single `flexy_joint()` module builds the dogbone-form living hinge — two
-lobes (each with a pin bore) joined by a thin flexing web — with every dimension
-derived from the joint hardware and hand scale:
+imported. A single `flexy_joint()` module builds the solid dogbone — two lobes joined
+by a thin flexing bar. Each joint hole in the hand is a bore (`jointDia`) crossed by a
+slot (`jointThick`) that runs out through the end of the segment: a lobe slides
+sideways into each bore and the bar sits in the two slots, so the joint alone holds the
+segments together. There is no pin — the lobes are the pins.
 
 ```openscad
-h_wall   = 1.2;                      // material around each pin bore
-h_lobe_r = jointDia/2 + h_wall;      // lobe radius (wraps the pin)
-h_web_t  = jointThick;               // flexing web thickness = slot thickness
-h_len    = knuckleW * xScaleFactor;  // length along the pin (fills the slot width)
-h_span   = 8 * xScaleFactor;         // lobe centre-to-centre (knuckle-gap bridge)
-h_bore   = jointDia;                 // pin clearance bore through each lobe
+h_clear  = 0.1;                                    // fit clearance
+h_gap    = 2.5;                                    // segment-end gap left to flex
+h_bore_x = 7 - 15/jointDia - 0.25;                 // bore centre from the segment end
+h_lobe_r = (jointDia*cos(180/(fn/2)) - h_clear)/2; // lobe = bore − clearance, to the
+                                                   // flats of the 16-sided palm bores
+h_web_t  = jointThick - h_clear;                   // bar = slot − clearance
+h_len    = knuckleW * xScaleFactor;                // fills the slot width
+h_span   = 2 * h_bore_x + h_gap;                   // lobe centre-to-centre = bore-to-bore
+h_bore   = 0;                                      // solid lobes
 ```
 
-These map onto the original measured dogbone (extrude height 12 mm ≈ `knuckleW × 1.26`,
-lobe span 10 mm ≈ `8 × 1.26`), so the recognisable connector form is preserved while
-it now tracks `joint_dia`, `joint_thick` and the hand scale.
+For `joint_dia 5 / joint_thick 2` this gives lobes Ø4.80, bar 1.90 and 10 mm between
+lobe centres — the original `Finger_Hinge_Plate` (Ø4.98, 1.98, 10 mm). The bores are
+drilled unscaled, so the span does not follow the hand scale.
 
-**Placement.** The connectors are positioned at the exact pin bores drilled by
+> **v17.8.0.** Earlier versions used ring-shaped lobes (Ø `jointDia + 2.4` with a
+> `jointDia` bore) and a span of `8 × xScaleFactor`: the lobes were wider than the bore
+> they had to enter, so the printed joints could not be fitted. Checked after the
+> change: no interference in the finger bores, the palm MCP bores or the palm thumb
+> bore, for `joint_dia` 5 and 7. The palm thumb bore was a fixed Ø7 and is now
+> `joint_dia`. Known preview limitation: in the assembled view the thumb pose puts the
+> thumb's MCP joint slightly off the palm thumb bore, and the thumb tip is placed at a
+> fixed offset; the printed parts fit (lobe in bore, bar in slot: 0 mm³ interference).
+
+**Placement.** The connectors are positioned at the exact bores drilled by
 `fingerhardwarecutouts`, in the finger's own frame:
 
 - Each finger emits its two joints from inside `fingerlayout(hinge=true)`, so they
   inherit the finger's assembled pose and length scaling (the PIP joint slides along
   the finger as `*_finger_length_mm` changes).
 - The thumb emits its two from `thumb_hinges()` inside the thumb group frame.
-- Each connector is oriented (`rotate([90,90,0])`) so its **pin bore runs across the
-  finger width** — coaxial with the pin the palm/finger knuckles are drilled for —
+- Each connector is oriented (`rotate([90,90,0])`) so its **lobe axis runs across the
+  finger width** — coaxial with the bore the palm/finger knuckles are drilled with —
   its span runs along the finger length and its thin flexing web faces dorsally. One
-  lobe is seated on the segment's own pin bore and the other reaches into the
+  lobe is seated on the segment's own bore and the other reaches into the
   neighbouring segment (MCP → toward the palm knuckle, PIP → toward the fingertip),
   so the dogbone bridges the joint gap the way the printed flexible part does.
 - In `print_layout`, `hinge_plate()` lays all ten connectors flat in a grid — a

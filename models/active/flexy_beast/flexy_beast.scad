@@ -195,17 +195,25 @@ jointDia       = joint_dia;
 jointThick     = joint_thick;
 
 // ── Flexy joint (hinge) geometry (derived) ────────────────────────────────────
-// Each joint hole in the hand is a pin bore (jointDia) crossed by a thin slot
-// (jointThick). The flexy joint is the flexible connector that lives in that slot
-// and bridges two adjacent knuckle blocks — a "dogbone": two lobes wrapping the
-// pin axes joined by a thin flexing web. Every dimension is derived from the joint
-// hardware and the hand scale, so the connector resizes with the fingers.
-h_wall   = 1.2;                          // material around each pin bore (mm, native)
-h_lobe_r = jointDia/2 + h_wall;          // lobe radius (wraps the pin)
-h_web_t  = jointThick;                   // flexing web thickness = slot thickness
-h_len    = knuckleW * xScaleFactor;      // length along the pin axis (fills slot width)
-h_span   = 8 * xScaleFactor;             // lobe centre-to-centre (knuckle-gap bridge)
-h_bore   = jointDia;                     // pin clearance bore through each lobe
+// Each joint hole in the hand is a bore (jointDia) crossed by a slot (jointThick)
+// that runs out through the end of the segment. The flexy joint is a solid TPU
+// "dogbone", as in the original Finger_Hinge_Plate (lobes Ø4.98, bar 1.98, lobe
+// centres 10 mm apart, for jointDia 5 / jointThick 2): each lobe slides sideways
+// into a bore and the bar sits in the two slots, so the joint alone holds the two
+// segments together and flexes. There is no pin: the lobes ARE the pins.
+// The bores are drilled unscaled, b = 7 − 15/jointDia − 0.25 from the segment end,
+// so the lobe spacing is 2b + h_gap whatever the hand scale (10 mm for jointDia 5).
+// (Before 17.8.0 the lobes were rings, Ø jointDia + 2.4 with a jointDia bore: wider
+// than the bore they must enter, so the printed joints could not be fitted.)
+h_clear  = 0.1;                          // fit clearance on lobe diameter and bar thickness
+h_gap    = 2.5;                          // segment-end gap the joint leaves to flex
+h_bore_x = 7 - 15/jointDia - 0.25;       // bore centre from the segment end (fingerhardwarecutouts)
+h_lobe_r = (jointDia*cos(180/(fn/2)) - h_clear) / 2;  // lobe = bore minus clearance, measured to the flats of
+                                         // the coarsest bore (palm MCP/thumb: $fn = fn/2 = 16 sides)
+h_web_t  = jointThick - h_clear;         // bar = slot minus clearance
+h_len    = knuckleW * xScaleFactor;      // length along the bore axis (fills slot width)
+h_span   = 2 * h_bore_x + h_gap;         // lobe centre-to-centre = bore-to-bore
+h_bore   = 0;                            // solid lobes
 
 include <gauntlet.scad>
 
@@ -350,7 +358,7 @@ module fingerlayout(lengthMult = 1, base = true, tip = true, baseCol = "#cccccc"
     color(color_hinge)
     rotate([180, -5, 90])
         translate([-20, -8, -12]) {
-            _bx = 7 - 15/jointDia;                       // pin bore along length (proximal)
+            _bx = h_bore_x;                       // pin bore along length (proximal)
             _by = knuckleW*xScaleFactor/2;               // pin bore across width
             _bz = 6*zScaleFactor - 1.8/jointThick;       // pin bore height
             _dx = 20*lengthMult*yScaleFactor - _bx;      // pin bore along length (distal)
@@ -472,7 +480,7 @@ module hardwarecutouts() {
     }
     translate([40*xScaleFactor, -13*yScaleFactor, 5*zScaleFactor])
         rotate([-70, 20, 0]) translate([-4.75, -0.5*yScaleFactor, 0.7]) {
-            cylinder(d=7, h=knuckleW*yScaleFactor + knucklePadding*yScaleFactor, center=true, $fn=fn/2);
+            cylinder(d=jointDia, h=knuckleW*yScaleFactor + knucklePadding*yScaleFactor, center=true, $fn=fn/2);  // thumb MCP bore (was a fixed Ø7, loose on jointDia 5)
             translate([25, 0, 0]) cube([50, jointThick, knuckleW*yScaleFactor + knucklePadding*yScaleFactor], center=true);
         }
     translate([33*xScaleFactor, -13*yScaleFactor, 5*zScaleFactor])
@@ -717,7 +725,7 @@ module flexy_joint(span = h_span, lobe_r = h_lobe_r, web_t = h_web_t,
 // so the same bore offsets used for the fingers land on the thumb MCP and tip pins.
 module thumb_hinges() {
     _len = 20 * thumbProp * fingerLength;
-    _bx = 7 - 15/jointDia;
+    _bx = h_bore_x;
     _by = knuckleW*xScaleFactor/2;
     _bz = 6*zScaleFactor - 1.8/jointThick;
     rotate([0, 0, -90]) {

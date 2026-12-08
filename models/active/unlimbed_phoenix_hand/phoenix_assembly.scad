@@ -194,10 +194,18 @@ module stretch_shaft(ylo, yhi, d){
       intersection(){ children(); translate([-60,ylo,-30]) cube([160,yhi-ylo,60]); }
     translate([0,-d,0]) intersection(){ children(); translate([-60,ylo-400,-30]) cube([160,400,60]); }  // far end (shifted)
 }
-// proximal column: MCP end (native Y~48) fixed, PIP end (native Y~17) pushed out by bd
-module ph_col_s(i, bd){ stretch_shaft(20, 42, bd) ph_col(i); }
-// distal column: fork/PIP end (native Y~-9) fixed, tip end (native Y~-52) pushed out by td
-module fn_col_s(i, td){ stretch_shaft(-48, -14, td) fn_col(i); }
+// The stretched bands must stay clear of the pin holes, or a hole inside the band is
+// scaled along Y into an oval: squeezed below the pin's diameter when the segment is
+// shortened (the pin no longer passes), drawn into a slot when it is lengthened.
+// Measured hole spans (column frame, axis along X): proximal PIP Y 22.05 ± 2.4
+// (19.7–24.5) and MCP Y 45.06 ± 2.4 (42.7–47.4); fingertip fork Y −14.6 ± 2.2
+// (−16.8 to −12.4). Bands below leave ≥ 1.2 mm clear of each hole.
+PH_BAND = [26, 41];    // proximal shaft between the PIP and MCP holes
+FN_BAND = [-48, -18];  // fingertip shaft between the tip and the fork hole
+// proximal column: MCP end (high Y) fixed, PIP end (low Y) pushed out by bd
+module ph_col_s(i, bd){ stretch_shaft(PH_BAND[0], PH_BAND[1], bd) ph_col(i); }
+// distal column: fork/PIP end (high Y) fixed, tip end (low Y) pushed out by td
+module fn_col_s(i, td){ stretch_shaft(FN_BAND[0], FN_BAND[1], td) fn_col(i); }
 
 // canonical finger: MCP pin at origin, extends +Y, palmar/curl down (-Z), dorsal up (+Z).
 module finger_unit(i, fcol, doff=[0,-3.9,0.7], drot=[0,0,0], bd=0, td=0){

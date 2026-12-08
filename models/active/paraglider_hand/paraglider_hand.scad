@@ -107,14 +107,14 @@ old_style_wrist = false;
 overall_scale = palm_breadth_mm / 66.4;
 
 // The Reborn palm module scaled_palm() lives in paraglider_palm_left.scad, pulled
-// in with `use` below. `use` is lexically scoped, so that module reads ITS OWN
-// file's hardcoded `overall_scale = 1.25` (the 83 mm "medium" palm) and ignores
-// the anthropometric overall_scale computed here — i.e. the Reborn palm did not
-// resize to palm_breadth_mm at all. (The UnlimbitedV3 palm is fine: pg_v3palm.scad
-// is `include`d, so its V3_overall_scale resolves to the value set here.) We undo
-// the freeze by re-applying the intended scale at the Reborn call site:
-//   1.25 (baked) × REBORN_BAKED_FIX = overall_scale  ⇒  REBORN_BAKED_FIX = overall_scale / 1.25
-REBORN_PALM_BAKED_SCALE = 1.25; // = 83 / 66.4, the value frozen inside the palm module
+// in with `use` below. `use` is lexically scoped, so that file's own top-level
+// `overall_scale = 1.25` would be frozen in. Until 17.8.0 the wrapper re-applied the
+// intended scale with an outer scale(overall_scale / 1.25): the palm resized, but so
+// did everything the palm file sizes by inverse-scaling — the pin holes (1/16" pin:
+// 1.3 mm at an 8-year-old's palm, 1.7 mm at an adult's), the M3 wrist holes and the
+// finger slots. The palm file now reads $pg_overall_scale and $pg_pivot_size (special
+// variables do reach a `use`d file's top level), so it builds at the real scale and
+// drills every hole at its true size, as the original customizer did.
 
 // Finger scale is independent of palm scale so that, e.g., a child hand with
 // narrow palm but shorter fingers renders each part at the correct size.
@@ -268,41 +268,41 @@ module do_channels() {
 
 // ── Shared modules for finger parts ──────────────────────────────────────────
 // fscale defaults to global_scale (middle finger); pass index_scale / ring_scale /
-// pinky_scale for per-finger sizing. The ratio fscale/global_scale is applied as a
-// uniform rescale on top of fingerator's already-scaled geometry.
+// pinky_scale for per-finger sizing. adjusted_holes/adjusted_bolt_holes scale the
+// part by fscale and drill the pivot hole at dia/fscale, so the hole is exactly
+// pivot_pin_dia at any finger size. (Drilling at global_scale and rescaling by
+// fscale/global_scale afterwards shrank the hole on fingers shorter than the middle
+// one — 1.2 mm on the pinky for a 1/16" = 1.59 mm press-fit pin.)
 module _long_finger(fscale=global_scale) {
-    _sf = fscale / global_scale;
     if (screws)
-        scale([_sf,_sf,_sf]) adjusted_bolt_holes(global_scale, outer_width=13,
+        adjusted_bolt_holes(fscale, outer_width=13,
             offsets=[[[0,-20,9],0]],
             bolt_dia=pivot_pin_dia, nut_size=nut_size, bolt_head_dia=bolt_head_dia)
             finger(slotwidth=nominal_slotwidth, thumb=false);
     else
-        scale([_sf,_sf,_sf]) adjusted_holes(global_scale,
+        adjusted_holes(fscale,
             offsets=[[[0,-20,9],0]], dia=pivot_pin_dia)
             finger(slotwidth=nominal_slotwidth, thumb=false);
 }
 module _short_finger(fscale=global_scale) {
-    _sf = fscale / global_scale;
     if (screws)
-        scale([_sf,_sf,_sf]) adjusted_bolt_holes(global_scale, outer_width=13,
+        adjusted_bolt_holes(fscale, outer_width=13,
             offsets=[[[0,-20*0.9,9],0]],
             bolt_dia=pivot_pin_dia, nut_size=nut_size, bolt_head_dia=bolt_head_dia)
             scale([1,0.9,1]) finger(slotwidth=nominal_slotwidth, thumb=false);
     else
-        scale([_sf,_sf,_sf]) adjusted_holes(global_scale,
+        adjusted_holes(fscale,
             offsets=[[[0,-20*0.9,9],0]], dia=pivot_pin_dia)
             scale([1,0.9,1]) finger(slotwidth=nominal_slotwidth, thumb=false);
 }
 module _thumb_tip(fscale=global_scale) {
-    _sf = fscale / global_scale;
     if (screws)
-        scale([_sf,_sf,_sf]) adjusted_bolt_holes(global_scale, outer_width=13,
+        adjusted_bolt_holes(fscale, outer_width=13,
             offsets=[[[0,-20*0.77,9*0.72],0]],
             bolt_dia=pivot_pin_dia, nut_size=nut_size, bolt_head_dia=bolt_head_dia)
             scale([1.1,0.77,0.72]) finger(slotwidth=nominal_slotwidth/1.1, thumb=true);
     else
-        scale([_sf,_sf,_sf]) adjusted_holes(global_scale,
+        adjusted_holes(fscale,
             offsets=[[[0,-20*0.77,9*0.72],0]], dia=pivot_pin_dia)
             scale([1.1,0.77,0.72]) finger(slotwidth=nominal_slotwidth/1.1, thumb=true);
 }
@@ -327,7 +327,7 @@ else if (component == "Hand") {
 if (show_palm)
     color(color_palm) {
         if (palm_style == "UnlimbitedV3") V3_scaled_palm();
-        else scale(overall_scale / REBORN_PALM_BAKED_SCALE) scaled_palm(); // re-apply anthropometric scale frozen out by `use` (see Scale derivation)
+        else let($pg_overall_scale = overall_scale, $pg_pivot_size = pivot_size) scaled_palm(); // scale + pin size reach the `use`d palm file through $-variables (see Scale derivation)
     }
 
 if (print_layout) {

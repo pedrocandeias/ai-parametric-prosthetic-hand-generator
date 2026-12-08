@@ -136,7 +136,17 @@ value is invisible to it. So the **Reborn palm did not resize to `palm_breadth_m
 every patient got the 83 mm "medium" palm, while the fingers (which receive their
 scale as an explicit module argument) scaled correctly.
 
-**Fix (v14.17.0).** `scaled_palm()` already bakes scale 1.25, so the missing
+> **Superseded (v17.8.0).** The outer re-scale below resized the palm, but it also
+> resized everything the palm file sizes by inverse-scaling (`pin_dia =
+> pivot_size/overall_scale`, the M3 wrist holes, the finger slots): the 1/16" knuckle
+> pin holes came out 1.26 mm on a 66 mm palm and 1.68 mm on an 88 mm palm. The palm
+> file now reads `$pg_overall_scale` and `$pg_pivot_size` — `$` variables do reach a
+> `use`d file's top level, also in the platform's OpenSCAD WASM 2025.03.25 — and the
+> wrapper calls `let($pg_overall_scale = overall_scale, $pg_pivot_size = pivot_size)
+> scaled_palm()`. Same outer palm size; knuckle holes 1.58 mm and wrist holes 3.5 mm
+> at every scale.
+
+**Fix (v14.17.0, historical).** `scaled_palm()` already bakes scale 1.25, so the missing
 anthropometric scale is re-applied at the Reborn call site:
 
 ```openscad
@@ -237,12 +247,11 @@ pinky_scale = pinky_finger_length_mm / 57.6;
 // middle uses global_scale
 ```
 
-The fingerator modules (`finger()`, `cut_phalanx()`) use `global_scale` (middle) as their internal base. Per-finger tips and phalanxes apply a uniform correction factor `fscale / global_scale` on top, so the geometry remains consistent with the fingerator's slot and tab geometry at scale:
+The fingerator modules (`finger()`, `cut_phalanx()`) use `global_scale` (middle) as their internal base. Per-finger tips and phalanxes pass their own `fscale` to `adjusted_holes()` / `cut_phalanx()`, which scale the part and drill the pivot holes at their physical size. (Before v17.8.0 the tips applied `scale(fscale / global_scale)` outside holes already sized for `global_scale`, so only the middle finger's tip hole was the right size.)
 
 ```openscad
 module _long_finger(fscale=global_scale) {
-    _sf = fscale / global_scale;
-    scale([_sf,_sf,_sf]) adjusted_holes(global_scale, ...) finger(...);
+    adjusted_holes(fscale, ...) finger(...);  // v17.8: tip and holes built at the finger's own scale
 }
 module _finger_phalanx(fscale=global_scale) {
     cut_phalanx(..., scale_size=fscale, ...);

@@ -65,7 +65,7 @@ Mapa canónico (`PARAM_TO_MEASUREMENT_PATH`):
 
 **Parâmetros antropométricos** (6 canónicos, grupo `Anthropometric`): `palm_breadth_mm` (→ `xScaleFactor`), `middle_finger_length_mm` (→ `fingerLength` e denominador dos `*Prop`), `index/ring/pinky_finger_length_mm` (→ `*Prop`), `thumb_length_mm` (→ `thumbProp`). **Não** usa o split proximal/distal (base/tip derivam como frações fixas 20/17 de um multiplicador). `mirrored` (`role:"laterality"`).
 
-**Juntas flexíveis (v14.34).** A placa STL medida foi substituída por um `flexy_joint()` paramétrico (dogbone de duas lobas + membrana flexível), com todas as dimensões derivadas do hardware (`joint_dia`, `joint_thick`) e da escala.
+**Juntas flexíveis (v14.34; refeitas na v17.8).** A placa STL medida foi substituída por um `flexy_joint()` paramétrico (dogbone de duas lobas + membrana flexível), com todas as dimensões derivadas do hardware (`joint_dia`, `joint_thick`). **v17.8:** até aqui as lobas eram anéis (Ø `joint_dia` + 2,4 mm, com furo `joint_dia`) — mais largas do que o furo onde têm de entrar, por isso a junta impressa não montava. Passaram a ser maciças como no original (lóbulo = furo − 0,1 mm, medido às faces do furo poligonal mais grosseiro; barra = `joint_thick` − 0,1 mm), com o afastamento entre lóbulos igual à distância real entre furos (2 × (7 − 15/`joint_dia` − 0,25) + 2,5 mm de folga), que não depende da escala da mão. Verificado sem interferência nos furos dos dedos, nos furos MCP da palma e no furo do polegar, com `joint_dia` 5 e 7. O furo do polegar na palma tinha Ø 7 fixo; passa a `joint_dia`.
 
 **Versões-chave:** v9.1.0 (add paramétrico); v11.0.0 (correção da ponte perfil→modelo, remoção do `applyGeometryParameters` morto); v13.1–13.2 (gauntlet + charneira de pulso); v14.34 (`flexy_joint()`); **v14.70 (gauntlet partilhado com o Cyborg — §5)**.
 
@@ -117,9 +117,11 @@ overall_scale = palm_breadth_mm / 66.4;                  // REF_PALM=66.4 (defau
 global_scale  = middle_finger_length_mm / 57.6;          // REF_FINGER=57.6 (72 → 1.25)
 index_scale   = index_finger_length_mm  / 57.6;          // idem ring/pinky
 ```
-Cada dedo escala pelo seu próprio comprimento (recebe `fscale` como argumento de módulo → `_sf = fscale/global_scale`); os furos de pino são divididos de volta (`d/scale_size`) para manterem tamanho físico constante.
+Cada dedo escala pelo seu próprio comprimento (recebe `fscale` como argumento de módulo); os furos de pino são divididos de volta (`d/scale_size`) para manterem tamanho físico constante. **v17.8:** as pontas aplicavam um `scale(fscale/global_scale)` por fora dos furos já calculados para `global_scale`, pelo que só o dedo médio ficava com o furo certo; passam a furar com `adjusted_holes(fscale, …)`, e todas as pontas têm o furo de 1,58 mm do pino de 1/16″.
 
 **Bug corrigido (v14.17).** A palma Reborn **não** escalava com `palm_breadth_mm` — congelada em 113.70×100.80×38.19 mm (o tamanho 83 mm à escala 1.25) para qualquer largura. **Causa:** `scaled_palm()` vive em `paraglider_palm_left.scad` (que assa `overall_scale=1.25`) e era puxada com `use` (lexical), ignorando o `overall_scale` do wrapper; os dedos escapavam por receberem a escala como argumento. **Correção:** `scale(overall_scale / 1.25) scaled_palm()` no call site. Verificado: 62→84.9, 83→113.7 (inalterado), 96→131.5 mm. A palma UnlimbitedV3 já estava correta (`include`).
+
+**Revisão (v17.8).** Essa escala exterior também escalava o que o ficheiro da palma dimensiona por escala inversa (`pin_dia = pivot_size/overall_scale`, furos M3 do pulso, ranhuras dos dedos): os furos dos pinos de 1/16″ (1,5875 mm) ficavam com 1,26 mm numa palma de 66 mm e 1,68 mm numa de 88 mm. O ficheiro da palma passou a ler `$pg_overall_scale` e `$pg_pivot_size` (as variáveis especiais `$` chegam ao nível de topo de um ficheiro `use`d — verificado também no OpenSCAD WASM 2025.03.25 da plataforma), e o wrapper chama `let($pg_overall_scale = overall_scale, $pg_pivot_size = pivot_size) scaled_palm()`. Tamanho exterior da palma inalterado; furos dos nós 1,58 mm e do pulso 3,5 mm em qualquer tamanho.
 
 **Parâmetros antropométricos.** `palm_breadth_mm` (deforma a palma), `index/middle/ring/pinky_finger_length_mm` (deformam os dedos). **Nota honesta:** só **5 dos 8** campos canónicos deformam geometria — `palm_length_mm`, `palm_thickness_mm` e `thumb_length_mm` são armazenados para alinhamento perfil/IA mas não reesculpem a mesh (a palma é escalada uniformemente pela largura; o polegar segue o `global_scale`). `mirrored` (`role:"laterality"`).
 
@@ -152,9 +154,11 @@ module stretch_shaft(ylo, yhi, d){             // 3 bandas em Y:
   translate([0,yhi,0]) scale([1,(yhi-ylo+d)/(yhi-ylo),1])…    // banda de haste: esticada
   translate([0,-d,0]) intersection(){ children(); …abaixo… }  // extremidade oposta: transladada
 }
-ph_col_s(i,bd) = stretch_shaft(20, 42, bd) …    // proximal: MCP fixo, PIP empurrado
-fn_col_s(i,td) = stretch_shaft(-48,-14, td) …    // distal: PIP fixo, ponta empurrada
+ph_col_s(i,bd) = stretch_shaft(26, 41, bd) …    // proximal: MCP fixo, PIP empurrado (v17.8)
+fn_col_s(i,td) = stretch_shaft(-48,-18, td) …    // distal: PIP fixo, ponta empurrada (v17.8)
 ```
+**Correção v17.8:** as bandas antigas (20–42 e −48…−14) apanhavam parte dos furos (PIP do proximal em Y 22,05 ± 2,4; garfo da ponta em Y −14,6 ± 2,2), que ficavam esmagados quando o comprimento base ≠ 31 mm — no mindinho de uma criança de 8 anos o furo PIP descia a 2,5 mm inscritos e o pino não entrava. As bandas passaram a ficar entre os furos medidos.
+
 Como as zonas de furo nunca são escaladas (só fatiadas e mantidas/transladadas rigidamente), **os furos de pino ficam redondos**. O pino PIP e a ponta acompanham o proximal alongado (`translate([0,PIP_HOLE_Y+bd_of(f),…]) pin(…)`), mantendo a junta coaxial. Efeito 1:1 (médio 72→100 → alcance +27.6 mm).
 
 **Componentização.** Preview de mão montada + `phoenix_assembly.scad` partilhado (v14.36); correções de manifold da preview (v14.41–14.45); toggles por peça `show_palm/fingers/thumb/pins/gauntlet/tensioner` + `print_layout` (v14.45); cores por peça `color_*` (v14.46).

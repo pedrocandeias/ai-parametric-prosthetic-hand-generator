@@ -10,6 +10,14 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.8.0 — 2026-12-08
+
+fix: Flexy Beast — the flexy joints could not be fitted. Their lobes were rings (Ø joint_dia + 2.4 mm with a joint_dia bore), wider than the bores they must slide into, and the lobe spacing (8 × hand scale) did not match the bore spacing. They are now solid dogbones like the original Finger_Hinge_Plate: lobe = bore − 0.1 mm (measured to the flats of the 16-sided palm bores), bar = joint_thick − 0.1 mm, lobe spacing = the real bore-to-bore distance (10 mm for joint_dia 5, whatever the hand scale). Checked: no interference in the finger bores, the palm MCP bores or the palm thumb bore, for joint_dia 5 and 7. The palm thumb bore was a fixed Ø7 and now follows joint_dia.
+fix: UnLimbited Phoenix — the per-finger stretch bands (`stretch_shaft`) overlapped the PIP hole of the proximal phalanx and the fork hole of the fingertip, so any base length other than 31 mm squashed them (pinky of an 8-year-old: 2.5 mm inscribed, the pin could not go in). The bands now lie between the measured holes (proximal Y 26–41, fingertip Y −48…−18); every phalanx hole is round and the same size in all fingers.
+fix: Paraglider · Hand — fingertips drill their pivot hole at the finger's own scale (`adjusted_holes(fscale, …)`). The extra `scale(fscale/global_scale)` applied outside the holes left only the middle finger with the right hole; all tips now take the 1/16″ pin (1.58 mm).
+fix: Paraglider · Hand — the Reborn palm is built at the real scale. The palm file reads `$pg_overall_scale` and `$pg_pivot_size` (special variables reach a `use`d file, also in the platform's OpenSCAD WASM) instead of being re-scaled from outside by overall_scale/1.25, which also scaled the holes the palm sizes by inverse scaling: the 1/16″ knuckle pin holes were 1.26 mm on a 66 mm palm and 1.68 mm on an 88 mm palm, the M3 wrist holes 2.8–3.7 mm. Now 1.58 mm and 3.5 mm at every size; outer palm size unchanged.
+docs: flexy_beast.md §9, paraglider.md §4/§6 and relatorio-adaptacao-antropometrica.md describe the new joints, bands and palm scaling.
+
 ## v17.7.0 — 2026-12-08
 
 fix: AI grounding uses the population of the country the user states. `findBestProfileMatch` weighed a stated country (+1.5) below the dataset-quality tiebreak ("50th"/"hand" in the group name, +2), so "man, 28 years old, Mexico" anchored on ANSUR (USA) instead of the Mexican 25–29 group. When the group also fits the user's life stage, the country now weighs +4; without a known age it keeps +1.5, so a country alone cannot pull an adult towards a child group. The acceptance threshold is unchanged.

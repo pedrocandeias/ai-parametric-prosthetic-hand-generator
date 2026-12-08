@@ -1,7 +1,7 @@
 inch=25.4*1; // hidden from customizer by equation, useful for pins
 /* [Main setup] */
 // size of hand relative to tiny 100% model
-overall_scale=1.25; // [1.0:0.01:2.0]
+overall_scale=is_undef($pg_overall_scale) ? 1.25 : $pg_overall_scale; // [1.0:0.01:2.0] — HandFab passes the anthropometric scale in $pg_overall_scale
 // mirrored for right-hand?
 mirrored=false; // [false:left, true:right]
 // an identifying string for this hand, i.e. build date, builder, serial, etc. (15 characters/line max)
@@ -12,7 +12,7 @@ serial_line3="2020-12-10"; // 15
 include_wrist_stamping_die=true; // [true: die included, false: no die]
 /* [Structural parameters] */
 // size of pivot pins
-pivot_size=1.5875; // [1.5:metric 1.5, 1.5875:16th inch, 3.0:3mm screw]
+pivot_size=is_undef($pg_pivot_size) ? 1.5875 : $pg_pivot_size; // [1.5:metric 1.5, 1.5875:16th inch, 3.0:3mm screw]
 // extra clearance for pivots to adjust for printer tolerances
 pivot_extra_clearance=0; // [-0.5:0.01:0.5]
 // drill holes for steel pins
