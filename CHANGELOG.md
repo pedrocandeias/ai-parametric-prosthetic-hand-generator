@@ -10,6 +10,11 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.7.0 — 2026-12-08
+
+fix: AI grounding uses the population of the country the user states. `findBestProfileMatch` weighed a stated country (+1.5) below the dataset-quality tiebreak ("50th"/"hand" in the group name, +2), so "man, 28 years old, Mexico" anchored on ANSUR (USA) instead of the Mexican 25–29 group. When the group also fits the user's life stage, the country now weighs +4; without a known age it keeps +1.5, so a country alone cannot pull an adult towards a child group. The acceptance threshold is unchanged.
+fix: an age group whose range contains the user's age counts as the right life stage, and age proximity is measured to the range rather than its midpoint. A 15-year-old now falls in a "15-19" group (midpoint 17, read as adult before) instead of the 12-year-old one; of two ranges containing the age, the narrower one wins. Side effect: "teenage boy, 15 years old, Brazil" now anchors on Mexico 15–19 instead of Dutch age 12.
+
 ## v17.6.0 — 2026-12-06
 
 fix: UnLimbited Phoenix — the repaired palm and fingertip meshes (`phoenix_preview_meshes.scad`) were wound inside-out (negative volume). Face winding reversed (vertices unchanged): the palm, fingertips and thumb tip now export as proper solids. Before, Bambu Studio reported hundreds of non-manifold edges on each fingertip (e.g. "866 non-manifold edges" on the pinky tip) and "empty layer" warnings on the thumb; the inverted solids also subtracted from overlapping parts in the assembled preview, which is now a correct solid with the same shape and bounds.

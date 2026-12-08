@@ -150,6 +150,19 @@ function ageGroupFromYears(age) {
  * "65+"), and descriptive labels ("Adult (Military, 17–40)"). Returns null when
  * no number can be recovered.
  */
+/**
+ * Age span [min, max] covered by a stored `age_group` ("15-19" → [15, 19],
+ * "65+" → [65, Infinity], "8" → [8, 8]). Null when no number can be recovered.
+ */
+function profileAgeRange(ageGroup) {
+    if (ageGroup == null) return null;
+    const s = String(ageGroup);
+    const nums = (s.match(/\d{1,3}/g) || []).map(Number).filter(n => n > 0 && n <= 120);
+    if (nums.length === 0) return null;
+    if (/\+/.test(s) && nums.length === 1) return [nums[0], Infinity];
+    return [Math.min(...nums), Math.max(...nums)];
+}
+
 function profileAgeYears(ageGroup) {
     if (ageGroup == null) return null;
     const s = String(ageGroup);
@@ -171,6 +184,8 @@ function profileAgeYears(ageGroup) {
  *                            e.g. extracted by an LLM. Falls back to text parsing.
  * @returns {object|null} the best-matching row, or null
  */
+const COUNTRY_WEIGHT = 4;
+
 function findBestProfileMatch(text, profiles, hints = null) {
     if (!Array.isArray(profiles) || profiles.length === 0) return null;
     const lower = (text || '').toLowerCase();
@@ -195,20 +210,37 @@ function findBestProfileMatch(text, profiles, hints = null) {
 
         // Age category match (child / adult / elderly) — strong, discriminative.
         const pAge = profileAgeYears(p.age_group);
+        const range = profileAgeRange(p.age_group);
         const pAgeGroup = ageGroupFromYears(pAge);
+        // A range that contains the patient's age is the right life stage even when
+        // its midpoint is not (15 years in "15-19", whose midpoint 17 reads as adult).
+        const inRange = Number.isFinite(wantAge) && range && wantAge >= range[0] && wantAge <= range[1];
+        let stageMatch = false;
         if (wantAgeGroup && pAgeGroup) {
-            if (pAgeGroup === wantAgeGroup) score += 3;
+            stageMatch = inRange || pAgeGroup === wantAgeGroup;
+            if (stageMatch) score += 3;
             else score -= 2; // wrong life stage (e.g. adult dataset for a child)
         }
 
         // Numeric age proximity — disambiguates within a category (e.g. age 7 vs 2).
+        // Distance to the group's range (0 inside it), plus a tenth of the distance to
+        // its midpoint so that, of two ranges containing the age, the narrower or
+        // better-centred one wins ("15-19" over "15-59" for 15 years).
         if (Number.isFinite(wantAge) && Number.isFinite(pAge)) {
-            score += 1.5 * (1 - Math.min(Math.abs(wantAge - pAge), 40) / 40);
+            const outside = range ? Math.max(range[0] - wantAge, wantAge - range[1], 0) : Math.abs(wantAge - pAge);
+            const dist = outside + 0.1 * Math.abs(wantAge - pAge);
+            score += 1.5 * (1 - Math.min(dist, 40) / 40);
         }
 
-        // Country — substring of the patient text.
+        // Country — substring of the patient text. When the group also fits the
+        // patient's life stage, a stated country outweighs the dataset-quality
+        // tiebreak below (at most +2), so that population's data is used. Without a
+        // known life stage it keeps its old weight, so a country alone cannot pull an
+        // adult towards a child group.
         const country = (p.country || '').toLowerCase().trim();
-        if (country && country !== 'global' && lower.includes(country)) score += 1.5;
+        const countryMatch = Boolean(country && country !== 'global' && lower.includes(country));
+        const countryWeight = stageMatch ? COUNTRY_WEIGHT : 1.5;
+        if (countryMatch) score += countryWeight;
 
         // Dataset-quality preference: representative percentiles and surveys that
         // actually carry full hand measurements (so the grounding block won't be
@@ -217,10 +249,13 @@ function findBestProfileMatch(text, profiles, hints = null) {
         if (gn.includes('50th') || gn.includes('mean') || gn.includes('median')) score += 1;
         if (gn.includes('hand')) score += 1;
 
-        if (score > bestScore) { bestScore = score; best = p; }
+        // Acceptance threshold unchanged from when a country weighed 1.5: a country
+        // alone must not anchor a description with no sex or age signal.
+        const acceptScore = score - (countryMatch ? countryWeight - 1.5 : 0);
+        if (score > bestScore && acceptScore >= 3) { bestScore = score; best = p; }
     }
 
-    return bestScore >= 3 ? best : null;
+    return best;
 }
 
 /**
@@ -260,4 +295,5 @@ module.exports = {
     extractAge,
     ageGroupFromYears,
     profileAgeYears,
+    profileAgeRange,
 };
