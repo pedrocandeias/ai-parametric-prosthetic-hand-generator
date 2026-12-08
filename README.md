@@ -110,7 +110,7 @@ is a single command:
 
 With **no destination** it uses the configured cPanel target; the script stages
 the tree, takes a remote backup (DB + code tarball), then rsyncs. Useful flags:
-`--port N` (SSH port), `--yes` (skip the confirm prompt), `--delete` (mirror —
+`--port N` (SSH port; default 22022, the cPanel host's SSH port), `--yes` (skip the confirm prompt), `--delete` (mirror —
 removes stale remote files, use with care). To target a different host, pass
 `user@host:/path` explicitly. Use `./deploy.sh collect --tar` to stage a
 `deploy.tar.gz` locally without uploading.

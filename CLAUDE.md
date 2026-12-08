@@ -100,8 +100,9 @@ rsync of the working tree — there is no build step; `app.js`, `models/`, and t
 ./deploy.sh deploy               # → configured cPanel target, after a remote DB+code backup
 ```
 
-- With **no destination argument** it uses the configured cPanel target. Pass
-  `user@host:/path` (and `--port N`) to override; `--yes` skips the confirm
+- With **no destination argument** it uses the configured cPanel target
+  (`pedrocan@pedrocandeias.net`, **SSH port 22022** — port 22 times out on this
+  host; same port as bragagenda). Pass `user@host:/path` (and `--port N`) to override; `--yes` skips the confirm
   prompt; `--delete` mirrors (removes stale remote files — use with care).
 - `deploy.sh` **collects** the tree first, hard-excluding `.env`, `data/` (the
   live SQLite DB), `node_modules/`, `.git/`, `tests/`, and **`.htaccess`**, then
@@ -117,7 +118,11 @@ rsync of the working tree — there is no build step; `app.js`, `models/`, and t
 - **Client-only changes** (`app.js`, `index.html`, `models/`, `.scad`, `auth.js`)
   are live as soon as the browser refetches — no restart needed.
 - **Server changes** (`server/**`) need a **Restart** in the cPanel "Setup
-  Node.js App" panel; new dependencies also need **Run NPM Install** there.
+  Node.js App" panel, or over SSH:
+  `ssh -p 22022 pedrocan@pedrocandeias.net 'touch public_html/sites/handfab/tmp/restart.txt'`
+  (Passenger restarts the app on its next request). New dependencies also need
+  **Run NPM Install** in the panel.
+- If SSH is unreachable, `./deploy.sh ftp` uploads the changed files over FTPS.
 
 Full production guide (first-run cPanel app setup, env vars, TLS, backups) is in
 [DEPLOYMENT.md](DEPLOYMENT.md); a pm2 + Nginx VPS alternative is in

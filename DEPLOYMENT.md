@@ -153,7 +153,7 @@ proxies your domain to it automatically. The app is already compatible: it reads
 
    ```bash
    ./deploy.sh deploy <cpaneluser>@<host>:/home/<cpaneluser>/prosthetic-hand
-   # custom SSH port? prefix with: RSYNC_RSH="ssh -p 2222"
+   # custom SSH port? add --port N (the configured cPanel host uses --port 22022, its default)
    ```
 
 3. **Install dependencies** — click **Run NPM Install** in the panel, or via SSH activate

@@ -10,6 +10,11 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.8.1 — 2026-12-08
+
+chore: `deploy.sh` deploys over SSH on port 22022 by default (the cPanel host no longer answers on 22; same port as bragagenda).
+docs: CLAUDE.md, README.md, README.pt.md and DEPLOYMENT.md give port 22022, the SSH restart command (`touch tmp/restart.txt`) and the FTPS fallback.
+
 ## v17.8.0 — 2026-12-08
 
 fix: Flexy Beast — the flexy joints could not be fitted. Their lobes were rings (Ø joint_dia + 2.4 mm with a joint_dia bore), wider than the bores they must slide into, and the lobe spacing (8 × hand scale) did not match the bore spacing. They are now solid dogbones like the original Finger_Hinge_Plate: lobe = bore − 0.1 mm (measured to the flats of the 16-sided palm bores), bar = joint_thick − 0.1 mm, lobe spacing = the real bore-to-bore distance (10 mm for joint_dia 5, whatever the hand scale). Checked: no interference in the finger bores, the palm MCP bores or the palm thumb bore, for joint_dia 5 and 7. The palm thumb bore was a fixed Ø7 and now follows joint_dia.

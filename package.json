@@ -1,6 +1,6 @@
 {
   "name": "ai-parametric-prosthetic-hand-generator",
-  "version": "17.8.0",
+  "version": "17.8.1",
   "description": "AI-powered prosthetic hand customization with Node.js backend",
   "main": "server/index.js",
   "engines": {

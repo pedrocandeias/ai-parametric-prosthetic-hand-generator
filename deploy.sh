@@ -52,7 +52,7 @@ UPLOAD_ALL=false
 # with --port. The app runs under cPanel's "Setup Node.js App" (Passenger).
 REMOTE_USER="pedrocan"
 REMOTE_HOST="pedrocandeias.net"
-REMOTE_PORT="22"
+REMOTE_PORT="22022"   # the cPanel host accepts SSH only on 22022 (port 22 times out)
 REMOTE_PATH="/home/pedrocan/public_html/sites/handfab"
 
 # Files and directories that must NEVER reach the server, or that the server

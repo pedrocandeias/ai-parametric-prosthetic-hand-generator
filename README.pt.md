@@ -128,7 +128,7 @@ npm start                   # ou correr sob pm2 / systemd / Passenger
 ```
 
 O site em produção corre em **cPanel + Phusion Passenger** (Node 24). O `deploy.sh`
-tem um destino predefinido configurável, além de `--port`, `--dry-run` e uma cópia
+tem um destino predefinido configurável (SSH na porta 22022 do servidor cPanel), além de `--port`, `--dry-run` e uma cópia
 de segurança remota antes de implantar. Veja [DEPLOY-QUICKSTART.md](DEPLOY-QUICKSTART.md)
 para um guia passo a passo com pm2 + Nginx e [DEPLOYMENT.md](DEPLOYMENT.md) para o
 guia completo de produção, incluindo o caminho **cPanel/Passenger** (Opção C),
