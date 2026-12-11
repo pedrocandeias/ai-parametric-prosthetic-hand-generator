@@ -40,8 +40,8 @@ mirrored for the right hand:
 | `part` value | Module | Notes |
 |---|---|---|
 | `Palm` *(default)* | `Phoenix_Thermo_Palm_2()` | the exported part by default |
-| `Box` | `3Pin_Tensioner_Box()` | wrist tension box |
-| `TPins` | `3Tensionpins()` | tension pins |
+| `Box` | `Pin3_Tensioner_Box()` | wrist tension box |
+| `TPins` | `Tensionpins3()` | tension pins |
 | `Fingers` | `Phoenix_Fingers_Left()` | finger tips |
 | `Phalanx` | `Phoenix_Phalanx_Left()` | proximal phalanxes |
 | `Pins` | `Phoenix_Pins()` | hinge pins |

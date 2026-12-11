@@ -10,6 +10,10 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.10.0 — 2026-12-11
+
+fix: UnLimbited Phoenix render log no longer floods with DEPRECATED "variable names starting with digits" warnings — unused embedded modules renamed `3Pin_Tensioner_Box`→`Pin3_Tensioner_Box`, `3Tensionpins`→`Tensionpins3` (geometry unchanged)
+
 ## v17.9.0 — 2026-12-08
 
 fix: a re-sized model now looks re-sized. `<model-viewer>` framed every new render to its own bounding box, so after "Get AI suggestions" (e.g. an 8-year-old's hand) the smaller hand filled the view exactly as before and the change looked like no render had happened. While the same model is re-rendered the camera (orbit, target, field of view) now stays where it was; opening another model frames it afresh.
