@@ -10,6 +10,10 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.11.0 — 2026-12-12
+
+fix: Flexy Beast fingertip/thumb-tip export no longer includes the silicone grip pad fused into the tip (it filled the casting cavity, +~30% volume) — `exportLayout` now forces `show_pads = false`; the pad stays a preview-only overlay
+
 ## v17.10.0 — 2026-12-11
 
 fix: UnLimbited Phoenix render log no longer floods with DEPRECATED "variable names starting with digits" warnings — unused embedded modules renamed `3Pin_Tensioner_Box`→`Pin3_Tensioner_Box`, `3Tensionpins`→`Tensionpins3` (geometry unchanged)

@@ -647,7 +647,9 @@ module fingertip_pad(length) {
     }
 }
 
-// Silicone grip pad that fills the fingertip cavity — rendered only in preview.
+// Silicone grip pad that fills the fingertip cavity — preview only: the exporter
+// forces show_pads = false (models-config exportLayout), otherwise the pad would be
+// fused into the printed tip and fill the casting cavity.
 // fingertip_pad() is the exact subtracted shape, so rendering it as a colored
 // solid shows precisely what the silicone piece looks like in-situ.
 module fingerpad_solid(length = 15) {

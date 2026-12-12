@@ -670,7 +670,8 @@
       "id": "flexy_beast",
       "renderBackend": "manifold",
       "exportLayout": {
-        "print_layout": true
+        "print_layout": true,
+        "show_pads": false
       },
       "name": "Flexy Beast",
       "description": "Wrist-powered prosthetic hand adapted from the Flexy Beast by daprice — a mashup of the Parametric Cyborg Beast (MakerBlock) and the Flexy Hand (Steve Wood / Gyrobot). Flexible joints replace Chicago screws and elastics for a lighter, cheaper, easier-to-assemble design. Scale is derived from the Cyborg Beast sizing guide: xScaleFactor = (palm_breadth_mm + 5) / 55. All finger lengths are driven anthropometrically; per-finger proportions are inferred from the individual length inputs relative to the middle finger.",
