@@ -10,6 +10,10 @@
  *
  *   node scripts/pechand-sync.js update --dry-run verify the upstream file, change nothing
  *
+ * Model (default: pec_hand):
+ *   --model pec_hand_v2   PEC HAND 2.0 (experimental): models/active/pec_hand_v2/pechandv2.scad
+ *                         from upstream openscad/pechandv2.scad, wrapper pec_hand_v2.scad
+ *
  * Source (default: GitHub main, i.e. what is published):
  *   --local [dir]    use a local clone instead (default ../pechand, or $PECHAND_DIR)
  *
@@ -40,13 +44,35 @@ const crypto = require('crypto');
 const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const MODEL_DIR = path.join(ROOT, 'models/active/pec_hand');
-const COPY = path.join(MODEL_DIR, 'pechand.scad');
-const WRAPPER = path.join(MODEL_DIR, 'pec_hand.scad');
+// The platform models built on a PEC HAND upstream file: each one an unmodified copy of that
+// file next to its own wrapper.
+const TARGETS = {
+    pec_hand: { copy: 'pechand.scad', wrapper: 'pec_hand.scad', upstream: 'openscad/pechand.scad' },
+    pec_hand_v2: { copy: 'pechandv2.scad', wrapper: 'pec_hand_v2.scad', upstream: 'openscad/pechandv2.scad' },
+};
+const mi = process.argv.indexOf('--model');
+const MODEL_ID = mi >= 0 ? process.argv[mi + 1] : 'pec_hand';
+if (!TARGETS[MODEL_ID]) {
+    console.error(`Unknown --model ${MODEL_ID} (known: ${Object.keys(TARGETS).join(', ')})`);
+    process.exit(2);
+}
+const T = TARGETS[MODEL_ID];
+// Measurement combinations the model's "limits" notes and aiGuidance state as inconsistent
+// (both models): upstream refuses them with its own message, which is expected.
+const STATED = [{
+    rule: 'wrist variant: wrist circumference at least 150 mm and about 1.9 × the palm width',
+    when: (v) => v.arm_style === 'wrist' && v.wrist_circumference_mm < Math.max(150, 1.9 * v.palm_breadth_mm),
+    error: /wrist travel .* is below the required tendon travel/,
+}];
+const MODEL_DIR = path.join(ROOT, 'models/active', MODEL_ID);
+const COPY_NAME = T.copy;
+const WRAPPER_NAME = T.wrapper;
+const COPY = path.join(MODEL_DIR, COPY_NAME);
+const WRAPPER = path.join(MODEL_DIR, WRAPPER_NAME);
 const STATE = path.join(MODEL_DIR, 'upstream.json');
 const CONFIG = path.join(ROOT, 'models/models-config.json');
 const REPO = 'pedrocandeias/pechand';
-const UPSTREAM_PATH = 'openscad/pechand.scad';
+const UPSTREAM_PATH = T.upstream;
 const WATCHED_MODULES = ['print_layout', 'part_print'];
 const ARM_STYLES = ['wrist', 'elbow', 'humeral', 'shoulder'];
 // [label, wrapper -D, upstream -D]: defaults compared in each variant and with the servo pod
@@ -150,21 +176,22 @@ function verify(candidate, bin) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pechand-sync-'));
     const problems = [];
     try {
-        fs.writeFileSync(path.join(tmp, 'pechand.scad'), candidate);
+        fs.writeFileSync(path.join(tmp, COPY_NAME), candidate);
         for (const f of fs.readdirSync(MODEL_DIR)) {
-            if (f.endsWith('.scad') && f !== 'pechand.scad') fs.copyFileSync(path.join(MODEL_DIR, f), path.join(tmp, f));
+            if (f.endsWith('.scad') && f !== COPY_NAME) fs.copyFileSync(path.join(MODEL_DIR, f), path.join(tmp, f));
         }
-        const wrapper = path.join(tmp, 'pec_hand.scad');
+        const wrapper = path.join(tmp, WRAPPER_NAME);
+        const upstream = path.join(tmp, COPY_NAME);
 
         // 1. identity at the defaults, in every variant (and with the servo pod): the wrapper's
         //    reference values and overrides must reproduce upstream exactly
         const same = [];
         for (const [label, wDefs, uDefs] of IDENTITY_CASES) {
             const a = path.join(tmp, 'wrapper.off'), b = path.join(tmp, 'upstream.off');
-            const ra = render(bin, wrapper, a, wDefs), rb = render(bin, path.join(tmp, 'pechand.scad'), b, uDefs);
+            const ra = render(bin, wrapper, a, wDefs), rb = render(bin, upstream, b, uDefs);
             if (!ra.ok || !rb.ok) problems.push(`default render failed (${label}): ${ra.error || rb.error}`);
             else if (!fs.readFileSync(a).equals(fs.readFileSync(b))) {
-                problems.push(`wrapper defaults no longer reproduce upstream defaults (${label}) — an upstream default or reference dimension changed (compare the Customizer block with PW_REF_* and the overrides in pec_hand.scad)`);
+                problems.push(`wrapper defaults no longer reproduce upstream defaults (${label}) — an upstream default or reference dimension changed (compare the Customizer block with PW_REF_* and the overrides in ${WRAPPER_NAME})`);
             } else same.push(label);
         }
         console.log(`  defaults identical to upstream: ${same.length}/${IDENTITY_CASES.length} (${same.join(', ') || 'none'})`);
@@ -175,10 +202,10 @@ function verify(candidate, bin) {
         for (const [label, wDefs, uDefs] of IDENTITY_CASES) {
             const a = path.join(tmp, 'wl.stl'), b = path.join(tmp, 'ul.stl');
             const ra = render(bin, wrapper, a, [...wDefs, 'print_layout=true'], 'binstl');
-            const rb = render(bin, path.join(tmp, 'pechand.scad'), b, [...uDefs, 'view="print_layout"'], 'binstl');
+            const rb = render(bin, upstream, b, [...uDefs, 'view="print_layout"'], 'binstl');
             if (!ra.ok || !rb.ok) problems.push(`print layout render failed (${label}): ${ra.error || rb.error}`);
             else if (!sameShape(stlShape(a), stlShape(b))) {
-                problems.push(`the wrapper's print_layout() no longer matches upstream's (${label}) — a part was added, removed or moved upstream; update print_layout() in pec_hand.scad (and its export groups)`);
+                problems.push(`the wrapper's print_layout() no longer matches upstream's (${label}) — a part was added, removed or moved upstream; update print_layout() in ${WRAPPER_NAME} (and its export groups)`);
             } else sameLayout.push(label);
         }
         console.log(`  print layout identical to upstream: ${sameLayout.length}/${IDENTITY_CASES.length}`);
@@ -186,11 +213,11 @@ function verify(candidate, bin) {
         // 1b. the colour names the wrapper remaps must still be the ones upstream paints with
         const mapped = [...fs.readFileSync(WRAPPER, 'utf8').matchAll(/c == "(\w+)" \? color_/g)].map(m => m[1]);
         const gone = mapped.filter(n => !candidate.toString('utf8').includes(`"${n}"`));
-        if (gone.length) problems.push(`upstream no longer uses the colour(s) ${gone.join(', ')} — update pw_col() in pec_hand.scad or the colour parameters stop working`);
+        if (gone.length) problems.push(`upstream no longer uses the colour(s) ${gone.join(', ')} — update pw_col() in ${WRAPPER_NAME} or the colour parameters stop working`);
         console.log(`  colour names still used upstream: ${mapped.length - gone.length}/${mapped.length}`);
 
         // 2. parameter ranges: only the pins are built, the assert()s run on everything
-        const model = JSON.parse(fs.readFileSync(CONFIG, 'utf8')).models.find(m => m.id === 'pec_hand');
+        const model = JSON.parse(fs.readFileSync(CONFIG, 'utf8')).models.find(m => m.id === MODEL_ID);
         const quick = ['print_layout=true', ...model.parts.filter(p => p.id !== 'pins').map(p => `${p.toggles[0]}=false`)];
         const numeric = model.parameters.filter(p => p.type === 'number' && p.name !== 'pose');
         let runs = 0; const failed = []; const limits = [];
@@ -201,11 +228,19 @@ function verify(candidate, bin) {
                 runs++;
                 const r = render(bin, wrapper, path.join(tmp, 'q.stl'), [...quick, `arm_style="${style}"`, ...c], 'binstl');
                 if (r.ok) continue;
-                // the wrapper's own, stated limits ("PEC HAND (platform): …") are expected
-                (r.error.includes(PLATFORM_LIMIT) ? limits : failed).push(`${style} ${c[0] || '(defaults)'}: ${r.error.replace(/ in file.*/, '').slice(0, 200)}`);
+                // the wrapper's own, stated limits ("PEC HAND (platform): …") are expected, and so
+                // are measurement combinations the model's notes state as inconsistent
+                const vals = Object.fromEntries(numeric.map(p => [p.name, p.initial]));
+                vals.arm_style = style;
+                for (const d of c) { const [k, v] = d.split('='); vals[k] = Number(v); }
+                const rule = STATED.find(x => x.when(vals) && x.error.test(r.error));
+                const msg = `${style} ${c[0] || '(defaults)'}: ${r.error.replace(/ in file.*/, '').slice(0, 200)}`;
+                if (r.error.includes(PLATFORM_LIMIT)) limits.push(msg);
+                else if (rule) limits.push(`${style} ${c[0]}: stated rule — ${rule.rule}`);
+                else failed.push(msg);
             }
         }
-        console.log(`  parameter limits: ${runs - failed.length - limits.length}/${runs} build, ${limits.length} stopped by a stated platform limit`);
+        console.log(`  parameter limits: ${runs - failed.length - limits.length}/${runs} build, ${limits.length} stopped by a stated limit`);
         for (const l of limits) console.log(`    · ${l.replace(/ERROR: Assertion '.*?' failed: /, '')}`);
         for (const f of failed) problems.push(`range check — ${f}`);
     } finally {
@@ -218,7 +253,7 @@ async function main() {
     const argv = process.argv.slice(2);
     const cmd = argv[0];
     if (!['check', 'update', 'verify'].includes(cmd)) {
-        console.log('Usage: node scripts/pechand-sync.js check|update|verify [--local [dir]] [--dry-run] [--force]');
+        console.log('Usage: node scripts/pechand-sync.js check|update|verify [--model pec_hand|pec_hand_v2] [--local [dir]] [--dry-run] [--force]');
         process.exit(2);
     }
     const force = argv.includes('--force');
@@ -233,7 +268,7 @@ async function main() {
     const currentSha = sha256(current);
     console.log(`Platform copy: ${state.version ? 'v' + state.version : 'version not recorded'}${state.commit ? ' (' + state.commit + ')' : ''}  sha256 ${currentSha.slice(0, 12)}`);
     if (state.sha256 && state.sha256 !== currentSha) {
-        console.log('  WARNING: pechand.scad differs from the recorded upstream copy — it was edited here. It must stay an unmodified copy.');
+        console.log(`  WARNING: ${COPY_NAME} differs from the recorded upstream copy — it was edited here. It must stay an unmodified copy.`);
     }
 
     if (cmd === 'verify') {
@@ -248,7 +283,7 @@ async function main() {
     const up = localDir ? fromLocal(localDir) : await fromGitHub();
     const upSha = sha256(up.content);
     console.log(`Upstream     : ${up.version ? 'v' + up.version : 'version unknown'} (${up.commit}, ${up.date})  sha256 ${upSha.slice(0, 12)}  [${up.source}]`);
-    if (up.dirty) console.log('  NOTE: the local pechand.scad has uncommitted changes; the version and commit above describe the last commit, not this content.');
+    if (up.dirty) console.log(`  NOTE: the local ${UPSTREAM_PATH} has uncommitted changes; the version and commit above describe the last commit, not this content.`);
 
     const same = upSha === currentSha;
     const hashes = moduleHashes(up.content.toString('utf8'));
@@ -267,7 +302,7 @@ async function main() {
     const lines = (b) => b.toString('utf8').split('\n').length;
     console.log(`NEW VERSION upstream: ${lines(current)} → ${lines(up.content)} lines.`);
     const changed = WATCHED_MODULES.filter(n => state.watched_modules && state.watched_modules[n] !== hashes[n]);
-    for (const n of changed) console.log(`  NOTE: upstream module ${n}() changed — compare it with the wrapper's print_layout() in pec_hand.scad.`);
+    for (const n of changed) console.log(`  NOTE: upstream module ${n}() changed — compare it with the wrapper's print_layout() in ${WRAPPER_NAME}.`);
 
     if (cmd === 'check') {
         console.log('Run `npm run pechand:update` to bring it in.');
@@ -284,7 +319,7 @@ async function main() {
         for (const p of problems) console.log('  ✗ ' + p);
     }
     if (problems.length && !force && !dryRun) {
-        console.log(`\nNOT updated: ${problems.length} problem(s). The wrapper (pec_hand.scad) or the ranges in models-config.json need adapting.\nRe-run with --force to copy the new file anyway and work on the wrapper.`);
+        console.log(`\nNOT updated: ${problems.length} problem(s). The wrapper (${WRAPPER_NAME}) or the ranges in models-config.json need adapting.\nRe-run with --force to copy the new file anyway and work on the wrapper.`);
         process.exit(1);
     }
     if (dryRun) {
@@ -293,7 +328,7 @@ async function main() {
     }
     fs.writeFileSync(COPY, up.content);
     record();
-    console.log(`\nUpdated pechand.scad to ${up.version ? 'v' + up.version : up.commit}${problems.length ? ' (FORCED, with problems above)' : ''}.`);
+    console.log(`\nUpdated ${COPY_NAME} to ${up.version ? 'v' + up.version : up.commit}${problems.length ? ' (FORCED, with problems above)' : ''}.`);
     console.log('Next: add a CHANGELOG entry, bump package.json and the ?v= cache-busters, then commit and deploy (/cpd).');
     process.exit(problems.length ? 1 : 0);
 }

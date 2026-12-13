@@ -40,10 +40,12 @@ After an update: CHANGELOG entry, version bump, commit and deploy.
 | `finger_prox_len`, `thumb_prox_len` | `*_base_length_mm`, or the native share of `*_finger_length_mm` when 0 |
 | `finger_dist_len`, `thumb_dist_len` | total length minus the proximal length |
 | `stump_len` | `residual_palm_length_mm`, limited by the palm length |
-| `thumb_pos_x` | 2/3 of the palm length, kept on the knuckle block |
+| `thumb_pos_x` | 38/90 of the palm length (upstream's own automatic fit), between the wrist lug and the knuckles |
+| `thumb_standoff` | native 10 mm, or the thumb's hinge radius + 2 mm when larger (at most 18) |
 | `wrist_width`, `wrist_thick`, `forearm_sections`, `elbow_width`, `upper_sections` | native values × `wrist_circumference_mm / 155` |
 | section distances, `act_deck_offset`, `servo_tray_offset` | native values + 1.5 × the growth of the wrist lug radius |
-| `shoulder_cap_ap`, `shoulder_cap_depth` | native values × the wrist factor when it is above 1 |
+| `shoulder_cap_ap`, `shoulder_cap_depth` | native values (180 / 147 mm) × the wrist factor, or the hand factor, when above 1 |
+| `palm_cover_col` | `color_palm_cover` (upstream paints the two TPU plates with this value) |
 | `elbow_dist` | `forearm_length_mm`, limited by the bed size |
 | `build_volume` | `build_plate_mm` |
 | `view`, `quality`, `drive` | `print_layout` / `exploded_view`, `export_quality`, `servo_drive` |
@@ -69,3 +71,18 @@ arm to fit; `wrist_circumference_mm` is not used), raises the forearm to at leas
 grows the cap depth with the hand, and stops on a bed under 218 mm with a plain
 "PEC HAND (platform): …" message. `npm run pechand:verify` compares defaults and the print
 layout with upstream in every variant (and with the servo pod).
+
+## Wrist circumference (since upstream 0.66)
+
+The 0.66 thumb needs more tendon travel (18.7 mm at the defaults), so in the wrist-powered
+variant the wrist must be at least about 148 mm for the native hand, and more for a larger one
+(170 mm for a 90–110 mm palm). The platform minimum is 150 mm, and the notes, help and AI
+guidance state the rule "at least 150 mm and about 1.9 × the palm width". The range check in
+`npm run pechand:verify` counts a refusal that breaks this stated rule as expected.
+
+## PEC HAND 2.0
+
+`models/active/pec_hand_v2/` holds the experimental PEC HAND 2.0: upstream `pechandv2.scad`
+(unmodified) and `pec_hand_v2.scad`, a copy of this wrapper (include, knuckle sweep 5° and the
+elastic-cord caps group differ). Update and check it with `npm run pechandv2:check`,
+`pechandv2:update` and `pechandv2:verify`. A change to this wrapper's derivations belongs in both.

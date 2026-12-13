@@ -273,6 +273,7 @@ window.TRANSLATIONS = {
         // Admin › Models tab (admin-models.js)
         "admin.tabModels": "Models",
         "dash.draft": "draft",
+        "dash.experimental": "experimental",
         "mdl.heading": "Parametric models",
         "mdl.new": "New model",
         "mdl.hint": "Repository models ship with the code and are read-only here. Models added here are stored on the server (database + data/models/), survive deploys and are available immediately — no restart. Drafts are only visible to admins.",
@@ -826,6 +827,7 @@ window.TRANSLATIONS = {
         // Admin › Models tab (admin-models.js)
         "admin.tabModels": "Modelos",
         "dash.draft": "rascunho",
+        "dash.experimental": "experimental",
         "mdl.heading": "Modelos paramétricos",
         "mdl.new": "Novo modelo",
         "mdl.hint": "Os modelos do repositório vêm com o código e aqui são só de leitura. Os modelos adicionados aqui ficam guardados no servidor (base de dados + data/models/), sobrevivem aos deploys e ficam disponíveis de imediato — sem reiniciar. Os rascunhos só são visíveis para administradores.",

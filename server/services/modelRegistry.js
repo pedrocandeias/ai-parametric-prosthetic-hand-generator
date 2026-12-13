@@ -186,6 +186,8 @@ const definitionSchema = z.object({
     // "Limits and when to choose" notes: one line each, shown under the description
     limits: z.array(text(600)).max(12).optional(),
     limits_pt: z.array(text(600)).max(12).optional(),
+    // Still in development upstream: a badge on the card and by the model name
+    experimental: z.boolean().optional(),
     renderCall: z.string().max(500).optional(),
     parts: z.array(z.object({
         id: z.string().max(60),

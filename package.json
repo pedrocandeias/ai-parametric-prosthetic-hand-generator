@@ -1,6 +1,6 @@
 {
   "name": "ai-parametric-prosthetic-hand-generator",
-  "version": "17.18.0",
+  "version": "18.0.0",
   "description": "AI-powered prosthetic hand customization with Node.js backend",
   "main": "server/index.js",
   "engines": {
@@ -15,6 +15,9 @@
     "pechand:check": "node scripts/pechand-sync.js check",
     "pechand:update": "node scripts/pechand-sync.js update",
     "pechand:verify": "node scripts/pechand-sync.js verify",
+    "pechandv2:check": "node scripts/pechand-sync.js check --model pec_hand_v2",
+    "pechandv2:update": "node scripts/pechand-sync.js update --model pec_hand_v2",
+    "pechandv2:verify": "node scripts/pechand-sync.js verify --model pec_hand_v2",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:unit": "node --test test/*.test.js",

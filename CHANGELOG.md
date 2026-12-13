@@ -10,6 +10,18 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v18.0.0 — 2026-12-13
+
+feat: new model **PEC HAND 2.0** (`pec_hand_v2`), marked experimental, listed after the Cyborg Beast. `models/active/pec_hand_v2/pechandv2.scad` is an unmodified copy of upstream `openscad/pechandv2.scad` (v0.66.3, `b4e521a`), wrapped by `pec_hand_v2.scad`, a copy of the PEC HAND wrapper: same canonical parameters, limb levels and colours, plus an export group for the ten elastic-cord caps (19 groups). Its notes, description and AI guidance say it is in development upstream and that its parameters and parts may still change
+feat: models can be marked `experimental` in their definition (registry schema): a badge on the model card and next to the model name (EN/PT)
+feat: PEC HAND updated to upstream v0.66.0 (`e2c0dae`, was v0.50.0): swivel thumb on the palm's radial wall, two flat TPU palmar plates (`palm_cover`, `palm_plate`) instead of the palm pad, servo pod button cap and tendon comb, upper-arm cover in the shoulder variant. The wrapper follows the new references: thumb 32 + 28 mm (default thumb length 60 mm, was 68), thumb position 38/90 of the palm length, swivel standoff grown with a thicker thumb, shoulder cap depth 147 mm; its print layout mirrors upstream's plates again, with a new *Thumb swivel link* export group (18 groups), the palmar plates in the palm-cover group and the swivel pin in the pins group. Defaults and print layout identical to upstream in every variant (`npm run pechand:verify`)
+fix: PEC HAND colours — *Palmar plates* now colours the TPU palm cover and palm plate (upstream paints them with a value, not a colour name), *Fingertip pads* the grip pads; defaults follow upstream's new colours
+fix: PEC HAND (and 2.0) wrist circumference minimum 150 mm (was 135): the 0.66 thumb needs more tendon travel, and a thinner wrist cannot give it in the wrist-powered variant. Help, limits and AI guidance state "at least 150 mm and about 1.9 × the palm width"
+chore: `scripts/pechand-sync.js` takes `--model pec_hand_v2` (npm `pechandv2:check|update|verify`); its range check counts a refusal that breaks a rule the model's notes state as expected
+chore: card pictures — new for PEC HAND 2.0, re-rendered for PEC HAND (moved thumb); `scripts/render-thumbnails/views.json` has `pec_hand_v2`
+test: `archive/tests/model_limits_materials_scad.spec.js` — PEC HAND 2.0 after the Cyborg Beast with its badge (card and model name), and in-browser renders of PEC HAND and PEC HAND 2.0
+docs: README (EN/PT) model table and tree, `models/active/pec_hand/README.md` (new derivations, wrist rule, 2.0), new `models/active/pec_hand_v2/README.md`
+
 ## v17.18.0 — 2026-12-13
 
 fix: Paraglider Hand — each finger's base phalanx now fits the palm at any finger length. The tab that sits in the palm's knuckle slot was scaled with the finger while the slot follows the palm, so a finger longer than the palm scale did not fit (85 mm index: 8.26 mm tab in a 7.5 mm slot; any finger on a palm narrower than the fingers) and shorter ones were loose (55 mm pinky: 2.15 mm play). The proximal end of the tab is now sized from the palm scale and the distal end (into the fingertip fork) from the finger scale, both with the original 0.5 mm clearance (`solid_phalanx` / `cut_phalanx` take an optional `prox_tab_thickness`); thumb included, both palm styles

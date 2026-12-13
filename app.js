@@ -436,6 +436,9 @@ class ParameterEditor {
         const infoDiv = document.getElementById('model-info');
         document.getElementById('model-name').textContent = this.locField(model, 'name');
         document.getElementById('model-description').textContent = this.locField(model, 'description');
+        // models still in development upstream (model.experimental) carry a badge by the name
+        const expEl = document.getElementById('model-experimental');
+        if (expEl) expEl.hidden = !model.experimental;
         this.renderModelLinks(model);
         this.renderModelLimits(model);
         infoDiv.style.display = 'block';

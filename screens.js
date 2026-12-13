@@ -154,7 +154,7 @@ const Screens = (() => {
                     </div>
                     <div class="sel-model-body">
                         <h3>
-                            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:middle;margin-right:5px;opacity:0.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>${esc(m.name)}${m.draft ? ` <span class="sel-draft-badge">${t('dash.draft')}</span>` : ''}
+                            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:middle;margin-right:5px;opacity:0.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>${esc(m.name)}${m.experimental ? ` <span class="sel-exp-badge">${t('dash.experimental')}</span>` : ''}${m.draft ? ` <span class="sel-draft-badge">${t('dash.draft')}</span>` : ''}
                         </h3>
                         <p>${esc(cardDesc.slice(0, 130))}${cardDesc.length > 130 ? '…' : ''}</p>
                         ${palmRangeChip(m)}

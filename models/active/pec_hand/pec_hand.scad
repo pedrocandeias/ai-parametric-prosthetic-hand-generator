@@ -46,7 +46,7 @@ ring_finger_length_mm = 84; // [56:1:110]
 pinky_finger_length_mm = 66; // [52:1:85]
 
 // Thumb, knuckle (MCP) to tip (mm)
-thumb_length_mm = 68; // [54:1:90]
+thumb_length_mm = 60; // [54:1:90]
 
 // Circumference of the limb at the wrist. Sets wrist and forearm width and thickness (mm)
 wrist_circumference_mm = 155; // [135:1:260]
@@ -88,10 +88,10 @@ build_plate_mm = 220; // [200:10:400]
 /* [Colors] */
 // Palm body
 color_palm = "#DEB887";
-// Palm cover; in the assembled view also the fingertip pads
-color_palm_cover = "#696969";
-// Flexible palm pad and the pads group of the print layout
-color_pads = "#2F4F4F";
+// Palmar plates (palm cover and palm plate, TPU)
+color_palm_cover = "#E2B296";
+// Fingertip grip pads (TPU)
+color_pads = "#696969";
 // Proximal segments of the five digits
 color_finger_base = "#F5DEB3";
 // Distal segments of the five digits
@@ -114,6 +114,7 @@ color_pins = "#C0C0C0";
 // Part groups shown in the print layout (used by the per-part export)
 export_palm = true;
 export_palm_cover = true;
+export_thumb_swivel = true;
 export_index_prox = true;
 export_index_dist = true;
 export_middle_prox = true;
@@ -141,8 +142,8 @@ PW_REF_BREADTH = 72;                         // native palm_width
 PW_REF_WRIST_CIRC = 155;                     // circumference of the native 58 x 40 mm wrist section
 PW_REF_W = [17, 18, 17, 15, 19];             // native digit widths (index..thumb)
 PW_REF_T = [14, 14.5, 14, 13, 15];           // native digit thicknesses
-PW_REF_L1 = [42, 46, 43, 34, 36];            // native proximal lengths
-PW_REF_L = [82, 90, 84, 66, 68];             // native total lengths
+PW_REF_L1 = [42, 46, 43, 34, 32];            // native proximal lengths
+PW_REF_L = [82, 90, 84, 66, 60];             // native total lengths
 PW_REF_RE = max(PW_REF_T) / 2;               // largest native hinge radius
 
 pw_k = palm_breadth_mm / PW_REF_BREADTH;     // width factor
@@ -180,11 +181,18 @@ pw_re_max = max([for (i = [0:3]) pw_T[i]]) / 2;
 // The residual palm cannot reach into the solid knuckle block, and the thumb
 // base must sit on that block.
 pw_pad_t = 3;                                // native liner allowance
+PW_KNUCKLE_SWEEP = 4;                        // native knuckle_sweep_angle
 pw_stump = min(residual_palm_length_mm,
                palm_length_mm - 35 - pw_pad_t,
                palm_length_mm - pw_re_max - 33.5 - pw_pad_t
-                   - (pw_W[2] + pw_W[3] + 3) * sin(4));
-pw_thumb_x = pw_clamp(palm_length_mm * 60 / 90, pw_stump + pw_pad_t + 12, palm_length_mm - 20);
+                   - (pw_W[2] + pw_W[3] + 3) * sin(PW_KNUCKLE_SWEEP));
+// The thumb's swivel pin sits on the palm's radial wall, 38 mm from the wrist axis on the
+// native 90 mm palm; it follows the palm length (as PEC HAND's own automatic fit does) and
+// must stay between the wrist lug (palm_x0 + 20 = 27 mm) and the knuckles.
+pw_thumb_x = pw_clamp(palm_length_mm * 38 / 90, 27, palm_length_mm - pw_T[4] / 2 - 2);
+// The swivel boss stands outside the palm wall by at least its radius + 2 mm (native 10 mm,
+// at most 18): a thicker thumb on a large hand moves it out.
+pw_thumb_standoff = min(18, max(10, pw_T[4] / 2 + 2));
 
 // The shoulder variant has no residual arm to fit: its forearm and upper arm keep
 // PEC HAND's native size, which its forearm housing (servos, board and cell, fixed
@@ -252,6 +260,7 @@ thumb_dist_len = pw_L2[4];
 thumb_width = pw_W[4];
 thumb_thick = pw_T[4];
 thumb_pos_x = pw_thumb_x;
+thumb_standoff = pw_thumb_standoff;
 
 wrist_width = 58 * pw_kwv();
 wrist_thick = 40 * pw_kwv();
@@ -259,9 +268,9 @@ forearm_sections = [[12 + pw_sh(), 58 * pw_kwv(), 40 * pw_kwv(), 2.8], [75 + pw_
                     [135 + pw_sh(), 80 * pw_kwv(), 64 * pw_kwv(), 2.5]];
 elbow_dist = min(pw_forearm(), pw_bed_forearm());
 build_volume = [build_plate_mm, build_plate_mm, 250];
-// upstream defaults 180 / 130 (0.49), within its ranges (up to 200 / 240) and the bed
+// upstream defaults 180 / 147 (0.66), within its ranges (up to 200 / 240) and the bed
 shoulder_cap_ap = min(build_plate_mm, 200, 180 * max(1, pw_kwv()));
-shoulder_cap_depth = min(240, 130 * pw_hand_f);
+shoulder_cap_depth = min(240, 147 * pw_hand_f);
 elbow_width = 84 * pw_kwv();
 act_deck_offset = 30 + pw_sh();
 servo_tray_offset = 46 + pw_sh();            // upstream default 46 since 0.50
@@ -274,73 +283,73 @@ if (pw_shoulder() && forearm_length_mm < PW_SH_MIN_FOREARM)
     echo(str("PEC HAND: shoulder variant forearm raised to ", PW_SH_MIN_FOREARM, " mm to hold its servo housing"));
 
 // ---- print layout with selectable groups ----------------------------------
-// Same positions as the upstream print_layout(), so that the groups exported
-// one by one still make up the complete plates. Every group contains at least
-// one part in every variant.
+// Same plates and positions as the upstream print_layout() (on_plate, lp), so that the
+// groups exported one by one still make up the complete plates. Every group contains at
+// least one part in every variant.
+palm_cover_col = color_palm_cover;          // upstream paints the TPU plates with this value
 module print_layout() {
-    bx = build_volume[0] + 20;
     digit_on = [[export_index_prox, export_index_dist], [export_middle_prox, export_middle_dist],
                 [export_ring_prox, export_ring_dist], [export_little_prox, export_little_dist],
                 [export_thumb_prox, export_thumb_dist]];
-
-    // plate 0: palm and digits
-    if (export_palm) color("BurlyWood") translate([lug_r + 6, 62, 0]) part_print("palm");
-    if (export_palm_cover) color("DimGray") translate([lug_r + 6, 150, 0]) part_print("palm_cover");
-    for (i = [0:4]) {
-        if (digit_on[i][0]) color("Wheat") translate([18 + 26 * i, 132, 0]) rotate(90)
-            part_print(str(digit_names[i], "_prox"));
-        if (digit_on[i][1]) color("Tan") translate([134, 14 + 23 * i, 0])
-            part_print(str(digit_names[i], "_dist"));
-    }
-
-    // plate 1: gauntlet / upper-arm cuff; plates 3 and 4: forearm (+ cover) and shoulder cap
-    if (export_arm) {
-        color("SteelBlue") translate([bx + (shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8), shoulder ? 60 : 52, 0])
-            part_print("gauntlet");
-        if (elbow) color("CadetBlue")
-            translate([3 * bx + (shoulder ? elbow_dist + lock_r + lock_tab_r + 2 : elbow_dist + lug_r + 4), 62, 0])
-                part_print("forearm");
-        if (shoulder) color("LightSteelBlue") translate([3 * bx + 4, 168, 0]) part_print("forearm_cover");
-        if (shoulder) color("SlateBlue") translate([4 * bx + sh_off + sh_top + 8, 70, 0]) part_print("shoulder_cap");
-    }
-
-    // plate 1: tensioner, or tendon carriage, or servo pod
-    if (export_actuation) {
-        if (servo_on) {
-            color("SteelBlue") translate([bx + 150, 130, 0]) rotate(90) part_print("servo_tray");
-            color("LightSteelBlue") translate([bx + 80, 130, 0]) rotate(90) part_print("servo_cover");
-            for (k = [0:servo_count - 1]) color("Orange") translate([bx + 150 + 26 * k, 196, 0]) part_print("servo_drum");
-        } else if (!humeral) {
-            for (j = [0:4]) color("Orange") translate([bx + 130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) part_print("act_slider");
-            color("LightSteelBlue") translate([bx + 190, 150, 0]) rotate(90) part_print("act_cover");
-        } else if (carriage) {
-            color("Orange") translate([bx + 140, 130, 0]) part_print("tendon_carriage");
-            color("Orange") translate([bx + 150, 160, 0]) part_print("cable_hanger");
+    on_plate(0) {
+        if (export_palm) translate([lug_r + 6, 62, 0]) lp("palm");
+        for (i = [0:4]) {
+            if (digit_on[i][0]) translate([18 + 26 * i, 132, 0]) rotate(90) lp(str(digit_names[i], "_prox"));
+            if (digit_on[i][1]) translate([134, 14 + 23 * i, 0]) lp(str(digit_names[i], "_dist"));
         }
-        // shoulder variant: the servo drums of its forearm housing (plate 2)
-        if (shoulder) for (k = [0:servo_count - 1]) color("Orange") translate([2 * bx + 120 + 26 * k, 30, 0]) part_print("servo_drum");
+        if (export_thumb_swivel) translate([150, 132, 0]) lp("thumb_swivel");
     }
-
-    // plate 1: fit-test coupon
-    if (export_coupon) color("Gainsboro") {
-        translate([bx + 8, 190, 0]) part_print("coupon");
-        translate([bx + 140, 190, 0]) part_print("coupon_lid");
+    on_plate(1) {
+        if (export_arm) translate([shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8, shoulder ? 60 : 52, 0]) lp("gauntlet");
+        if (export_actuation) {
+            if (servo_on) {
+                translate([150, 130, 0]) rotate(90) lp("servo_tray");
+                translate([80, 130, 0]) rotate(90) lp("servo_cover");
+                translate([150 + 26 * servo_count, 196, 0]) lp("button_cap");
+                translate([110, 204, 0]) rotate(90) lp("tendon_comb");
+                for (k = [0:servo_count - 1]) translate([150 + 26 * k, 196, 0]) lp("servo_drum");
+            } else if (!humeral) {
+                for (j = [0:4]) translate([130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) lp("act_slider");
+                translate([190, 150, 0]) rotate(90) lp("act_cover");
+            } else if (carriage) {
+                translate([140, 130, 0]) lp("tendon_carriage");
+                translate([150, 160, 0]) lp("cable_hanger");
+            }
+        }
+        // shoulder variant: the upper arm's lid takes this place; the coupon moves to plate 2
+        if (shoulder) { if (export_arm) translate([4, 122, 0]) lp("upper_cover"); }
+        else if (export_coupon) {
+            translate([8, 190, 0]) lp("coupon");
+            translate([140, 190, 0]) lp("coupon_lid");
+        }
     }
-
-    // plate 2: flexible pads (TPU)
-    if (export_pads) color("DarkSlateGray") {
-        translate([lug_r + 70, 150, 0]) part_print("palm_pad");
-        for (i = [0:4]) translate([2 * bx + 10, 15 + 22 * i, 0]) part_print(str(digit_names[i], "_pad"));
+    if (shoulder && export_arm) on_plate(4) translate([sh_off + sh_top + 8, 70, 0]) lp("shoulder_cap");
+    if (elbow && export_arm) on_plate(3) {
+        translate([shoulder ? elbow_dist + lock_r + lock_tab_r + 2 : elbow_dist + lug_r + 4, 62, 0]) lp("forearm");
+        if (shoulder) translate([4, 168, 0]) lp("forearm_cover");
     }
-
-    // plate 2: pins
-    if (export_pins) color("Silver") {
-        for (i = [0:4]) translate([2 * bx + 70, 15 + 12 * i, 0]) part_print(str(digit_names[i], "_pin"));
-        translate([2 * bx + 70, 80, 0]) part_print("thumb_base_pin");
-        translate([2 * bx + 70, 92, 0]) part_print("knuckle_pin_r");
-        translate([2 * bx + 70, 104, 0]) part_print("knuckle_pin_u");
-        for (k = [0, 1]) translate([2 * bx + 70, 116 + 12 * k, 0]) part_print("wrist_pin");
-        if (shoulder) translate([2 * bx + 10, 140, 0]) part_print("elbow_pin");
+    on_plate(2) {
+        if (export_pads) for (i = [0:4]) translate([10, 15 + 22 * i, 0]) lp(str(digit_names[i], "_pad"));
+        if (export_palm_cover) {
+            translate([130, 140, 0]) lp("palm_cover");                 // TPU, on the flexible plate
+            translate([165, 55, 0]) lp("palm_plate");
+        }
+        if (export_pins) {
+            for (i = [0:4]) translate([70, 15 + 12 * i, 0]) lp(str(digit_names[i], "_pin"));
+            translate([70, 80, 0]) lp("thumb_base_pin");
+            translate([100, 80, 0]) lp("thumb_swivel_pin");
+            translate([70, 92, 0]) lp("knuckle_pin_r");
+            translate([70, 104, 0]) lp("knuckle_pin_u");
+            for (k = [0, 1]) translate([70, 116 + 12 * k, 0]) lp("wrist_pin");
+        }
+        if (shoulder) {
+            if (export_pins) translate([10, 140, 0]) lp("elbow_pin");
+            if (export_coupon) {
+                translate([8, 190, 0]) lp("coupon");
+                translate([140, 190, 0]) lp("coupon_lid");
+            }
+            if (export_actuation) for (k = [0:servo_count - 1]) translate([120 + 26 * k, 30, 0]) lp("servo_drum");
+        }
     }
 }
 
@@ -349,8 +358,7 @@ module print_layout() {
 // one for every call in this file and in pechand.scad, and maps those names to the colour
 // parameters above; any other colour (tendons, electronics, aids) passes through unchanged.
 function pw_col(c) = c == "BurlyWood" ? color_palm
-    : c == "DimGray" ? color_palm_cover
-    : c == "DarkSlateGray" ? color_pads
+    : c == "DimGray" ? color_pads
     : c == "Wheat" ? color_finger_base
     : c == "Tan" ? color_finger_tip
     : c == "SteelBlue" ? color_socket
