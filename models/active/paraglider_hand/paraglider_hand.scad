@@ -306,13 +306,24 @@ module _thumb_tip(fscale=global_scale) {
             offsets=[[[0,-20*0.77,9*0.72],0]], dia=pivot_pin_dia)
             scale([1.1,0.77,0.72]) finger(slotwidth=nominal_slotwidth/1.1, thumb=true);
 }
+// Phalanx tab widths, in the part's local units (before scale(fscale) and the thumb's
+// extra 1.1 in X). The proximal end sits in the palm's knuckle slot, cut
+// nominal_slotwidth × palm scale wide; the distal end sits in the fingertip's fork,
+// nominal_slotwidth × finger scale wide. Each end gets its own width so both keep
+// nominal_clearance at any finger length. With one width for both, scaled by the
+// finger, a tab was 2.15 mm loose on a 55 mm pinky and did not fit an 85 mm index
+// (8.26 mm tab in a 7.5 mm slot), or any finger on a palm narrower than the fingers.
+function prox_tab_local(fscale, xs=1) = (nominal_slotwidth * overall_scale - nominal_clearance) / (fscale * xs);
+function dist_tab_local(fscale, xs=1) = (nominal_slotwidth - nominal_clearance / fscale) / xs;
 module _finger_phalanx(fscale=global_scale) {
     cut_phalanx(palm_pivot_size=pivot_dia, knuckle_pivot_size=pivot_dia,
-        tab_thickness=adjusted_tabwidth, scale_size=fscale, thumb=false);
+        tab_thickness=dist_tab_local(fscale), prox_tab_thickness=prox_tab_local(fscale),
+        scale_size=fscale, thumb=false);
 }
 module _thumb_phalanx(fscale=global_scale) {
     scale([1.1,1,1]) cut_phalanx(palm_pivot_size=pivot_dia, knuckle_pivot_size=pivot_dia,
-        tab_thickness=adjusted_tabwidth/1.1, scale_size=fscale, thumb=true);
+        tab_thickness=dist_tab_local(fscale, 1.1), prox_tab_thickness=prox_tab_local(fscale, 1.1),
+        scale_size=fscale, thumb=true);
 }
 
 // ════════════════════════════════════════════════════════════════════════════════

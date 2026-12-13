@@ -183,12 +183,28 @@ const definitionSchema = z.object({
         label_pt: text(120).optional(),
         url: z.string().max(500).regex(/^https?:\/\/[^\s<>"']+$/i, 'Links must be http(s) URLs'),
     })).max(10).optional(),
+    // "Limits and when to choose" notes: one line each, shown under the description
+    limits: z.array(text(600)).max(12).optional(),
+    limits_pt: z.array(text(600)).max(12).optional(),
     renderCall: z.string().max(500).optional(),
     parts: z.array(z.object({
         id: z.string().max(60),
         name: text(120),
         toggles: z.array(z.string().max(80)).max(20),
+        // Recommended material for this part, as the model's source states it
+        material: text(300).optional(),
+        material_pt: text(300).optional(),
     }).passthrough()).max(60).optional(),
+    // Materials panel: general note, non-printed items, and where the information comes from
+    materialsNote: text(1000).optional(),
+    materialsNote_pt: text(1000).optional(),
+    hardware: z.array(text(300)).max(30).optional(),
+    hardware_pt: z.array(text(300)).max(30).optional(),
+    materialsSources: z.array(z.object({
+        label: text(160),
+        label_pt: text(160).optional(),
+        url: z.string().max(500).regex(/^https?:\/\/[^\s<>"']+$/i, 'Links must be http(s) URLs'),
+    })).max(10).optional(),
     parameters: z.array(paramSchema).min(1, 'At least one parameter is required').max(400),
 }).passthrough().superRefine((d, ctx) => {
     const names = new Set();

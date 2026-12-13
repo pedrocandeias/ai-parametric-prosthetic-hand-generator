@@ -32,6 +32,47 @@
           "url": "https://github.com/pedrocandeias/pechand"
         }
       ],
+      "limits": [
+        "Palm width 70–110 mm. Each printed finger segment needs about 25 mm, so this design does not reach small children's hands.",
+        "Built from the measurements, not a scaled mesh: pins, clearances and walls stay printable at every size. It refuses to build, with a message in the status bar, when measurements are inconsistent (e.g. a wrist circumference below about 1.6 × the palm width).",
+        "Four limb levels: wrist-powered (partial hand), elbow-powered (forearm), transhumeral and shoulder. Forearm length 160–260 mm, limited by the printer bed.",
+        "Experimental bench prototype: not fitted, load-tested or clinically assessed.",
+        "Choose it for: teenagers and adults, at any limb level, when the measurements are known."
+      ],
+      "limits_pt": [
+        "Largura da palma 70–110 mm. Cada segmento impresso dos dedos precisa de cerca de 25 mm, por isso este modelo não chega às mãos de crianças pequenas.",
+        "Construído a partir das medidas, não é uma malha escalada: pinos, folgas e paredes mantêm-se imprimíveis em qualquer tamanho. Recusa-se a gerar, com uma mensagem na barra de estado, quando as medidas são incoerentes (p. ex. circunferência do pulso abaixo de cerca de 1,6 × a largura da palma).",
+        "Quatro níveis de amputação: acionada pelo pulso (mão parcial), pelo cotovelo (antebraço), transumeral e ombro. Comprimento do antebraço 160–260 mm, limitado pela mesa da impressora.",
+        "Protótipo experimental de bancada: não foi adaptado a utilizadores, testado em carga nem avaliado clinicamente.",
+        "Escolha-o para: adolescentes e adultos, em qualquer nível de amputação, quando as medidas são conhecidas."
+      ],
+      "materialsNote": "PETG is the suggested starting point (tougher and less brittle than PLA). PLA is fine for the coupon and first fit checks. Bench-prototype suggestions, not material qualifications.",
+      "materialsNote_pt": "O PETG é o ponto de partida sugerido (mais tenaz e menos frágil do que o PLA). O PLA serve para o provete e as primeiras verificações de encaixe. Sugestões de protótipo de bancada, não qualificações de material.",
+      "hardware": [
+        "Braided polyethylene line, about 0.8 mm: 5 × 400 mm (tendons)",
+        "Round elastic cord, 2 mm: 5 × 150 mm (return)",
+        "M3 × 30 screw + M3 hex nut: 5 (tension adjusters)",
+        "Hook-and-loop strap, 20 mm wide: 2 (gauntlet)",
+        "Closed-cell foam, 3 mm (liner)",
+        "Flexible adhesive (TPU pads; to be checked on the bench)",
+        "Only with pin_style = \"rod\": Ø3 mm stainless rod or dowel, cut to the lengths the model reports"
+      ],
+      "hardware_pt": [
+        "Linha de polietileno entrançado, cerca de 0,8 mm: 5 × 400 mm (tendões)",
+        "Cordão elástico redondo, 2 mm: 5 × 150 mm (retorno)",
+        "Parafuso M3 × 30 + porca sextavada M3: 5 (ajuste da tensão)",
+        "Fita de velcro, 20 mm de largura: 2 (manopla)",
+        "Espuma de célula fechada, 3 mm (forro)",
+        "Adesivo flexível (almofadas em TPU; a verificar em bancada)",
+        "Só com pin_style = \"rod\": varão ou cavilha de inox Ø3 mm, cortado nos comprimentos indicados pelo modelo"
+      ],
+      "materialsSources": [
+        {
+          "label": "PEC HAND reference, §5 Bill of materials and §7 Printing",
+          "label_pt": "Referência PEC HAND, §5 Lista de materiais e §7 Impressão",
+          "url": "https://github.com/pedrocandeias/pechand/blob/main/docs/pechand-reference.md"
+        }
+      ],
       "dependencies": [
         {
           "url": "active/pec_hand/pechand.scad",
@@ -49,7 +90,9 @@
           "name_pt": "Palma",
           "toggles": [
             "export_palm"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "palm_cover",
@@ -57,7 +100,9 @@
           "name_pt": "Tampa da palma",
           "toggles": [
             "export_palm_cover"
-          ]
+          ],
+          "material": "TPU 95A (PLA or PETG possible, but a rigid cover cannot snap past the lip; untested)",
+          "material_pt": "TPU 95A (PLA ou PETG possível, mas uma tampa rígida não encaixa no rebordo; não testado)"
         },
         {
           "id": "index_prox",
@@ -65,7 +110,9 @@
           "name_pt": "Indicador — proximal",
           "toggles": [
             "export_index_prox"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "index_dist",
@@ -73,7 +120,9 @@
           "name_pt": "Indicador — distal",
           "toggles": [
             "export_index_dist"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "middle_prox",
@@ -81,7 +130,9 @@
           "name_pt": "Médio — proximal",
           "toggles": [
             "export_middle_prox"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "middle_dist",
@@ -89,7 +140,9 @@
           "name_pt": "Médio — distal",
           "toggles": [
             "export_middle_dist"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "ring_prox",
@@ -97,7 +150,9 @@
           "name_pt": "Anelar — proximal",
           "toggles": [
             "export_ring_prox"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "ring_dist",
@@ -105,7 +160,9 @@
           "name_pt": "Anelar — distal",
           "toggles": [
             "export_ring_dist"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "little_prox",
@@ -113,7 +170,9 @@
           "name_pt": "Mindinho — proximal",
           "toggles": [
             "export_little_prox"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "little_dist",
@@ -121,7 +180,9 @@
           "name_pt": "Mindinho — distal",
           "toggles": [
             "export_little_dist"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "thumb_prox",
@@ -129,7 +190,9 @@
           "name_pt": "Polegar — proximal",
           "toggles": [
             "export_thumb_prox"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "thumb_dist",
@@ -137,7 +200,9 @@
           "name_pt": "Polegar — distal",
           "toggles": [
             "export_thumb_dist"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "arm",
@@ -145,7 +210,9 @@
           "name_pt": "Carcaças do braço (braçadeira ou manga, antebraço e tampa, ombreira)",
           "toggles": [
             "export_arm"
-          ]
+          ],
+          "material": "PETG",
+          "material_pt": "PETG"
         },
         {
           "id": "actuation",
@@ -153,7 +220,9 @@
           "name_pt": "Tensor / carro dos tendões / módulo ou tambores dos servos",
           "toggles": [
             "export_actuation"
-          ]
+          ],
+          "material": "PETG (actuator cover: PETG or PLA)",
+          "material_pt": "PETG (tampa do atuador: PETG ou PLA)"
         },
         {
           "id": "pins",
@@ -161,7 +230,9 @@
           "name_pt": "Pinos das charneiras e do cotovelo (conjunto)",
           "toggles": [
             "export_pins"
-          ]
+          ],
+          "material": "PETG (tougher legs than PLA expected; to be checked on the bench)",
+          "material_pt": "PETG (pernas mais tenazes do que em PLA; a verificar em bancada)"
         },
         {
           "id": "pads",
@@ -169,7 +240,9 @@
           "name_pt": "Almofadas de preensão — material flexível (conjunto)",
           "toggles": [
             "export_pads"
-          ]
+          ],
+          "material": "TPU 95A",
+          "material_pt": "TPU 95A"
         },
         {
           "id": "coupon",
@@ -177,7 +250,9 @@
           "name_pt": "Provete de teste de folgas",
           "toggles": [
             "export_coupon"
-          ]
+          ],
+          "material": "Same material as the parts it calibrates",
+          "material_pt": "O mesmo material das peças que calibra"
         }
       ],
       "parameters": [
@@ -689,6 +764,37 @@
           "label": "Original on Thingiverse",
           "label_pt": "Original no Thingiverse",
           "url": "https://www.thingiverse.com/thing:380665"
+        }
+      ],
+      "limits": [
+        "Palm width 55–110 mm. The whole hand scales uniformly with the palm width (scale = (width + 5) / 55, the Cyborg Beast sizing guide).",
+        "Finger lengths: the middle finger (40–120 mm) sets the overall finger length; the other fingers keep their proportion to it.",
+        "Flexible joints printed in TPU/Filaflex replace screws and elastics. For small children's hands, reduce the joint diameter to 5 mm and the slot thickness to 2 mm.",
+        "Wrist-powered: needs a mobile wrist. The gauntlet is sized by the wrist circumference (110–260 mm).",
+        "Choose it for: children to adults with a partial hand and a working wrist, when a light hand without screws is preferred."
+      ],
+      "limits_pt": [
+        "Largura da palma 55–110 mm. A mão inteira escala uniformemente com a largura da palma (escala = (largura + 5) / 55, o guia de tamanhos da Cyborg Beast).",
+        "Comprimento dos dedos: o dedo médio (40–120 mm) define o comprimento geral; os outros dedos mantêm a proporção em relação a ele.",
+        "Juntas flexíveis impressas em TPU/Filaflex substituem parafusos e elásticos. Para mãos de crianças pequenas, reduza o diâmetro da junta para 5 mm e a espessura da ranhura para 2 mm.",
+        "Acionada pelo pulso: requer um pulso móvel. A manopla é dimensionada pela circunferência do pulso (110–260 mm).",
+        "Escolha-a para: crianças a adultos com mão parcial e pulso funcional, quando se prefere uma mão leve e sem parafusos."
+      ],
+      "materialsNote": "The original names materials only for the flexible joints and the fingertip pads; the rigid parts are printed in a filament it does not specify.",
+      "materialsNote_pt": "O original só indica materiais para as juntas flexíveis e para as almofadas das pontas; as peças rígidas são impressas num filamento que não especifica.",
+      "hardware": [
+        "String: 5 (finger tendons)",
+        "Silicone for casting the pads, if not printed (Dragon Skin 10 or 30)"
+      ],
+      "hardware_pt": [
+        "Fio: 5 (tendões dos dedos)",
+        "Silicone para moldar as almofadas, se não forem impressas (Dragon Skin 10 ou 30)"
+      ],
+      "materialsSources": [
+        {
+          "label": "Flexy Beast original (README, bill of materials, ThingDoc)",
+          "label_pt": "Flexy Beast original (README, lista de materiais, ThingDoc)",
+          "url": "https://github.com/daprice/Flexy-Beast"
         }
       ],
       "dependencies": [
@@ -1390,7 +1496,9 @@
           "name_pt": "Juntas flexíveis (placa)",
           "toggles": [
             "show_hinges"
-          ]
+          ],
+          "material": "Flexible filament (Filaflex) or moulded silicone",
+          "material_pt": "Filamento flexível (Filaflex) ou silicone moldado"
         },
         {
           "id": "grip_pads",
@@ -1398,7 +1506,9 @@
           "name_pt": "Almofadas das pontas dos dedos (TPU)",
           "toggles": [
             "show_pads"
-          ]
+          ],
+          "material": "Flexible filament, or cast in silicone instead (Dragon Skin 10: very soft and grippy; Dragon Skin 30: tougher)",
+          "material_pt": "Filamento flexível, ou moldar em silicone (Dragon Skin 10: muito macio e aderente; Dragon Skin 30: mais resistente)"
         }
       ],
       "name_pt": "Flexy Beast",
@@ -1421,6 +1531,29 @@
           "label": "Team UnLimbited on Thingiverse",
           "label_pt": "Team UnLimbited no Thingiverse",
           "url": "https://www.thingiverse.com/thing:1672381"
+        }
+      ],
+      "limits": [
+        "Palm width 82–131 mm, i.e. 100–160% of the original size. A narrower hand is printed at 100%, which is larger than the hand: for palms under about 82 mm, choose the Paraglider Hand, the Cyborg Beast or the Flexy Beast instead.",
+        "The original meshes are scaled as a whole. Finger lengths (55–115 mm, thumb 45–80 mm) stretch each finger; the pin holes stay round.",
+        "Wrist-powered: needs a mobile wrist.",
+        "Choose it for: teenagers and adults with a partial hand and a working wrist."
+      ],
+      "limits_pt": [
+        "Largura da palma 82–131 mm, ou seja 100–160% do tamanho original. Uma mão mais estreita é impressa a 100%, maior do que a mão: para palmas abaixo de cerca de 82 mm, escolha antes a Paraglider Hand, a Cyborg Beast ou a Flexy Beast.",
+        "As malhas originais são escaladas como um todo. O comprimento dos dedos (55–115 mm, polegar 45–80 mm) estica cada dedo; os furos dos pinos mantêm-se redondos.",
+        "Acionada pelo pulso: requer um pulso móvel.",
+        "Escolha-a para: adolescentes e adultos com mão parcial e pulso funcional."
+      ],
+      "materialsNote": "The original page only says the gauntlet is thermoformed; it names no filament and no assembly hardware.",
+      "materialsNote_pt": "A página original só diz que a manopla é termoformada; não indica filamento nem material de montagem.",
+      "hardware": [],
+      "hardware_pt": [],
+      "materialsSources": [
+        {
+          "label": "Team UnLimbited — hands",
+          "label_pt": "Team UnLimbited — mãos",
+          "url": "https://www.teamunlimbited.org/hands"
         }
       ],
       "dependencies": [
@@ -1488,7 +1621,9 @@
           "name_pt": "Braçadeira",
           "toggles": [
             "show_gauntlet"
-          ]
+          ],
+          "material": "Thermoformed after printing (filament not stated)",
+          "material_pt": "Termoformada depois de impressa (filamento não indicado)"
         },
         {
           "id": "tensioner",
@@ -1920,6 +2055,51 @@
           "label": "Reborn Hand on Thingiverse",
           "label_pt": "Reborn Hand no Thingiverse",
           "url": "https://www.thingiverse.com/thing:2217431"
+        }
+      ],
+      "limits": [
+        "Palm width 55–110 mm. The palm scales continuously, with no minimum scale (66.4 mm = scale 1.0; 83 mm = the original \"medium\" size).",
+        "Metal-pin joints: the pin holes (1/16\" pins), the M3 wrist holes and the finger slots keep their real size at every scale.",
+        "Each finger scales with its own length (40–120 mm, pinky 30–100 mm); the thumb follows the finger scale.",
+        "Wrist-powered through the Tensioner Box. The Component selector also builds the Thermo Gauntlet and a separate elbow-powered arm (UnLimbited Arm).",
+        "Choose it for: small hands (children) to adults with a partial hand, when metal pins are wanted at their real size."
+      ],
+      "limits_pt": [
+        "Largura da palma 55–110 mm. A palma escala de forma contínua, sem escala mínima (66,4 mm = escala 1,0; 83 mm = o tamanho \"médio\" original).",
+        "Juntas com pinos metálicos: os furos dos pinos (pinos de 1/16\"), os furos M3 do pulso e as ranhuras dos dedos mantêm o tamanho real em qualquer escala.",
+        "Cada dedo escala com o seu próprio comprimento (40–120 mm, mindinho 30–100 mm); o polegar acompanha a escala dos dedos.",
+        "Acionada pelo pulso através da Tensioner Box. O seletor de componente também gera a Thermo Gauntlet e um braço separado acionado pelo cotovelo (UnLimbited Arm).",
+        "Escolha-a para: mãos pequenas (crianças) a adultos com mão parcial, quando se pretendem pinos metálicos no tamanho real."
+      ],
+      "materialsNote": "The original lists the joint and assembly materials but not a filament for the printed parts.",
+      "materialsNote_pt": "O original indica os materiais das juntas e da montagem, mas não o filamento das peças impressas.",
+      "hardware": [
+        "1/16\" dowel pins: 10, one longer for the index + middle knuckle (or cut stainless-steel finishing nails)",
+        "1/16\" ID Delrin tube, about 5 cm per hand (pin bearings), or PTFE tubing with nails",
+        "Igus A160T-5-100 bearing tape, 0.5 mm (optional side-load bearings; non-adhesive version for the thermoformed wrist bearing)",
+        "Braided fishing line, 80 lb (tendons)",
+        "Elastic cord, 1.5 mm (hands at 100% or above)",
+        "Woodscrew 3.0 × 30 mm (tensioner block, at 124%) and 3.0 × 16 mm (palm mesh, at 124%)",
+        "Silicone fingertip grips, superglued",
+        "Double-sided Velcro, 1 inch",
+        "Adhesive foam, 5 mm"
+      ],
+      "hardware_pt": [
+        "Cavilhas de 1/16\": 10, uma mais comprida para o nó do indicador + médio (ou pregos de acabamento em inox cortados)",
+        "Tubo Delrin de 1/16\" de diâmetro interno, cerca de 5 cm por mão (casquilhos dos pinos), ou tubo de PTFE com os pregos",
+        "Fita de deslizamento Igus A160T-5-100, 0,5 mm (casquilhos laterais opcionais; versão sem adesivo para o casquilho termoformado do pulso)",
+        "Linha de pesca entrançada, 80 lb (tendões)",
+        "Cordão elástico, 1,5 mm (mãos a 100% ou mais)",
+        "Parafuso de madeira 3,0 × 30 mm (bloco tensor, a 124%) e 3,0 × 16 mm (malha da palma, a 124%)",
+        "Pontas de silicone para os dedos, coladas com cianoacrilato",
+        "Velcro de dupla face, 1 polegada",
+        "Espuma adesiva, 5 mm"
+      ],
+      "materialsSources": [
+        {
+          "label": "Flexible Flyer / Paraglider README (Joint Materials, Additional materials)",
+          "label_pt": "README Flexible Flyer / Paraglider (Joint Materials, Additional materials)",
+          "url": "https://github.com/mendenmh/flexible_flyer"
         }
       ],
       "dependencies": [
@@ -2573,7 +2753,9 @@
           "name_pt": "Pinos de pivô",
           "toggles": [
             "show_pins"
-          ]
+          ],
+          "material": "Not printed in the original: 1/16\" steel dowel pins with Delrin tube bearings, or cut stainless-steel finishing nails with PTFE tubing",
+          "material_pt": "Não impressos no original: cavilhas de aço de 1/16\" com casquilhos de tubo Delrin, ou pregos de acabamento em inox cortados, com tubo de PTFE"
         }
       ],
       "name_pt": "Paraglider · Mão",
@@ -2597,6 +2779,33 @@
         {
           "label": "Cyborg Beast on Enabling The Future",
           "label_pt": "Cyborg Beast no Enabling The Future",
+          "url": "https://enablingthefuture.org/upper-limb-prosthetics/cyborg-beast/"
+        }
+      ],
+      "limits": [
+        "Palm width 55–110 mm. The whole hand scales uniformly with the palm width (scale = (width + 5) / 55).",
+        "Each finger is set independently to its own length (fingers 40–120 mm, pinky 30–100 mm, thumb 35–100 mm). The split between the base and tip segments can be set when the phalanx lengths are known.",
+        "Wrist-powered: needs a mobile wrist. The gauntlet is sized by the wrist circumference (110–260 mm).",
+        "Choose it for: children to adults with a partial hand and a working wrist, when each finger length should match the person."
+      ],
+      "limits_pt": [
+        "Largura da palma 55–110 mm. A mão inteira escala uniformemente com a largura da palma (escala = (largura + 5) / 55).",
+        "Cada dedo é definido independentemente com o seu próprio comprimento (dedos 40–120 mm, mindinho 30–100 mm, polegar 35–100 mm). A divisão entre o segmento da base e o da ponta pode ser ajustada quando se conhecem os comprimentos das falanges.",
+        "Acionada pelo pulso: requer um pulso móvel. A manopla é dimensionada pela circunferência do pulso (110–260 mm).",
+        "Escolha-a para: crianças a adultos com mão parcial e pulso funcional, quando o comprimento de cada dedo deve corresponder ao da pessoa."
+      ],
+      "materialsNote": "The e-NABLE page names no filament. It describes Chicago screw joints and a tensioning system in the gauntlet; the assembly materials are sold as a separate kit.",
+      "materialsNote_pt": "A página da e-NABLE não indica filamento. Descreve articulações com parafusos Chicago e um sistema de tensão na manopla; os materiais de montagem são vendidos num kit separado.",
+      "hardware": [
+        "Chicago screws for the finger joints (size not stated)"
+      ],
+      "hardware_pt": [
+        "Parafusos Chicago para as articulações dos dedos (tamanho não indicado)"
+      ],
+      "materialsSources": [
+        {
+          "label": "e-NABLE — Cyborg Beast",
+          "label_pt": "e-NABLE — Cyborg Beast",
           "url": "https://enablingthefuture.org/upper-limb-prosthetics/cyborg-beast/"
         }
       ],
@@ -2634,7 +2843,9 @@
           "toggles": [
             "show_index",
             "show_index_base"
-          ]
+          ],
+          "material": "Joints assembled with Chicago screws (filament not stated)",
+          "material_pt": "Articulações montadas com parafusos Chicago (filamento não indicado)"
         },
         {
           "id": "index_tip",
@@ -2652,7 +2863,9 @@
           "toggles": [
             "show_middle",
             "show_middle_base"
-          ]
+          ],
+          "material": "Joints assembled with Chicago screws (filament not stated)",
+          "material_pt": "Articulações montadas com parafusos Chicago (filamento não indicado)"
         },
         {
           "id": "middle_tip",
@@ -2670,7 +2883,9 @@
           "toggles": [
             "show_ring",
             "show_ring_base"
-          ]
+          ],
+          "material": "Joints assembled with Chicago screws (filament not stated)",
+          "material_pt": "Articulações montadas com parafusos Chicago (filamento não indicado)"
         },
         {
           "id": "ring_tip",
@@ -2688,7 +2903,9 @@
           "toggles": [
             "show_pinky",
             "show_pinky_base"
-          ]
+          ],
+          "material": "Joints assembled with Chicago screws (filament not stated)",
+          "material_pt": "Articulações montadas com parafusos Chicago (filamento não indicado)"
         },
         {
           "id": "pinky_tip",
@@ -2706,7 +2923,9 @@
           "toggles": [
             "show_thumb",
             "show_thumb_base"
-          ]
+          ],
+          "material": "Joints assembled with Chicago screws (filament not stated)",
+          "material_pt": "Articulações montadas com parafusos Chicago (filamento não indicado)"
         },
         {
           "id": "thumb_tip",
@@ -2731,7 +2950,9 @@
           "name_pt": "Revestimento da palma (malha termoformável)",
           "toggles": [
             "show_thermoform"
-          ]
+          ],
+          "material": "Thermoformable: heated and pressed to the user's palm (filament not stated)",
+          "material_pt": "Termoformável: aquecida e pressionada contra a palma do utilizador (filamento não indicado)"
         }
       ],
       "parameters": [

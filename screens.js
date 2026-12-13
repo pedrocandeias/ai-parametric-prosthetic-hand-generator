@@ -120,6 +120,9 @@ const Screens = (() => {
                     'linear-gradient(160deg,#f5f5f4 0%,#e7e5e4 100%)',
                 ][i % 4];
                 const gid = `mg${i}`;
+                // Card text in the UI language (description_pt…), English otherwise.
+                const lang = (window.I18n && I18n.getLang && I18n.getLang()) || 'en';
+                const cardDesc = String((lang !== 'en' && m['description_' + lang]) || m.description || '');
                 // A rendered picture when the model has one (models.thumbnail, made by
                 // scripts/render-thumbnails/); otherwise the drawn placeholder hand.
                 const thumbUrl = (typeof m.thumbnail === 'string' && /^[\w./-]+\.(webp|png|jpe?g)$/i.test(m.thumbnail) && !m.thumbnail.includes('..'))
@@ -153,7 +156,8 @@ const Screens = (() => {
                         <h3>
                             <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:middle;margin-right:5px;opacity:0.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>${esc(m.name)}${m.draft ? ` <span class="sel-draft-badge">${t('dash.draft')}</span>` : ''}
                         </h3>
-                        <p>${esc((m.description || '').slice(0, 130))}${(m.description || '').length > 130 ? '…' : ''}</p>
+                        <p>${esc(cardDesc.slice(0, 130))}${cardDesc.length > 130 ? '…' : ''}</p>
+                        ${palmRangeChip(m)}
                     </div>
                     <div class="sel-model-action">
                         <button class="btn-primary btn-block" tabindex="-1">${t('dash.startNew')}</button>
@@ -163,6 +167,18 @@ const Screens = (() => {
         } catch {
             grid.innerHTML = `<p class="sel-empty">${t('dash.loadFail')}</p>`;
         }
+    }
+
+    // Palm-width range a model accepts, read from its own palm_breadth_mm bounds so it
+    // always matches the model; its "limits" notes (in the UI language) are the tooltip.
+    function palmRangeChip(m) {
+        const p = (m.parameters || []).find(x => x.name === 'palm_breadth_mm');
+        if (!p || typeof p.min !== 'number' || typeof p.max !== 'number') return '';
+        const lang = (window.I18n && I18n.getLang && I18n.getLang()) || 'en';
+        const notes = (lang !== 'en' && Array.isArray(m['limits_' + lang]) && m['limits_' + lang].length)
+            ? m['limits_' + lang] : (Array.isArray(m.limits) ? m.limits : []);
+        const title = notes.length ? ` title="${esc(notes.join('\n'))}"` : '';
+        return `<span class="sel-model-range"${title}>${esc(t('dash.palmRange', { min: p.min, max: p.max }))}</span>`;
     }
 
     async function loadSavedConfigs() {

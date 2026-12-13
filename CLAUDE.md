@@ -152,7 +152,10 @@ file names.
 
 **Repository (versioned with the code)**
 1. Place the `.scad` (+ deps) in `models/active/<id>/`
-2. Add an entry to `models/models-config.json`
+2. Add an entry to `models/models-config.json`. Include `limits` / `limits_pt` (one
+   string per line): the palm-width range, how the model scales (e.g. a minimum scale
+   below which it prints larger than the hand), hardware constraints and who it suits —
+   shown to users under "Limits and when to choose this model".
 3. Optional card picture: add the model to `scripts/render-thumbnails/views.json` with the
    rotation that puts it in the shared pose (left hand, fingers +Y, thumb +X, back up) and run `scripts/render-thumbnails/render.sh <id>`
    (needs `openscad` + `blender`); it writes `thumbnail.webp` next to the model and sets

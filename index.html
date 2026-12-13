@@ -578,6 +578,7 @@ body::before {
     color: var(--text-primary);
     letter-spacing: -0.01em;
 }
+.sel-model-range { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: var(--bg-muted, #f1f5f9); font-size: 0.75rem; color: var(--text-secondary); cursor: help; }
 .sel-model-body p {
     font-size: 0.8125rem;
     color: var(--text-secondary);
@@ -805,6 +806,21 @@ body::before {
 #model-info[open] .model-info-more { display: none; }
 .model-info-links { list-style: none; margin: 0; padding: 0 20px 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8125rem; }
 .model-info-links a { color: var(--accent, #7c3aed); text-decoration: underline; text-underline-offset: 2px; }
+.materials-panel { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border, #e5e7eb); font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5; }
+.materials-panel h4 { margin: 0 0 6px; font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+.materials-panel h5 { margin: 14px 0 4px; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); }
+.materials-panel p { margin: 0 0 8px; }
+.materials-list { list-style: none; margin: 0; padding: 0; }
+.materials-list li { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 10px; padding: 5px 0; border-top: 1px solid var(--border, #e5e7eb); }
+.materials-list .mat-part { color: var(--text-primary); }
+.materials-panel ul.hardware-list { margin: 0; padding-left: 18px; }
+.materials-panel .mat-rest, .materials-panel .mat-src { margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+.materials-panel a { color: var(--accent, #7c3aed); }
+.export-mat { display: block; margin-left: 24px; font-size: 0.75rem; color: var(--text-muted); }
+.model-info-limits { padding: 0 20px 14px; font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.6; }
+.model-info-limits h4 { margin: 0 0 4px; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); }
+.model-info-limits ul { margin: 0; padding-left: 18px; }
+.model-info-limits li + li { margin-top: 4px; }
 .model-info-desc { margin: 0; padding: 0 20px 14px; font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.6; }
 
 /* ─────────────────────────────────────────────── */
@@ -1580,6 +1596,13 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 .export-row:hover { background: var(--surface-2); }
 .export-row input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
 .export-row-all { border-bottom: 1px solid var(--border); margin-bottom: 6px; border-radius: 0; }
+.export-scad {
+    display: flex; align-items: center; gap: 14px; justify-content: space-between;
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+}
+.export-scad strong { font-size: 0.8125rem; }
+.export-scad .export-hint { margin: 2px 0 0; }
+.export-scad button { white-space: nowrap; }
 .export-footer {
     padding: 16px 24px; border-top: 1px solid var(--border);
     display: flex; align-items: center; gap: 10px; justify-content: flex-end;
@@ -2214,6 +2237,10 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
                             </summary>
                             <p id="model-description" class="model-info-desc"></p>
                             <ul id="model-links" class="model-info-links" style="display:none"></ul>
+                            <div id="model-limits" class="model-info-limits" style="display:none">
+                                <h4 data-i18n="cfg.limitsTitle">Limits and when to choose this model</h4>
+                                <ul id="model-limits-list"></ul>
+                            </div>
                         </details>
                         <div class="hf-tab-list">
                             <button class="hf-tab-btn active" data-tab="ai" data-i18n="cfg.tabAi">AI Assistant</button>
@@ -2292,6 +2319,8 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
                             <div id="color-parameters">
                                 <p class="empty-state" data-i18n="cfg.colorsSelect">Select a model to customise its colours</p>
                             </div>
+                            <!-- Recommended materials per part, from the model's own sources -->
+                            <section id="materials-panel" class="materials-panel" hidden></section>
                         </div>
 
                         <!-- Saved Configs Tab -->
@@ -2680,10 +2709,10 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
             <button class="export-close" id="export-close-btn" aria-label="Close">&times;</button>
         </div>
         <div class="export-body">
-            <p class="export-hint">Choose what to export. Each selection is generated with your current settings. Selecting more than one file downloads them together as a ZIP.</p>
+            <p class="export-hint" data-i18n="cfg.exportHint">Choose what to export. Each selection is generated with your current settings. Selecting more than one file downloads them together as a ZIP.</p>
             <label class="export-row export-row-all">
                 <input type="checkbox" id="export-select-all" checked>
-                <strong>Select all</strong>
+                <strong data-i18n="cfg.selectAll">Select all</strong>
             </label>
             <div id="export-items"></div>
             <div class="export-format" id="export-format">
@@ -2697,11 +2726,19 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
                 </label>
                 <p class="export-fmt-warn" id="export-stl-warning" hidden data-i18n="cfg.exportStlWarn">STL stores only vertex positions. Where parts of a model just touch, slicers merge those points and report non-manifold edges (e.g. Bambu Studio on the UnLimbited Phoenix). Prefer 3MF, which keeps the exact mesh.</p>
             </div>
+            <!-- The model's own OpenSCAD files with the current values, to keep and edit -->
+            <div class="export-scad">
+                <div>
+                    <strong data-i18n="cfg.scadTitle">OpenSCAD source</strong>
+                    <p class="export-hint" data-i18n="cfg.scadHint">Download this model's OpenSCAD files with your current values written in, to keep and edit freely in OpenSCAD.</p>
+                </div>
+                <button class="btn-secondary" id="export-scad-btn" data-i18n="cfg.scadBtn">Download OpenSCAD (.zip)</button>
+            </div>
         </div>
         <div class="export-footer">
             <span id="export-status" class="export-status"></span>
-            <button class="btn-secondary" id="export-cancel-btn">Cancel</button>
-            <button class="btn-accent" id="export-confirm-btn">Export</button>
+            <button class="btn-secondary" id="export-cancel-btn" data-i18n="cfg.cancel">Cancel</button>
+            <button class="btn-accent" id="export-confirm-btn" data-i18n="cfg.export">Export</button>
         </div>
     </div>
 </div>
@@ -2792,11 +2829,11 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 <script type="module" src="./model-viewer.min.js"></script>
 <!-- ?v= cache-buster: bump to match package.json version on every release so
      returning browsers fetch fresh JS instead of a stale cached copy. -->
-<script src="translations.js?v=17.14.0"></script>
-<script src="i18n.js?v=17.14.0"></script>
-<script src="auth.js?v=17.14.0"></script>
-<script src="footer.js?v=17.14.0"></script>
-<script src="screens.js?v=17.14.0"></script>
-<script src="app.js?v=17.14.0"></script>
+<script src="translations.js?v=17.18.0"></script>
+<script src="i18n.js?v=17.18.0"></script>
+<script src="auth.js?v=17.18.0"></script>
+<script src="footer.js?v=17.18.0"></script>
+<script src="screens.js?v=17.18.0"></script>
+<script src="app.js?v=17.18.0"></script>
 </body>
 </html>

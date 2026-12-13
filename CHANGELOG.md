@@ -10,6 +10,31 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.18.0 — 2026-12-13
+
+fix: Paraglider Hand — each finger's base phalanx now fits the palm at any finger length. The tab that sits in the palm's knuckle slot was scaled with the finger while the slot follows the palm, so a finger longer than the palm scale did not fit (85 mm index: 8.26 mm tab in a 7.5 mm slot; any finger on a palm narrower than the fingers) and shorter ones were loose (55 mm pinky: 2.15 mm play). The proximal end of the tab is now sized from the palm scale and the distal end (into the fingertip fork) from the finger scale, both with the original 0.5 mm clearance (`solid_phalanx` / `cut_phalanx` take an optional `prox_tab_thickness`); thumb included, both palm styles
+test: `archive/tests/model_limits_materials_scad.spec.js` (Playwright, 7 tests) — limits/materials in /api/models, palm-range chips and limits (EN/PT), Colours & materials tab and export-dialog materials, OpenSCAD ZIP of a Paraglider with a 70 mm palm and 85 mm index (unzipped, rendered with the OpenSCAD CLI, base-phalanx tab measured against the palm slot and fingertip fork), and the in-browser WASM render with the same measurements
+
+## v17.17.0 — 2026-12-13
+
+feat: recommended materials per part — `parts[].material` / `material_pt`, plus per-model `materialsNote`, `hardware` (non-printed items) and `materialsSources` in models-config.json (validated by the model registry). Filled only from each model's own source: PEC HAND (reference §5/§7), Flexy Beast (original README/BOM), Paraglider (Flexible Flyer README), UnLimbited Phoenix (Team UnLimbited page: thermoformed gauntlet only) and Cyborg Beast (e-NABLE page: Chicago screw joints only); parts with no stated material are summed up as "not stated by the original source"
+feat: the Colours tab becomes "Colours & materials" and lists the recommended materials, the other (non-printed) materials and the source links; the export dialog shows each part's material under it (EN/PT)
+chore: bump front-end script cache-buster to v17.17.0
+
+## v17.16.0 — 2026-12-13
+
+feat: export dialog — "Download OpenSCAD (.zip)": the model's main .scad exactly as rendered (current values written in, plus any code-editor edits), every dependency (.scad and .stl) under the name it is included by, and a README (how to open it, the values used, licence/authorship notice, model links) in the UI language; opens and renders in plain OpenSCAD without HandFab
+fix: export dialog texts (hint, Select all, Cancel, Export) translated (EN/PT)
+chore: bump front-end script cache-buster to v17.16.0
+
+## v17.15.0 — 2026-12-13
+
+feat: per-model "Limits and when to choose this model" notes (`limits` / `limits_pt` in models-config.json, validated by the model registry) — palm-width range, how the model scales, hardware constraints and who it suits — shown in the model info section (closed by default) for PEC HAND, Flexy Beast, Cyborg Beast, UnLimbited Phoenix and Paraglider Hand
+feat: model cards show the palm-width range each model accepts (read from its palm_breadth_mm bounds), with the limits notes as a tooltip
+fix: model card descriptions use the Portuguese text when the UI is in PT
+docs: CLAUDE.md — new models should declare `limits` / `limits_pt`
+chore: bump front-end script cache-buster to v17.15.0
+
 ## v17.14.0 — 2026-12-13
 
 feat: after applying a population baseline, a collapsed "details" section at the top of the Parameters tab lists what it did per parameter — value applied, clamped (group value → value used), or no data in the group (unchanged); closed by default, hidden again when the model changes or AI suggestions are applied (EN/PT)

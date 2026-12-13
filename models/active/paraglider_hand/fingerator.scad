@@ -235,31 +235,44 @@ module phalanx_body(thumb) {
             rotate(10) scale([1,0.75,1]) cylinder(d=17, h=20, center=true);
     }
 }
-module solid_phalanx(tab_thickness, thumb) {
+// HandFab: prox_tab_thickness (optional) gives the proximal end (y < 0, the palm
+// pivot) its own tab width; tab_thickness then sets the distal end (the fingertip
+// pivot). The palm slot follows the palm scale and the fingertip fork the finger
+// scale, so a finger scaled apart from the palm needs two widths to fit both.
+// Left undefined, both ends use tab_thickness, as in the original.
+module phalanx_tab(tab_thickness, thumb) {
+    rotate([0,90,0]) linear_extrude(height=tab_thickness, center=true) hull() {
+        translate([2, -10]) circle(d=13);
+        translate([(0 && thumb)?3.5:2.5,  12]) circle(d=(0 && thumb)?8:10);
+        translate([7,  13]) square(1);
+    }
+    translate([0,-2.5,4]) intersection() {
+        rotate([-10,0,0]) cube([tab_thickness,25,6], center=true);
+        cube([6,18.5,10], center=true);
+    }
+}
+module solid_phalanx(tab_thickness, thumb, prox_tab_thickness=undef) {
     $fn=50;
     translate([0,0,8]) intersection() { // bottom of phalanx is at z=0
     translate([0,0,7.0]) cube([50,50,30], center=true); // slice a nice flat bottom for printing
     union() {
         phalanx_body(thumb);
-        rotate([0,90,0]) linear_extrude(height=tab_thickness, center=true) hull() {
-            translate([2, -10]) circle(d=13);
-            translate([(0 && thumb)?3.5:2.5,  12]) circle(d=(0 && thumb)?8:10);
-            translate([7,  13]) square(1);
-        }
-        translate([0,-2.5,4]) intersection() {
-            rotate([-10,0,0]) cube([tab_thickness,25,6], center=true);
-            cube([6,18.5,10], center=true);
+        if (is_undef(prox_tab_thickness)) phalanx_tab(tab_thickness, thumb);
+        else {
+            intersection() { phalanx_tab(prox_tab_thickness, thumb); translate([-50,-100,-50]) cube([100,100,100]); }
+            intersection() { phalanx_tab(tab_thickness, thumb);      translate([-50,   0,-50]) cube([100,100,100]); }
         }
     }
 }
 }
 
 module cut_phalanx(tab_thickness=5.5, palm_pivot_size=3, knuckle_pivot_size=3, scale_size=1, 
-    thumb=false) {
+    thumb=false, prox_tab_thickness=undef) {
+        ptt = is_undef(prox_tab_thickness) ? tab_thickness : prox_tab_thickness;
         proximal_pivot_pos=[0,-11.8,6.0];
         distal_pivot_pos=[0,12.3,5.8]; // positions of pivot holes in phalanges
     scale(scale_size) difference() {
-        solid_phalanx(tab_thickness=tab_thickness, thumb=thumb);
+        solid_phalanx(tab_thickness=tab_thickness, thumb=thumb, prox_tab_thickness=prox_tab_thickness);
         // main passage through top
         translate([0,0,5.5+(thumb?7:8)]) rotate([90-(thumb?10:6),0,0]) 
             cylinder(d=2.5,h=50,$fn=20, center=true);
@@ -274,8 +287,8 @@ module cut_phalanx(tab_thickness=5.5, palm_pivot_size=3, knuckle_pivot_size=3, s
         translate(proximal_pivot_pos) rotate([0,90,0]) cylinder(d=palm_pivot_size/scale_size,h=10,$fn=20, center=true);
     if(bearing_pocket_depth) 
         // make pockets for Igus bearing material sheets for slipperier joints
-        for(y=[proximal_pivot_pos,distal_pivot_pos], x=[-1,1])
-            translate(y+[x*tab_thickness/2-bearing_pocket_depth,0,0])
+        for(e=[[proximal_pivot_pos,ptt],[distal_pivot_pos,tab_thickness]], x=[-1,1])
+            translate(e[0]+[x*(e[1]/2-bearing_pocket_depth),0,0])
                 rotate([0,90,0]) 
                     cylinder(d=bearing_pocket_diameter, h=2*bearing_pocket_depth, center=true, $fn=20);
     }

@@ -69,6 +69,7 @@ class ParameterEditor {
                 if (nameEl) nameEl.textContent = this.locField(this.currentModel, 'name');
                 if (descEl) descEl.textContent = this.locField(this.currentModel, 'description');
                 this.renderModelLinks(this.currentModel);
+                this.renderModelLimits(this.currentModel);
             }
         });
 
@@ -404,6 +405,7 @@ class ParameterEditor {
         this.currentModel = null;
         this.parameters = {};
         this.originalCode = '';
+        this.renderMaterials(null);
 
         // Clear viewer
         const viewer = document.getElementById('viewer');
@@ -435,6 +437,7 @@ class ParameterEditor {
         document.getElementById('model-name').textContent = this.locField(model, 'name');
         document.getElementById('model-description').textContent = this.locField(model, 'description');
         this.renderModelLinks(model);
+        this.renderModelLimits(model);
         infoDiv.style.display = 'block';
 
         // Show AI assistant and saved configs panel (if authenticated)
@@ -508,6 +511,7 @@ class ParameterEditor {
                 colorContainer.innerHTML = `<p class="empty-state">${t('cfg.colorsNone')}</p>`;
             }
         }
+        this.renderMaterials(this.currentModel);
 
         // Wire auto-link toggle
         const autoLinkCheckbox = document.getElementById('auto-link');
@@ -762,6 +766,94 @@ class ParameterEditor {
             li.appendChild(a); list.appendChild(li);
         }
         list.style.display = links.length ? '' : 'none';
+    }
+
+    // "Limits and when to choose" notes (model.limits / limits_pt: one string per line),
+    // inside the model info section, which starts closed: reading them is optional.
+    renderModelLimits(model) {
+        const box = document.getElementById('model-limits');
+        const list = document.getElementById('model-limits-list');
+        if (!box || !list) return;
+        const lines = this.modelLimits(model);
+        list.replaceChildren(...lines.map(text => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            return li;
+        }));
+        box.style.display = lines.length ? '' : 'none';
+    }
+
+    // Recommended materials, below the colours: the parts whose material the model's
+    // source states (model.parts[].material), the source's general note, the non-printed
+    // items (model.hardware) and the sources. Parts without a stated material are summed
+    // up in one line rather than listed one by one. Built with DOM calls (text only).
+    renderMaterials(model) {
+        const panel = document.getElementById('materials-panel');
+        if (!panel) return;
+        const parts = Array.isArray(model?.parts) ? model.parts : [];
+        const withMat = parts.filter(p => this.locField(p, 'material'));
+        const hardware = this.locList(model, 'hardware');
+        const note = model ? this.locField(model, 'materialsNote') : '';
+        const sources = (Array.isArray(model?.materialsSources) ? model.materialsSources : [])
+            .filter(s => s && /^https?:\/\//i.test(s.url || ''));
+        if (!model || (!withMat.length && !hardware.length && !note)) {
+            panel.hidden = true;
+            panel.replaceChildren();
+            return;
+        }
+        const el = (tag, cls, text) => {
+            const e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (text != null) e.textContent = text;
+            return e;
+        };
+        const kids = [el('h4', null, t('mat.title'))];
+        if (note) kids.push(el('p', null, note));
+        if (withMat.length) {
+            const ul = el('ul', 'materials-list');
+            for (const p of withMat) {
+                const li = el('li');
+                li.append(el('span', 'mat-part', this.locField(p, 'name') || p.id), el('span', 'mat-val', this.locField(p, 'material')));
+                ul.appendChild(li);
+            }
+            kids.push(ul);
+        }
+        if (withMat.length < parts.length) {
+            kids.push(el('p', 'mat-rest', t(withMat.length ? 'mat.restNotStated' : 'mat.noneStated')));
+        }
+        if (hardware.length) {
+            kids.push(el('h5', null, t('mat.hardware')));
+            const ul = el('ul', 'hardware-list');
+            hardware.forEach(h => ul.appendChild(el('li', null, h)));
+            kids.push(ul);
+        }
+        if (sources.length) {
+            const p = el('p', 'mat-src', t('mat.source') + ' ');
+            sources.forEach((s, i) => {
+                const a = el('a', null, `${this.locField(s, 'label') || s.url} ↗`);
+                a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                if (i) p.append('; ');
+                p.appendChild(a);
+            });
+            kids.push(p);
+        }
+        panel.replaceChildren(...kids);
+        panel.hidden = false;
+    }
+
+    // An array field in the UI language (field_<lang> when present), else the English one.
+    locList(obj, base) {
+        const lang = (window.I18n && I18n.getLang && I18n.getLang()) || 'en';
+        const v = (lang !== 'en' && Array.isArray(obj?.[base + '_' + lang]) && obj[base + '_' + lang].length)
+            ? obj[base + '_' + lang] : obj?.[base];
+        return (Array.isArray(v) ? v : []).filter(s => typeof s === 'string' && s.trim());
+    }
+
+    modelLimits(model) {
+        const lang = (window.I18n && I18n.getLang && I18n.getLang()) || 'en';
+        const pick = lang !== 'en' && Array.isArray(model?.['limits_' + lang]) && model['limits_' + lang].length
+            ? model['limits_' + lang] : model?.limits;
+        return (Array.isArray(pick) ? pick : []).filter(s => typeof s === 'string' && s.trim());
     }
 
     // Choices the user makes before asking the AI: which side (role:"laterality") and which
@@ -1614,13 +1706,13 @@ class ParameterEditor {
         const parts = Array.isArray(this.currentModel.parts) ? this.currentModel.parts : [];
         const items = [
             { id: 'combined', name: 'Whole model (single file)', combined: true, checked: parts.length === 0 },
-            ...parts.map(p => ({ id: p.id, name: p.name, checked: true })),
+            ...parts.map(p => ({ id: p.id, name: this.locField(p, 'name') || p.name, material: this.locField(p, 'material'), checked: true })),
         ];
         list.innerHTML = items.map(it => `
             <label class="export-row">
-                <input type="checkbox" class="export-item" value="${it.id}" ${it.checked ? 'checked' : ''}>
-                ${it.name}
-            </label>`).join('');
+                <input type="checkbox" class="export-item" value="${this.escapeAttr(it.id)}" ${it.checked ? 'checked' : ''}>
+                ${this.escapeAttr(it.name)}
+            </label>${it.material ? `<span class="export-mat">${this.escapeAttr(t('mat.exportLabel', { m: it.material }))}</span>` : ''}`).join('');
 
         const checkboxes = () => Array.from(list.querySelectorAll('.export-item'));
         const selectAll = document.getElementById('export-select-all');
@@ -1630,6 +1722,8 @@ class ParameterEditor {
 
         const close = () => this.closeExportModal();
         document.getElementById('export-close-btn').onclick = close;
+        const scadBtn = document.getElementById('export-scad-btn');
+        if (scadBtn) scadBtn.onclick = () => this.exportScadSource();
         document.getElementById('export-cancel-btn').onclick = close;
         modal.onclick = (e) => { if (e.target === modal) close(); };
 
@@ -1662,6 +1756,76 @@ class ParameterEditor {
     closeExportModal() {
         const modal = document.getElementById('export-modal');
         if (modal) modal.classList.remove('active');
+    }
+
+    // Download the model's OpenSCAD source as a ZIP: the main file exactly as it is
+    // rendered (the current values written in, and any hand edits in the code editor),
+    // every dependency under the name the main file includes it by, and a README with
+    // how to open it, the values used and the licence notice. Nothing is rendered.
+    async exportScadSource() {
+        if (!this.currentModel) return;
+        const model = this.currentModel;
+        const status = document.getElementById('export-status');
+        const btn = document.getElementById('export-scad-btn');
+        const enc = new TextEncoder();
+        if (btn) btn.disabled = true;
+        if (status) status.textContent = t('st.scadPreparing');
+        try {
+            const mainName = String(model.file || `${model.id}.scad`).split('/').pop();
+            const files = [{ name: mainName, data: enc.encode(document.getElementById('editor').value) }];
+            for (const dep of this.dependencyFiles || []) {
+                const name = String(dep.path || '').replace(/^\/+/, '');
+                if (!name || name === mainName || files.some(f => f.name === name)) continue;
+                if (typeof dep.content === 'string') {
+                    files.push({ name, data: enc.encode(dep.content) });
+                } else if (dep.url) {
+                    const r = await fetch(dep.url);
+                    if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+                    files.push({ name, data: new Uint8Array(await r.arrayBuffer()) });
+                }
+            }
+            files.push({ name: 'README.txt', data: enc.encode(this._scadReadme(model, mainName, files.map(f => f.name))) });
+
+            const zipName = `${model.id}_openscad.zip`;
+            this._downloadBlob(new Blob([this._zipStore(files)], { type: 'application/zip' }), zipName);
+            if (status) status.textContent = '';
+            this.updateStatus(t('st.scadExported', { name: zipName }), 'success');
+        } catch (error) {
+            console.error('OpenSCAD export error:', error);
+            if (status) status.textContent = t('st.scadExportError', { msg: error.message });
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    // README.txt for the OpenSCAD download, in the UI language.
+    _scadReadme(model, mainName, fileNames) {
+        const name = this.locField(model, 'name') || model.id;
+        const values = (model.parameters || [])
+            .filter(p => Object.prototype.hasOwnProperty.call(this.parameters, p.name))
+            .map(p => `  ${p.name} = ${JSON.stringify(this.parameters[p.name])}`);
+        const links = (Array.isArray(model.links) ? model.links : [])
+            .filter(l => l && /^https?:\/\//i.test(l.url || ''))
+            .map(l => `  ${this.locField(l, 'label') || l.url}: ${l.url}`);
+        return [
+            name,
+            '='.repeat(name.length),
+            t('readme.generated', { date: new Date().toISOString().slice(0, 10) }),
+            '',
+            t('readme.how', { main: mainName }),
+            '',
+            t('readme.files'),
+            ...fileNames.map(f => `  ${f}`),
+            '',
+            t('readme.values', { main: mainName }),
+            ...values,
+            '',
+            t('readme.edited'),
+            '',
+            t('readme.license'),
+            ...(links.length ? ['', t('readme.links'), ...links] : []),
+            '',
+        ].join('\n');
     }
 
     // Render and download one file (3MF by default, or STL) per selection. A single selection downloads
