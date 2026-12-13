@@ -942,11 +942,11 @@
           "name": "show_pads",
           "type": "boolean",
           "initial": true,
-          "caption": "Show installed silicone grip pads in the preview (requires finger_pads enabled)",
+          "caption": "Show the fingertip grip pads (silicone cast or TPU print) in the preview (requires finger_pads enabled)",
           "label_pt": "Mostrar Almofadas",
-          "caption_pt": "Mostrar as almofadas de silicone instaladas na pré-visualização (requer \"Almofadas dos Dedos\" ativado)",
-          "help": "Objective: preview-only toggle that draws the silicone grip pads in the 3D view. Outcome: lets you check where the pads sit and how they look — it does not change the exported parts. Requires 'Finger pads' to be enabled, since without the hollowed tips there is nowhere for the pads to seat.",
-          "help_pt": "Objetivo: seletor apenas de pré-visualização que desenha as almofadas de silicone na vista 3D. Resultado: permite verificar onde as almofadas assentam e que aspeto têm — não altera as peças exportadas. Requer 'Almofadas dos Dedos' ativado, pois sem as pontas ocas não há onde assentar as almofadas.",
+          "caption_pt": "Mostrar as almofadas de aderência das pontas (silicone moldado ou TPU impresso) na pré-visualização (requer \"Almofadas dos Dedos\" ativado)",
+          "help": "Objective: draw the grip pads on the fingertips in the 3D view. Outcome: lets you check where the pads sit and how they look. The pads are never fused into the printed fingertips; they export as their own part, 'Fingertip grip pads (TPU)': one pad per finger and one for the thumb, to print in flexible filament (TPU/Filaflex) and push over the tips, or to cast in silicone instead. Requires 'Finger pads' to be enabled, since without the hollowed tips there is nowhere for the pads to seat.",
+          "help_pt": "Objetivo: desenhar as almofadas de aderência nas pontas dos dedos na vista 3D. Resultado: permite verificar onde as almofadas assentam e que aspeto têm. As almofadas nunca são fundidas nas pontas impressas; exportam-se como peça própria, 'Almofadas das pontas dos dedos (TPU)': uma por dedo e uma para o polegar, a imprimir em filamento flexível (TPU/Filaflex) e encaixar sobre as pontas, ou a moldar em silicone. Requer 'Almofadas dos Dedos' ativado, pois sem as pontas ocas não há onde assentar as almofadas.",
           "group": "Options"
         },
         {
@@ -1390,6 +1390,14 @@
           "name_pt": "Juntas flexíveis (placa)",
           "toggles": [
             "show_hinges"
+          ]
+        },
+        {
+          "id": "grip_pads",
+          "name": "Fingertip grip pads (TPU)",
+          "name_pt": "Almofadas das pontas dos dedos (TPU)",
+          "toggles": [
+            "show_pads"
           ]
         }
       ],

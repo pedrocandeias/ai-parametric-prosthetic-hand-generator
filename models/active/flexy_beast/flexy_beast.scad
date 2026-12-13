@@ -45,7 +45,7 @@ joint_thick = 4; // [1:0.5:6]
 // Hollow fingertips for casting silicone grip pads
 finger_pads = true;
 
-// Show installed silicone grip pads in the preview
+// Show the grip pads (silicone cast or TPU print) on the fingertips; in print_layout, the printable TPU pads
 show_pads = true;
 
 // Silicone pad color (overlay drawn on top of each fingertip's own colour)
@@ -320,6 +320,15 @@ module printlayout() {
     // Flexy joints laid flat on a plate, off to the side of the palm.
     if (show_hinges)
         color(color_hinge) translate([-70 * xScaleFactor, 10 * yScaleFactor, 0]) hinge_plate();
+
+    // Flexible grip pads (TPU/Filaflex), one per finger + thumb, in a column right of
+    // the fingertips. Not gated by the per-finger toggles, so the "grip pads" export
+    // part isolates them; show_pads is that part's toggle (off for every other part,
+    // which also keeps the preview pad overlay out of the printed tips).
+    if (show_pads && finger_pads) let(_gx = 150 * xScaleFactor) color(pad_color) {
+        for (i = [0:3]) translate([_gx, (1.5 - i) * _row, 0]) grip_pad_printable(15);
+        translate([_gx, -2.7 * _row, 0]) grip_pad_printable(18);
+    }
 }
 
 // ── Gauntlet (forearm cuff, shared with the Cyborg Beast) ─────────────────────
@@ -647,14 +656,26 @@ module fingertip_pad(length) {
     }
 }
 
-// Silicone grip pad that fills the fingertip cavity — preview only: the exporter
-// forces show_pads = false (models-config exportLayout), otherwise the pad would be
-// fused into the printed tip and fill the casting cavity.
+// Silicone grip pad that fills the fingertip cavity — a preview overlay on the
+// tips. The exporter turns show_pads off for every part except "grip pads"
+// (models-config exportLayout + part toggles), otherwise the pad would be fused
+// into the printed tip and fill the cavity; that part prints grip_pad_printable().
 // fingertip_pad() is the exact subtracted shape, so rendering it as a colored
 // solid shows precisely what the silicone piece looks like in-situ.
 module fingerpad_solid(length = 15) {
     color(pad_color)
     fingertip_pad(length);
+}
+
+// Printable flexible grip pad: the positive of the fingertip cavity, i.e. the
+// original Flexy Beast finger_tip_mold.scad with padPositive = true
+// (finger_tip_flexy_grip.stl), laid on its side as the original prints it.
+// Print in TPU/Filaflex and push it over the hollowed fingertip; the grooves of
+// fingertip_pad() hold it in place. length = 15 for fingers, 18 for the thumb.
+// fingertip_pad() keeps only x >= length - 7 (the unscaled cut cube), which the
+// rotation turns into z, so dropping by that much seats every pad on the bed.
+module grip_pad_printable(length = 15) {
+    translate([0, 0, -(length - 7)]) rotate([0, -90, 0]) fingertip_pad(length);
 }
 
 module fingertip(length = 15, proximalHole = true, cutout = true) {

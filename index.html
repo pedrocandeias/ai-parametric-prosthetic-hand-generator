@@ -1068,6 +1068,14 @@ body::before {
 }
 #ai-provider:focus { outline: none; border-color: var(--text-primary); box-shadow: 0 0 0 3px rgba(3,2,19,0.08); }
 .ai-description { font-size: 0.8125rem; color: var(--text-muted); line-height: 1.5; }
+.baseline-report { margin-bottom: 16px; border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 8px 12px; font-size: 0.8125rem; }
+.baseline-report > summary { cursor: pointer; font-weight: 600; }
+.baseline-report > p { margin: 8px 0 4px; }
+.baseline-report-list { list-style: none; margin: 0; padding: 0; }
+.baseline-report-list li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--border, #e5e7eb); }
+.baseline-report-list .br-val { text-align: right; white-space: nowrap; }
+.baseline-report-list .br-clamped .br-val { color: #b45309; }
+.baseline-report-list .br-skipped .br-val { color: var(--text-muted); }
 .model-chat { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border, #e5e7eb); display: flex; flex-direction: column; gap: 8px; }
 .model-chat-head { display: flex; align-items: center; justify-content: space-between; }
 .model-chat-head h4 { margin: 0; font-size: 0.875rem; font-weight: 600; }
@@ -2255,6 +2263,12 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 
                         <!-- Parameters Tab -->
                         <div class="hf-tab-pane" id="tab-params">
+                            <!-- What the last population baseline set: collapsed, opened on demand -->
+                            <details id="baseline-report" class="baseline-report" hidden>
+                                <summary id="baseline-report-summary"></summary>
+                                <p class="ai-description" data-i18n="br.hint">Values from the population group. Parameters not listed were left unchanged.</p>
+                                <ul id="baseline-report-list" class="baseline-report-list"></ul>
+                            </details>
                             <!-- Chat with this model: questions and changes, grounded in the open model -->
                             <section id="model-chat" class="model-chat" style="display:none" aria-labelledby="model-chat-title">
                                 <div class="model-chat-head">
@@ -2778,11 +2792,11 @@ button { font-family: var(--font); cursor: pointer; transition: all 0.15s; borde
 <script type="module" src="./model-viewer.min.js"></script>
 <!-- ?v= cache-buster: bump to match package.json version on every release so
      returning browsers fetch fresh JS instead of a stale cached copy. -->
-<script src="translations.js?v=17.9.0"></script>
-<script src="i18n.js?v=17.9.0"></script>
-<script src="auth.js?v=17.9.0"></script>
-<script src="footer.js?v=17.9.0"></script>
-<script src="screens.js?v=17.9.0"></script>
-<script src="app.js?v=17.9.0"></script>
+<script src="translations.js?v=17.14.0"></script>
+<script src="i18n.js?v=17.14.0"></script>
+<script src="auth.js?v=17.14.0"></script>
+<script src="footer.js?v=17.14.0"></script>
+<script src="screens.js?v=17.14.0"></script>
+<script src="app.js?v=17.14.0"></script>
 </body>
 </html>

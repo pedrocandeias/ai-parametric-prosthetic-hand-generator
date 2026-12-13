@@ -158,9 +158,9 @@ class ParameterEditor {
     async loadConfiguration() {
         try {
             this.config = await fetchModelList();
-            this.updateStatus('Configuration loaded successfully', 'success');
+            this.updateStatus(t('st.configLoaded'), 'success');
         } catch (error) {
-            this.updateStatus('Error loading configuration: ' + error.message, 'error');
+            this.updateStatus(t('st.configLoadError', { msg: error.message }), 'error');
             console.error('Error loading configuration:', error);
         }
     }
@@ -326,8 +326,8 @@ class ParameterEditor {
     }
 
     async loadModel(modelId) {
-        // A new model starts a new conversation.
-        if (modelId !== this.currentModel?.id) this.resetChat();
+        // A new model starts a new conversation, and the last baseline report no longer applies.
+        if (modelId !== this.currentModel?.id) { this.resetChat(); this.hideBaselineReport(); }
         if (!modelId) {
             this.clearModel();
             return;
@@ -335,7 +335,7 @@ class ParameterEditor {
 
         const model = this.config.models.find(m => m.id === modelId);
         if (!model) {
-            this.updateStatus('Model not found', 'error');
+            this.updateStatus(t('st.modelNotFound'), 'error');
             return;
         }
 
@@ -390,12 +390,12 @@ class ParameterEditor {
             // Update editor
             this.updateEditor();
 
-            this.updateStatus(`Loaded: ${model.name} — click "Render Preview" to render`, 'success');
+            this.updateStatus(t('st.modelLoaded', { name: model.name, btn: t('cfg.render') }), 'success');
 
             // Refresh saved configs list for this model
             if (typeof Auth !== 'undefined') this.loadConfigList();
         } catch (error) {
-            this.updateStatus('Error loading model file: ' + error.message, 'error');
+            this.updateStatus(t('st.modelFileError', { msg: error.message }), 'error');
             console.error('Error loading model:', error);
         }
     }
@@ -1016,18 +1016,20 @@ class ParameterEditor {
 
         this.updateEditor();
         this.renderPreview();
-        this.updateStatus('Parameters reset to defaults', 'success');
+        this.updateStatus(t('st.paramsReset'), 'success');
     }
 
-    async renderPreview() {
+    // note: optional summary of what triggered this render (e.g. a population baseline
+    // applied); it leads the status line so the render result does not hide it.
+    async renderPreview(note = '') {
         if (!this.currentModel) {
-            this.updateStatus('No model selected', 'error');
+            this.updateStatus(t('st.noModel'), 'error');
             return;
         }
 
         const code = document.getElementById('editor').value;
         this.showLoading(true);
-        this.updateStatus('Rendering preview...', '');
+        this.updateStatus(t('st.rendering'), '');
 
         try {
             // Cancel any pending stale timeout and terminate previous worker
@@ -1121,7 +1123,7 @@ class ParameterEditor {
                     // Update model viewer
                     const viewer = document.getElementById('viewer');
                     this._holdViewerCamera(viewer);
-                    const statusMsg = `Rendered in ${result.elapsedMillis}ms`;
+                    const statusMsg = `${note ? note + ' · ' : ''}${t('st.rendered', { ms: Math.round(result.elapsedMillis) })}`;
                     // Report the overall size once the new model is in the viewer, so a
                     // re-sizing (e.g. after AI suggestions) is visible as numbers too.
                     viewer.addEventListener('load', () => {
@@ -1136,7 +1138,7 @@ class ParameterEditor {
                     this.updateStatus(statusMsg, 'success');
                 } catch (e) {
                     console.error('GLB conversion error:', e);
-                    this.updateStatus('Failed to convert to GLB: ' + e.message, 'error');
+                    this.updateStatus(t('st.glbError', { msg: e.message }), 'error');
                 }
             } else {
                 const assertMsg = this._scadAssertMessage(result);
@@ -1149,7 +1151,7 @@ class ParameterEditor {
             }
 
         } catch (error) {
-            this.updateStatus('Rendering error: ' + error.message, 'error');
+            this.updateStatus(t('st.renderError', { msg: error.message }), 'error');
             console.error('Rendering error:', error);
         } finally {
             this.showLoading(false);
@@ -1590,7 +1592,7 @@ class ParameterEditor {
     // declared `parts` show a single "Whole model" row, pre-checked.
     exportSTL() {
         if (!this.currentModel) {
-            this.updateStatus('No model selected', 'error');
+            this.updateStatus(t('st.noModel'), 'error');
             return;
         }
         this.openExportModal();
@@ -1684,7 +1686,7 @@ class ParameterEditor {
             const files = [];
             for (let i = 0; i < selections.length; i++) {
                 const sel = selections[i];
-                this.updateStatus(`Exporting ${sel.name}… (${i + 1}/${selections.length})`, '');
+                this.updateStatus(t('st.exporting', { name: sel.name, i: i + 1, n: selections.length }), '');
                 let data;
                 if (is3mf) {
                     // 3MF renders in colored OFF so the model's color() choices carry
@@ -1704,9 +1706,9 @@ class ParameterEditor {
                 this._downloadBlob(new Blob([zip], { type: 'application/zip' }),
                     `${this.currentModel.id}_parts_${Date.now()}.zip`);
             }
-            this.updateStatus(`Exported ${files.length} ${ext.toUpperCase()} file${files.length > 1 ? 's' : ''}`, 'success');
+            this.updateStatus(t(files.length > 1 ? 'st.exportedMany' : 'st.exportedOne', { n: files.length, fmt: ext.toUpperCase() }), 'success');
         } catch (error) {
-            this.updateStatus('Export error: ' + error.message, 'error');
+            this.updateStatus(t('st.exportError', { msg: error.message }), 'error');
             console.error('Export error:', error);
         } finally {
             this.showLoading(false);
@@ -2180,12 +2182,12 @@ class ParameterEditor {
 
     async getAISuggestions() {
         if (!this.currentModel) {
-            this.updateStatus('No model selected', 'error');
+            this.updateStatus(t('st.noModel'), 'error');
             return;
         }
 
         if (!Auth.isAuthenticated()) {
-            this.updateStatus('Please log in to use AI suggestions', 'error');
+            this.updateStatus(t('st.aiLogin'), 'error');
             return;
         }
 
@@ -2193,12 +2195,12 @@ class ParameterEditor {
         const apiProvider = document.getElementById('ai-provider').value;
 
         if (!anthropometricInput) {
-            this.updateStatus('Please enter anthropometric data', 'error');
+            this.updateStatus(t('st.aiNoData'), 'error');
             return;
         }
 
         this.showLoading(true);
-        this.updateStatus('Getting AI suggestions...', '');
+        this.updateStatus(t('st.aiGetting'), '');
 
         try {
             // Laterality (left/right) is the user's UI choice — never the AI's to infer.
@@ -2278,16 +2280,28 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
                 throw new Error('AI response was not valid JSON. Please try again.');
             }
 
+            // Show the Parameters tab, so the suggested values are in view for refinement
+            // (the suggestion is a starting point, not a final fit).
+            this.showConfigTab('params');
+            this.hideBaselineReport();   // the AI values replace what a baseline set
+
             // Wait for the render, so the loading overlay stays up until the resized model
             // is shown and the status ends with the render result rather than hiding it.
             await this.applySuggestions(suggestions);
 
         } catch (error) {
             console.error('AI suggestion error:', error);
-            this.updateStatus('Error getting AI suggestions: ' + error.message, 'error');
+            this.updateStatus(t('st.aiError', { msg: error.message }), 'error');
         } finally {
             this.showLoading(false);
         }
+    }
+
+    // Activate a tab of the configuration card (ai, params, colors, saved) through its
+    // button, so the tab's own click handlers in index.html run as for a user click.
+    showConfigTab(tab) {
+        const btn = document.querySelector(`.hf-config-card .hf-tab-btn[data-tab="${tab}"]`);
+        if (btn && !btn.classList.contains('active')) btn.click();
     }
 
     // ── Saved Configurations ──────────────────────────────────────────────
@@ -2329,7 +2343,7 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
     async loadSelectedConfig() {
         const select = document.getElementById('saved-config-select');
         const id = select?.value;
-        if (!id) { this.updateStatus('Select a configuration to load', 'error'); return; }
+        if (!id) { this.updateStatus(t('st.cfgSelectLoad'), 'error'); return; }
 
         try {
             const res = await Auth.fetchWithAuth(`/api/configurations/${id}`);
@@ -2352,22 +2366,22 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
             if (notesEl) notesEl.value = config.notes || '';
 
             this._currentConfigId = config.id;
-            this.updateStatus(`Loaded config: ${config.name}`, 'success');
+            this.updateStatus(t('st.cfgLoaded', { name: config.name }), 'success');
         } catch (err) {
-            this.updateStatus('Error loading config: ' + err.message, 'error');
+            this.updateStatus(t('st.configLoadError', { msg: err.message }), 'error');
         }
     }
 
     async saveCurrentConfig() {
-        if (!this.currentModel) { this.updateStatus('Select a model first', 'error'); return; }
-        if (!Auth.isAuthenticated()) { this.updateStatus('Please log in to save', 'error'); return; }
+        if (!this.currentModel) { this.updateStatus(t('st.selectModelFirst'), 'error'); return; }
+        if (!Auth.isAuthenticated()) { this.updateStatus(t('st.saveLogin'), 'error'); return; }
 
         const nameEl = document.getElementById('config-name');
         const notesEl = document.getElementById('config-notes');
         const name = nameEl?.value.trim();
         const notes = notesEl?.value.trim() || '';
 
-        if (!name) { this.updateStatus('Enter a name for the configuration', 'error'); return; }
+        if (!name) { this.updateStatus(t('st.cfgNeedName'), 'error'); return; }
 
         const body = {
             model_id: this.currentModel.id,
@@ -2405,16 +2419,16 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
             if (select) select.value = data.id;
             this._currentConfigId = data.id;
 
-            this.updateStatus(`Config "${name}" saved`, 'success');
+            this.updateStatus(t('st.cfgSaved', { name }), 'success');
         } catch (err) {
-            this.updateStatus('Error saving config: ' + err.message, 'error');
+            this.updateStatus(t('st.cfgSaveError', { msg: err.message }), 'error');
         }
     }
 
     async deleteSelectedConfig() {
         const select = document.getElementById('saved-config-select');
         const id = select?.value;
-        if (!id) { this.updateStatus('Select a configuration to delete', 'error'); return; }
+        if (!id) { this.updateStatus(t('st.cfgSelectDelete'), 'error'); return; }
 
         if (!confirm('Delete this saved configuration?')) return;
 
@@ -2430,13 +2444,14 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
             if (notesEl) notesEl.value = '';
 
             await this.loadConfigList();
-            this.updateStatus('Configuration deleted', 'success');
+            this.updateStatus(t('st.cfgDeleted'), 'success');
         } catch (err) {
-            this.updateStatus('Error deleting config: ' + err.message, 'error');
+            this.updateStatus(t('st.cfgDeleteError', { msg: err.message }), 'error');
         }
     }
 
-    applySuggestions(suggestions) {
+    // note: passed on to renderPreview() to lead the status line after the render.
+    applySuggestions(suggestions, note = '') {
         // Laterality (left/right) is user-controlled in the UI — never let an AI
         // suggestion change it, even if the model returns it (belt-and-suspenders
         // alongside excluding it from the prompt). Generic across paired limbs.
@@ -2454,7 +2469,7 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
         // Update editor and render
         this.updateEditor();
         this.validateParameters();
-        return this.renderPreview();
+        return this.renderPreview(note);
     }
 
     // ── Chat with this model ──────────────────────────────────────────────
@@ -2610,6 +2625,42 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
     }
 
     // ── Population baselines ──────────────────────────────────────────────
+
+    // What the last applied baseline did, per parameter, in a collapsed <details> at the
+    // top of the Parameters tab: reading it is optional, the summary line is all that shows.
+    // data: the /model-parameters response (applied, clamped {name,from,to}, skipped).
+    showBaselineReport(data) {
+        const box = document.getElementById('baseline-report');
+        if (!box) return;
+        const defs = new Map((this.currentModel?.parameters || []).map(p => [p.name, p]));
+        const label = name => {
+            const def = defs.get(name);
+            return this.escapeAttr((def && this.locField(def, 'label')) || this.formatParamName(name));
+        };
+        const clamped = new Map((data.clamped || []).map(c => [c.name, c]));
+        const applied = data.applied || [];
+        const skipped = data.skipped || [];
+        const row = (name, cls, text) =>
+            `<li class="br-${cls}"><span class="br-name">${label(name)}</span><span class="br-val">${text}</span></li>`;
+        const rows = [
+            ...applied.map(n => clamped.has(n)
+                ? row(n, 'clamped', t('br.clamped', { from: clamped.get(n).from, to: clamped.get(n).to }))
+                : row(n, 'applied', t('br.applied', { v: data.parameters[n] }))),
+            ...skipped.map(n => row(n, 'skipped', t('br.skipped'))),
+        ];
+        document.getElementById('baseline-report-summary').textContent = t('br.summary', {
+            group: data.group_name, n: applied.length, c: clamped.size, s: skipped.length,
+        });
+        document.getElementById('baseline-report-list').innerHTML = rows.join('');
+        box.open = false;
+        box.hidden = false;
+    }
+
+    hideBaselineReport() {
+        const box = document.getElementById('baseline-report');
+        if (box) box.hidden = true;
+    }
+
     // Seed the model from an imported population profile. The server maps the
     // profile's anatomical measurements onto this model's parameters (clamped
     // to each parameter's bounds); we just apply and render.
@@ -2626,8 +2677,8 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
             const profiles = await res.json();
 
             select.innerHTML = profiles.length
-                ? '<option value="">— Select a population group —</option>'
-                : '<option value="">— No population dataset imported —</option>';
+                ? `<option value="">${t('cfg.baselineSelect')}</option>`
+                : `<option value="">${t('cfg.baselineNone')}</option>`;
 
             for (const p of profiles) {
                 const opt = document.createElement('option');
@@ -2646,7 +2697,7 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
         const select = document.getElementById('baseline-select');
         if (!select || !select.value || !this.currentModel) return;
 
-        this.updateStatus('Loading population baseline...', '');
+        this.updateStatus(t('st.baselineLoading'), '');
         try {
             const res = await Auth.fetchWithAuth(
                 `/api/anthropometric/${encodeURIComponent(select.value)}/model-parameters` +
@@ -2655,16 +2706,22 @@ Respond with ONLY a valid JSON object mapping parameter names to suggested value
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Failed to load baseline');
 
-            this.applySuggestions(data.parameters);
-
-            const parts = [`Applied ${data.applied.length} parameter(s) from "${data.group_name}"`];
+            const parts = [t('st.baselineApplied', { n: data.applied.length, group: data.group_name })];
             if (data.clamped && data.clamped.length) {
-                parts.push(`${data.clamped.length} clamped to range`);
+                parts.push(t('st.baselineClamped', { n: data.clamped.length }));
             }
-            if (data.uncertainty) parts.push(`dataset completeness: ${data.uncertainty}`);
-            this.updateStatus(parts.join(' · '), 'success');
+            if (data.uncertainty) {
+                const level = t('st.level.' + data.uncertainty);
+                parts.push(t('st.baselineCompleteness', { level: level.startsWith('st.') ? data.uncertainty : level }));
+            }
+
+            // As after AI suggestions: show the applied values, and wait for the render so
+            // the summary leads the final status line instead of being overwritten by it.
+            this.showConfigTab('params');
+            this.showBaselineReport(data);
+            await this.applySuggestions(data.parameters, parts.join(' · '));
         } catch (error) {
-            this.updateStatus('Baseline error: ' + error.message, 'error');
+            this.updateStatus(t('st.baselineError', { msg: error.message }), 'error');
         }
     }
 }

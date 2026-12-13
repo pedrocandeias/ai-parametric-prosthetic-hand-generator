@@ -10,6 +10,24 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v17.14.0 — 2026-12-13
+
+feat: after applying a population baseline, a collapsed "details" section at the top of the Parameters tab lists what it did per parameter — value applied, clamped (group value → value used), or no data in the group (unchanged); closed by default, hidden again when the model changes or AI suggestions are applied (EN/PT)
+fix: applying a population baseline keeps its summary (parameters applied, clamped, dataset completeness) in the status line after the render instead of it being overwritten by "Rendered in …", and switches to the Parameters tab like the AI suggestions
+fix: render time in the status line is rounded to whole milliseconds
+fix: every status-bar message (render, export, AI, saved configs, population baseline) and the baseline picker placeholder are now translated (EN/PT) instead of always English; dataset completeness level shown as baixa/média/alta in PT
+chore: bump front-end script cache-buster to v17.14.0
+
+## v17.13.0 — 2026-12-12
+
+feat: Flexy Beast exports the flexible fingertip grip pads as their own part, "Fingertip grip pads (TPU)" — 4 finger pads + 1 thumb pad, the positive of the fingertip cavity as in the original Flexy Beast `finger_tip_flexy_grip.stl` (`finger_tip_mold.scad`, `padPositive = true`), each seated on the bed, for printing in TPU/Filaflex (or as the shape to cast in silicone)
+chore: bump front-end script cache-buster to v17.13.0
+
+## v17.12.0 — 2026-12-12
+
+feat: after AI suggestions are applied, the configuration card switches to the Parameters tab so the suggested values are in view for refinement
+chore: bump front-end script cache-buster to v17.12.0
+
 ## v17.11.0 — 2026-12-12
 
 fix: Flexy Beast fingertip/thumb-tip export no longer includes the silicone grip pad fused into the tip (it filled the casting cavity, +~30% volume) — `exportLayout` now forces `show_pads = false`; the pad stays a preview-only overlay
