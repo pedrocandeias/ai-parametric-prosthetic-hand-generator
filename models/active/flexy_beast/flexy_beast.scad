@@ -17,7 +17,7 @@
 // Knuckle-to-knuckle metacarpal breadth — drives uniform palm and hand scale (mm)
 palm_breadth_mm = 83; // [55:1:110]
 
-// Middle finger MCP crease to tip — drives global finger length scale (mm)
+// Middle finger MCP crease to tip (mm)
 middle_finger_length_mm = 72; // [40:1:120]
 
 // Index finger MCP crease to tip (mm)
@@ -169,18 +169,8 @@ xScaleFactor = (palm_breadth_mm + 5) / 55;
 yScaleFactor = xScaleFactor;
 zScaleFactor = xScaleFactor;
 
-// At scale=1 the finger reach is fingerbase(20) + fingertip_curved(17) = 37 mm.
-// fingerLength scales all segment lengths so the middle finger reaches
-// middle_finger_length_mm anatomically.
-REF_FINGER_MM = 37;
-fingerLength = middle_finger_length_mm / (REF_FINGER_MM * xScaleFactor);
-
-// Per-finger length proportions relative to middle finger
-indexProp  = index_finger_length_mm  / middle_finger_length_mm;
-middleProp = 1;
-ringProp   = ring_finger_length_mm   / middle_finger_length_mm;
-pinkyProp  = pinky_finger_length_mm  / middle_finger_length_mm;
-thumbProp  = thumb_length_mm         / middle_finger_length_mm;
+// Finger segment lengths (indexLM … thumbLM) are calibrated to the measured printed
+// reach further down, after the joint geometry they depend on.
 
 // Low-level config constants (match original Flexy Beast defaults)
 knuckleR       = 4.85;
@@ -214,6 +204,48 @@ h_web_t  = jointThick - h_clear;         // bar = slot minus clearance
 h_len    = knuckleW * xScaleFactor;      // length along the bore axis (fills slot width)
 h_span   = 2 * h_bore_x + h_gap;         // lobe centre-to-centre = bore-to-bore
 h_bore   = 0;                            // solid lobes
+
+// ── Finger length calibration ─────────────────────────────────────────────────
+// Each finger is driven to its anatomical MCP-crease-to-tip length. lm is the
+// segment-length lever: base = fingerbase(20·lm), tip = fingertip_curved_solid(17·lm),
+// both scaled by S = xScaleFactor. Measured on the printed parts (OpenSCAD, v18.2.0),
+// from the MCP flex centre (middle of the MCP joint gap) to the fingertip, straight:
+//   finger reach = h_gap/2 + 20·lm·S  (base)  + h_gap  (PIP gap)  + 17·lm·S + cap(S)
+//   cap(S)       = 19.81·S − 0.29     (curved fingertip: fixed length, scales with S only)
+// (Until v18.1.0 the reach was taken as 37·lm·S, leaving out the fingertip and the
+// joint gaps: printed fingers came out 20·S + 3 mm too long, e.g. 103 mm for a 65 mm
+// pinky on a 90 mm palm.)
+// The thumb is fingerbase(20·lm) + thumbtip(); the thumb tip is clipped by a fixed
+// cylinder in fingertip(), so its length is a measured table, not linear in S:
+//   thumb reach  = h_gap/2 + 20·lm·S + h_gap + thumb_cap(S)
+// Because the tip is fixed, a finger cannot be shorter than the shortest base that
+// still holds its two joint bores (bore centres jointDia + 2 mm apart): lm ≥ FL_LM_MIN.
+// Shorter requests print at that minimum (finger_min_reach_mm, echoed below).
+FL_CAP_K = 19.81;
+FL_CAP_C = -0.29;
+FL_THUMB_CAP = [[1.0000, 22.00], [1.0909, 24.00], [1.1818, 26.00], [1.2727, 28.00],
+                [1.3636, 30.00], [1.4545, 32.00], [1.5455, 34.00], [1.6364, 36.00],
+                [1.7273, 37.74], [1.8182, 39.21], [1.9091, 40.47], [2.0000, 41.54],
+                [2.0909, 42.50]];
+FL_LM_MIN = (2*h_bore_x + jointDia + 2) / (20*xScaleFactor);
+
+function fl_cap() = FL_CAP_K*xScaleFactor + FL_CAP_C;
+function fl_thumb_cap() = lookup(xScaleFactor, FL_THUMB_CAP);
+function fl_reach(lm) = 37*lm*xScaleFactor + fl_cap() + 1.5*h_gap;
+function fl_thumb_reach(lm) = 20*lm*xScaleFactor + fl_thumb_cap() + 1.5*h_gap;
+function fl_lm(len_mm) = max(FL_LM_MIN, (len_mm - fl_cap() - 1.5*h_gap) / (37*xScaleFactor));
+function fl_thumb_lm(len_mm) = max(FL_LM_MIN, (len_mm - fl_thumb_cap() - 1.5*h_gap) / (20*xScaleFactor));
+
+indexLM  = fl_lm(index_finger_length_mm);
+middleLM = fl_lm(middle_finger_length_mm);
+ringLM   = fl_lm(ring_finger_length_mm);
+pinkyLM  = fl_lm(pinky_finger_length_mm);
+thumbLM  = fl_thumb_lm(thumb_length_mm);
+finger_min_reach_mm = fl_reach(FL_LM_MIN);
+thumb_min_reach_mm  = fl_thumb_reach(FL_LM_MIN);
+echo(str("Flexy Beast printed reach (mm) — index ", fl_reach(indexLM), ", middle ", fl_reach(middleLM),
+         ", ring ", fl_reach(ringLM), ", pinky ", fl_reach(pinkyLM), ", thumb ", fl_thumb_reach(thumbLM),
+         "; shortest possible: finger ", finger_min_reach_mm, ", thumb ", thumb_min_reach_mm));
 
 include <gauntlet.scad>
 
@@ -259,16 +291,16 @@ module handlayout(sp = 14) {
     if (show_palm) color(color_palm) cyborgbeastpalm();
     translate([20.5*xScaleFactor, 33*yScaleFactor, 7*zScaleFactor])
         rotate([0, 180, 0]) {
-        if (show_index)  translate([0*xScaleFactor,    7.5*yScaleFactor, 0]) fingerlayout(indexProp  * fingerLength, base = show_index_base,  tip = show_index_tip,  baseCol = color_index_base,  tipCol = color_index_tip,  hinge = true);
-        if (show_middle) translate([sp*xScaleFactor,   7.5*yScaleFactor, 0]) fingerlayout(middleProp * fingerLength, base = show_middle_base, tip = show_middle_tip, baseCol = color_middle_base, tipCol = color_middle_tip, hinge = true);
-        if (show_ring)   translate([sp*2*xScaleFactor, 7.5*yScaleFactor, 0]) fingerlayout(ringProp   * fingerLength, base = show_ring_base,   tip = show_ring_tip,   baseCol = color_ring_base,   tipCol = color_ring_tip,   hinge = true);
-        if (show_pinky)  translate([sp*3*xScaleFactor, 7.5*yScaleFactor, 0]) fingerlayout(pinkyProp  * fingerLength, base = show_pinky_base,  tip = show_pinky_tip,  baseCol = color_pinky_base,  tipCol = color_pinky_tip,  hinge = true);
+        if (show_index)  translate([0*xScaleFactor,    7.5*yScaleFactor, 0]) fingerlayout(indexLM, base = show_index_base,  tip = show_index_tip,  baseCol = color_index_base,  tipCol = color_index_tip,  hinge = true);
+        if (show_middle) translate([sp*xScaleFactor,   7.5*yScaleFactor, 0]) fingerlayout(middleLM, base = show_middle_base, tip = show_middle_tip, baseCol = color_middle_base, tipCol = color_middle_tip, hinge = true);
+        if (show_ring)   translate([sp*2*xScaleFactor, 7.5*yScaleFactor, 0]) fingerlayout(ringLM, base = show_ring_base,   tip = show_ring_tip,   baseCol = color_ring_base,   tipCol = color_ring_tip,   hinge = true);
+        if (show_pinky)  translate([sp*3*xScaleFactor, 7.5*yScaleFactor, 0]) fingerlayout(pinkyLM, base = show_pinky_base,  tip = show_pinky_tip,  baseCol = color_pinky_base,  tipCol = color_pinky_tip,  hinge = true);
     }
     if (show_thumb)
     translate([36*xScaleFactor, -15.5*yScaleFactor, 0.5*zScaleFactor])
         rotate([50, -20, 90]) {
         if (show_thumb_base) color(color_thumb_base) thumbmid();
-        if (show_thumb_tip) color(color_thumb_tip) translate([0, -22*yScaleFactor, 0*zScaleFactor]) rotate([0, 0, -90]) thumbtip();
+        if (show_thumb_tip) color(color_thumb_tip) translate([0, -(20*thumbLM*yScaleFactor + h_gap), 0]) rotate([0, 0, -90]) thumbtip();
         if (show_hinges) color(color_hinge) thumb_hinges();
     }
     if (show_gauntlet) color(color_gauntlet) gauntlet_part();
@@ -291,20 +323,20 @@ module printlayout() {
 
     // Four fingers stacked index→pinky; each piece gated + coloured like handlayout.
     _fingers = [
-        [show_index,  show_index_base,  show_index_tip,  indexProp,  color_index_base,  color_index_tip],
-        [show_middle, show_middle_base, show_middle_tip, middleProp, color_middle_base, color_middle_tip],
-        [show_ring,   show_ring_base,   show_ring_tip,   ringProp,   color_ring_base,   color_ring_tip],
-        [show_pinky,  show_pinky_base,  show_pinky_tip,  pinkyProp,  color_pinky_base,  color_pinky_tip],
+        [show_index,  show_index_base,  show_index_tip,  indexLM,    color_index_base,  color_index_tip],
+        [show_middle, show_middle_base, show_middle_tip, middleLM,  color_middle_base, color_middle_tip],
+        [show_ring,   show_ring_base,   show_ring_tip,   ringLM,      color_ring_base,   color_ring_tip],
+        [show_pinky,  show_pinky_base,  show_pinky_tip,  pinkyLM,    color_pinky_base,  color_pinky_tip],
     ];
     for (i = [0:len(_fingers)-1]) let(f = _fingers[i], _y = (1.5 - i) * _row)
         if (f[0]) {
-            if (f[1]) color(f[4]) translate([_base_x, _y, 0]) fingerbase(length = 20 * f[3] * fingerLength);
-            if (f[2]) color(f[5]) translate([_tip_x,  _y, 0]) fingertip_curved_solid(length = 17 * f[3] * fingerLength, pad = finger_pads);
+            if (f[1]) color(f[4]) translate([_base_x, _y, 0]) fingerbase(length = 20 * f[3]);
+            if (f[2]) color(f[5]) translate([_tip_x,  _y, 0]) fingertip_curved_solid(length = 17 * f[3], pad = finger_pads);
         }
 
     // Thumb base + tip on a row below the fingers.
     if (show_thumb) let(_yt = -2.7 * _row) {
-        if (show_thumb_base) color(color_thumb_base) translate([_base_x, _yt, 0]) fingerbase(length = 20 * thumbProp * fingerLength);
+        if (show_thumb_base) color(color_thumb_base) translate([_base_x, _yt, 0]) fingerbase(length = 20 * thumbLM);
         if (show_thumb_tip)  color(color_thumb_tip)  translate([_tip_x,  _yt, 0]) thumbtip();
     }
 
@@ -354,7 +386,7 @@ module fingerlayout(lengthMult = 1, base = true, tip = true, baseCol = "#cccccc"
     if (tip)
     color(tipCol)
     rotate([180, -10, 90])
-        translate([15*lengthMult, -8, -10])
+        translate([-20 + 20*lengthMult*yScaleFactor + h_gap, -8, -10])
             fingertip_curved_solid(length = 17*lengthMult, pad = finger_pads);
     if (base)
     color(baseCol)
@@ -379,7 +411,7 @@ module fingerlayout(lengthMult = 1, base = true, tip = true, baseCol = "#cccccc"
 }
 
 module thumbmid() {
-    rotate([0, 0, -90]) fingerbase(length = 20 * thumbProp * fingerLength);
+    rotate([0, 0, -90]) fingerbase(length = 20 * thumbLM);
 }
 
 // ── Palm ──────────────────────────────────────────────────────────────────────
@@ -747,7 +779,7 @@ module flexy_joint(span = h_span, lobe_r = h_lobe_r, web_t = h_web_t,
 // the two connectors ride the thumb pose. thumbmid = rotate([0,0,-90]) fingerbase,
 // so the same bore offsets used for the fingers land on the thumb MCP and tip pins.
 module thumb_hinges() {
-    _len = 20 * thumbProp * fingerLength;
+    _len = 20 * thumbLM;
     _bx = h_bore_x;
     _by = knuckleW*xScaleFactor/2;
     _bz = 6*zScaleFactor - 1.8/jointThick;

@@ -752,779 +752,6 @@
       ]
     },
     {
-      "id": "flexy_beast",
-      "renderBackend": "manifold",
-      "exportLayout": {
-        "print_layout": true,
-        "show_pads": false
-      },
-      "name": "Flexy Beast",
-      "description": "Wrist-powered prosthetic hand adapted from the Flexy Beast by daprice — a mashup of the Parametric Cyborg Beast (MakerBlock) and the Flexy Hand (Steve Wood / Gyrobot). Flexible joints replace Chicago screws and elastics for a lighter, cheaper, easier-to-assemble design. Scale is derived from the Cyborg Beast sizing guide: xScaleFactor = (palm_breadth_mm + 5) / 55. All finger lengths are driven anthropometrically; per-finger proportions are inferred from the individual length inputs relative to the middle finger.",
-      "thumbnail": "active/flexy_beast/thumbnail.webp",
-      "file": "active/flexy_beast/flexy_beast.scad",
-      "limb": "hand",
-      "aiGuidance": "Canonical fields when present: palm_breadth_mm (knuckle-to-knuckle, ~70-100mm adult), palm_length_mm (wrist to MCP, ~90-120mm), palm_thickness_mm (~22-38mm), index/middle/ring/pinky_finger_length_mm (MCP crease to tip), thumb_length_mm, wrist_circumference_mm (forearm circumference at the wrist — sizes the shared Cyborg Beast gauntlet cuff). Keep finger proportions realistic: middle finger longest, pinky shortest.",
-      "links": [
-        {
-          "label": "Original Flexy Beast (GitHub)",
-          "label_pt": "Flexy Beast original (GitHub)",
-          "url": "https://github.com/daprice/Flexy-Beast"
-        },
-        {
-          "label": "Original on Thingiverse",
-          "label_pt": "Original no Thingiverse",
-          "url": "https://www.thingiverse.com/thing:380665"
-        }
-      ],
-      "limits": [
-        "Palm width 55–110 mm. The whole hand scales uniformly with the palm width (scale = (width + 5) / 55, the Cyborg Beast sizing guide).",
-        "Finger lengths: the middle finger (40–120 mm) sets the overall finger length; the other fingers keep their proportion to it.",
-        "Flexible joints printed in TPU/Filaflex replace screws and elastics. For small children's hands, reduce the joint diameter to 5 mm and the slot thickness to 2 mm.",
-        "Wrist-powered: needs a mobile wrist. The gauntlet is sized by the wrist circumference (110–260 mm).",
-        "Choose it for: children to adults with a partial hand and a working wrist, when a light hand without screws is preferred."
-      ],
-      "limits_pt": [
-        "Largura da palma 55–110 mm. A mão inteira escala uniformemente com a largura da palma (escala = (largura + 5) / 55, o guia de tamanhos da Cyborg Beast).",
-        "Comprimento dos dedos: o dedo médio (40–120 mm) define o comprimento geral; os outros dedos mantêm a proporção em relação a ele.",
-        "Juntas flexíveis impressas em TPU/Filaflex substituem parafusos e elásticos. Para mãos de crianças pequenas, reduza o diâmetro da junta para 5 mm e a espessura da ranhura para 2 mm.",
-        "Acionada pelo pulso: requer um pulso móvel. A manopla é dimensionada pela circunferência do pulso (110–260 mm).",
-        "Escolha-a para: crianças a adultos com mão parcial e pulso funcional, quando se prefere uma mão leve e sem parafusos."
-      ],
-      "materialsNote": "The original names materials only for the flexible joints and the fingertip pads; the rigid parts are printed in a filament it does not specify.",
-      "materialsNote_pt": "O original só indica materiais para as juntas flexíveis e para as almofadas das pontas; as peças rígidas são impressas num filamento que não especifica.",
-      "hardware": [
-        "String: 5 (finger tendons)",
-        "Silicone for casting the pads, if not printed (Dragon Skin 10 or 30)"
-      ],
-      "hardware_pt": [
-        "Fio: 5 (tendões dos dedos)",
-        "Silicone para moldar as almofadas, se não forem impressas (Dragon Skin 10 ou 30)"
-      ],
-      "materialsSources": [
-        {
-          "label": "Flexy Beast original (README, bill of materials, ThingDoc)",
-          "label_pt": "Flexy Beast original (README, lista de materiais, ThingDoc)",
-          "url": "https://github.com/daprice/Flexy-Beast"
-        }
-      ],
-      "dependencies": [
-        {
-          "url": "active/flexy_beast/gauntlet.scad",
-          "path": "gauntlet.scad"
-        }
-      ],
-      "parameters": [
-        {
-          "name": "mirrored",
-          "role": "laterality",
-          "type": "enum",
-          "initial": false,
-          "options": [
-            {
-              "label": "Left hand",
-              "value": false
-            },
-            {
-              "label": "Right hand",
-              "value": true
-            }
-          ],
-          "caption": "Which hand to generate — Right hand mirrors the geometry along X",
-          "label_pt": "Espelhado",
-          "caption_pt": "Que mão gerar — a mão direita espelha a geometria ao longo de X",
-          "help": "Objective: choose whether to build a left or a right hand. Outcome: selecting 'Right hand' mirrors the entire model across the X axis. Match this to the user's affected side — printing the wrong hand produces a part that simply will not fit.",
-          "help_pt": "Objetivo: escolher se constrói uma mão esquerda ou direita. Resultado: selecionar 'Mão direita' espelha todo o modelo no eixo X. Faça corresponder ao lado afetado do utilizador — imprimir a mão errada produz uma peça que simplesmente não encaixa.",
-          "group": "Anthropometric"
-        },
-        {
-          "name": "palm_breadth_mm",
-          "type": "number",
-          "initial": 83,
-          "min": 55,
-          "max": 110,
-          "step": 1,
-          "caption": "Knuckle-to-knuckle metacarpal breadth — drives uniform palm and hand scale via Cyborg Beast formula: scale = (breadth + 5) / 55 (mm)",
-          "label_pt": "Largura da Palma (em mm)",
-          "caption_pt": "Largura metacarpal entre nós dos dedos — define a escala uniforme da palma e da mão pela fórmula Cyborg Beast: escala = (largura + 5) / 55 (mm)",
-          "help": "Objective: anchor the overall size of the whole hand to the user's anatomy — measure straight across the back of the hand, index knuckle to pinky knuckle, with the fingers held together. Outcome: every part (palm, all fingers, thumb and the flexible joints) scales uniformly by (breadth + 5) / 55, so a larger value yields a proportionally bigger, stronger hand and a smaller value suits a child. This is the single most important fit dimension — set it first, then fine-tune the rest.",
-          "help_pt": "Objetivo: ancorar o tamanho global de toda a mão à anatomia do utilizador — meça em linha reta nas costas da mão, do nó do indicador ao do mindinho, com os dedos juntos. Resultado: cada peça (palma, todos os dedos, polegar e juntas flexíveis) é escalada uniformemente por (largura + 5) / 55, pelo que um valor maior produz uma mão proporcionalmente maior e mais forte e um valor menor serve uma criança. É a medida de ajuste mais importante — defina-a primeiro e depois afine o resto.",
-          "group": "Anthropometric"
-        },
-        {
-          "name": "middle_finger_length_mm",
-          "type": "number",
-          "initial": 72,
-          "min": 40,
-          "max": 120,
-          "step": 1,
-          "caption": "Middle finger MCP crease to tip — drives global finger length multiplier; reference reach at scale = REF_FINGER × xScaleFactor = 37 × ((palm_breadth + 5) / 55) mm (mm)",
-          "label_pt": "Comprimento do Dedo Médio (em mm)",
-          "caption_pt": "Dobra MCP à ponta do dedo médio — define o multiplicador global de comprimento dos dedos; alcance de referência à escala = REF_FINGER × xScaleFactor = 37 × ((palm_breadth + 5) / 55) mm (mm)",
-          "help": "Objective: set how far the fingers reach, using the longest finger (the middle) as the master length — measure from the middle-finger knuckle crease to the fingertip. Outcome: this drives the global finger-length multiplier (reference reach ≈ 37 mm × the palm-size scale), so increasing it lengthens every finger for a longer grasp, while decreasing it shortens reach for a more compact, faster-closing hand.",
-          "help_pt": "Objetivo: definir até onde os dedos alcançam, usando o dedo mais longo (o médio) como comprimento mestre — meça da dobra do nó do dedo médio à ponta. Resultado: define o multiplicador global de comprimento dos dedos (alcance de referência ≈ 37 mm × a escala do tamanho da palma), pelo que aumentá-lo alonga todos os dedos para uma preensão mais longa, enquanto diminuí-lo encurta o alcance para uma mão mais compacta e de fecho mais rápido.",
-          "group": "Anthropometric"
-        },
-        {
-          "name": "index_finger_length_mm",
-          "type": "number",
-          "initial": 68,
-          "min": 40,
-          "max": 120,
-          "step": 1,
-          "caption": "Index finger MCP crease to tip — sets index finger proportion relative to middle finger (mm)",
-          "label_pt": "Comprimento do Dedo Indicador (em mm)",
-          "caption_pt": "Dobra MCP à ponta do indicador — define a proporção do indicador em relação ao dedo médio (mm)",
-          "help": "Objective: tune the index finger's length relative to the middle finger so the hand matches the user's own finger proportions. Outcome: a value close to the middle-finger length makes the index reach almost as far; a smaller value steps it back. This shapes the grip and decides which fingers contact an object first.",
-          "help_pt": "Objetivo: afinar o comprimento do indicador em relação ao dedo médio para que a mão corresponda às proporções dos dedos do utilizador. Resultado: um valor próximo do comprimento do dedo médio faz o indicador alcançar quase tão longe; um valor menor recua-o. Isto molda a preensão e decide que dedos tocam primeiro num objeto.",
-          "group": "Anthropometric"
-        },
-        {
-          "name": "ring_finger_length_mm",
-          "type": "number",
-          "initial": 68,
-          "min": 40,
-          "max": 120,
-          "step": 1,
-          "caption": "Ring finger MCP crease to tip — sets ring finger proportion relative to middle finger (mm)",
-          "label_pt": "Comprimento do Dedo Anelar (em mm)",
-          "caption_pt": "Dobra MCP à ponta do anelar — define a proporção do anelar em relação ao dedo médio (mm)",
-          "help": "Objective: tune the ring finger's length relative to the middle finger to match the user's natural proportions. Outcome: raising it lengthens the ring finger toward the middle finger's reach; lowering it draws it back. Affects how evenly the fingers wrap around an object.",
-          "help_pt": "Objetivo: afinar o comprimento do anelar em relação ao dedo médio para corresponder às proporções naturais do utilizador. Resultado: aumentá-lo alonga o anelar em direção ao alcance do dedo médio; diminuí-lo recua-o. Afeta a uniformidade com que os dedos envolvem um objeto.",
-          "group": "Anthropometric"
-        },
-        {
-          "name": "pinky_finger_length_mm",
-          "type": "number",
-          "initial": 55,
-          "min": 30,
-          "max": 100,
-          "step": 1,
-          "caption": "Pinky finger MCP crease to tip — sets pinky proportion relative to middle finger (mm)",
-          "label_pt": "Comprimento do Dedo Mindinho (em mm)",
-          "caption_pt": "Dobra MCP à ponta do mindinho — define a proporção do mindinho em relação ao dedo médio (mm)",
-          "help": "Objective: set the pinky's length relative to the middle finger; the pinky is normally the shortest digit. Outcome: a larger value extends the little finger for a fuller wrap on large objects, a smaller value keeps it clear for finer grips. Keep it proportionate to avoid an unnatural-looking hand.",
-          "help_pt": "Objetivo: definir o comprimento do mindinho em relação ao dedo médio; o mindinho é normalmente o dedo mais curto. Resultado: um valor maior estende o mindinho para envolver melhor objetos grandes, um valor menor mantém-no afastado para preensões mais finas. Mantenha-o proporcional para evitar uma mão de aspeto pouco natural.",
-          "group": "Anthropometric"
-        },
-        {
-          "name": "thumb_length_mm",
-          "type": "number",
-          "initial": 65,
-          "min": 35,
-          "max": 100,
-          "step": 1,
-          "caption": "Thumb MCP crease to tip — sets thumb proportion relative to middle finger (mm)",
-          "label_pt": "Comprimento do Polegar (em mm)",
-          "caption_pt": "Dobra MCP à ponta do polegar — define a proporção do polegar em relação ao dedo médio (mm)",
-          "help": "Objective: set the thumb's length relative to the middle finger, which controls where the thumb meets the fingers as the hand closes (opposition). Outcome: a longer thumb closes further across the palm for pinch-style grips, while a shorter thumb opens the span. Good opposition is essential to a usable grasp, so adjust this alongside the finger lengths.",
-          "help_pt": "Objetivo: definir o comprimento do polegar em relação ao dedo médio, o que controla onde o polegar encontra os dedos quando a mão fecha (oposição). Resultado: um polegar mais longo fecha mais sobre a palma para preensões de pinça, enquanto um polegar mais curto abre o vão. Uma boa oposição é essencial a uma preensão útil, por isso ajuste isto em conjunto com os comprimentos dos dedos.",
-          "group": "Anthropometric"
-        },
-        {
-          "name": "wrist_circumference_mm",
-          "type": "number",
-          "initial": 160,
-          "min": 110,
-          "max": 260,
-          "step": 1,
-          "caption": "Forearm circumference at the wrist — sizes the gauntlet cuff depth/girth to the wearer (∝ circumference/π + clearance). The cuff width is fixed to the palm so its wings always meet the palm wings (mm)",
-          "label_pt": "Circunferência do Pulso (em mm)",
-          "caption_pt": "Circunferência do antebraço no pulso — dimensiona a profundidade/perímetro do punho ao utilizador (∝ circunferência/π + folga). A largura é fixa à palma para as asas encontrarem sempre as asas da palma (mm)",
-          "help": "Objective: fit the gauntlet cuff to the user's forearm — measure the circumference around the wrist with a tape. Outcome: the cuff depth (girth) scales to circumference/π plus clearance, so it wraps comfortably regardless of hand size; too tight is uncomfortable, too loose loses wrist drive. The cuff width stays locked to the palm so the hinge wings always align. This is the gauntlet's main fit dimension.",
-          "help_pt": "Objetivo: ajustar o punho ao antebraço do utilizador — meça a circunferência à volta do pulso com uma fita. Resultado: a profundidade (perímetro) do punho escala para circunferência/π mais folga, envolvendo confortavelmente independentemente do tamanho da mão; demasiado apertado é desconfortável, demasiado largo perde o acionamento do pulso. A largura fica fixa à palma para as asas da charneira alinharem sempre. É a medida de ajuste principal do punho.",
-          "group": "Anthropometric"
-        },
-        {
-          "name": "joint_dia",
-          "type": "number",
-          "initial": 7,
-          "min": 4,
-          "max": 10,
-          "step": 0.5,
-          "caption": "Flexy joint hole diameter — reduce to 5 mm for small children's hands (mm)",
-          "label_pt": "Diâmetro da Junta",
-          "caption_pt": "Diâmetro do furo da junta flexível — reduza para 5 mm em mãos de crianças pequenas (mm)",
-          "help": "Objective: diameter of the holes that form the flexible printed finger joints (this design uses printed flexures instead of pins and elastics). Outcome: larger holes make the joints bend more easily but weaker; smaller holes stiffen them. The default 7 mm suits adult-sized prints — reduce toward 5 mm for small children's hands where the geometry is finer.",
-          "help_pt": "Objetivo: diâmetro dos furos que formam as juntas flexíveis impressas dos dedos (este design usa flexões impressas em vez de pinos e elásticos). Resultado: furos maiores fazem as juntas dobrar mais facilmente mas ficam mais fracas; furos menores tornam-nas mais rígidas. O valor predefinido de 7 mm serve impressões de tamanho adulto — reduza para 5 mm em mãos de crianças pequenas, onde a geometria é mais fina.",
-          "group": "Hardware"
-        },
-        {
-          "name": "joint_thick",
-          "type": "number",
-          "initial": 4,
-          "min": 1,
-          "max": 6,
-          "step": 0.5,
-          "caption": "Flexy joint slot thickness — reduce to 2 mm for small children's hands (mm)",
-          "label_pt": "Espessura da Junta",
-          "caption_pt": "Espessura da ranhura da junta flexível — reduza para 2 mm em mãos de crianças pequenas (mm)",
-          "help": "Objective: thickness of the thin flexing web at each printed joint — the living hinge that lets a finger bend. Outcome: thinner webs flex more freely and need less cable force to close but wear out sooner; thicker webs are more durable but stiffer. Default 4 mm balances flex and longevity for adults; drop toward 2 mm for children's hands.",
-          "help_pt": "Objetivo: espessura da fina membrana flexível em cada junta impressa — a dobradiça viva que permite a um dedo dobrar. Resultado: membranas mais finas flexionam mais livremente e exigem menos força de cabo para fechar, mas desgastam-se mais cedo; membranas mais espessas são mais duráveis mas mais rígidas. O valor predefinido de 4 mm equilibra flexão e durabilidade para adultos; reduza para 2 mm em mãos de crianças.",
-          "group": "Hardware"
-        },
-        {
-          "name": "show_gauntlet",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show the forearm gauntlet — a separate printed cuff that pins to the wrist hinge",
-          "label_pt": "Mostrar Braçadeira",
-          "caption_pt": "Mostrar a braçadeira do antebraço — uma manga impressa separada que se fixa à dobradiça do pulso",
-          "help": "Objective: include the wrist-powered forearm gauntlet (tensioner cuff) in the layout. Outcome: when on, the cuff is positioned at the wrist and its straps line up with the palm's wrist hinge pin so it prints as a separate part that pins on; when off, only the hand is produced. Turn it on to build the complete wrist-driven device, off to print or reprint just the hand.",
-          "help_pt": "Objetivo: incluir no layout a braçadeira de antebraço acionada pelo pulso (punho tensor). Resultado: quando ativado, o punho é posicionado no pulso e as suas tiras alinham com o pino da dobradiça do pulso da palma, sendo impresso como peça separada que se fixa por pino; quando desativado, só a mão é produzida. Ative para construir o dispositivo completo acionado pelo pulso, desative para imprimir ou reimprimir apenas a mão.",
-          "group": "Gauntlet"
-        },
-        {
-          "name": "gauntlet_tilt",
-          "type": "number",
-          "initial": 0,
-          "min": -10,
-          "max": 40,
-          "step": 1,
-          "caption": "Forearm droop angle — how far the gauntlet pivots about the wrist pin (deg)",
-          "label_pt": "Ângulo do Antebraço (graus)",
-          "caption_pt": "Ângulo de inclinação do antebraço — quanto o punho pivota em torno do pino de pulso (graus)",
-          "help": "Objective: set the resting angle between the gauntlet and the hand at the wrist hinge. Outcome: a larger angle droops the forearm further down from the fingers (a more relaxed wrist pose); the hinge still pivots in use. Adjust for a natural, comfortable resting posture.",
-          "help_pt": "Objetivo: definir o ângulo de repouso entre o punho e a mão na charneira do pulso. Resultado: um ângulo maior faz o antebraço descair mais em relação aos dedos (postura de pulso mais relaxada); a charneira continua a pivotar em uso. Ajuste para uma postura de repouso natural e confortável.",
-          "group": "Gauntlet"
-        },
-        {
-          "name": "gauntlet_length_scale",
-          "type": "number",
-          "initial": 0.7,
-          "min": 0.7,
-          "max": 1.5,
-          "step": 0.05,
-          "caption": "Forearm length multiplier (1 = native reconstructed length)",
-          "label_pt": "Comprimento do Antebraço (multiplicador)",
-          "caption_pt": "Multiplicador do comprimento do antebraço (1 = comprimento reconstruído nativo)",
-          "help": "Objective: lengthen or shorten the forearm portion of the gauntlet to match the user's residual limb. Outcome: values above 1 extend the cuff up the forearm for more leverage and support; below 1 shorten it for a smaller arm. Girth is set separately by the wrist circumference.",
-          "help_pt": "Objetivo: alongar ou encurtar a parte do antebraço do punho para corresponder ao membro residual do utilizador. Resultado: valores acima de 1 estendem a braçadeira pelo antebraço para mais alavanca e apoio; abaixo de 1 encurtam-na para um braço menor. A largura é definida separadamente pela circunferência do pulso.",
-          "group": "Gauntlet"
-        },
-        {
-          "name": "gauntlet_rim_hole_d",
-          "type": "number",
-          "initial": 2.5,
-          "min": 1.5,
-          "max": 6,
-          "step": 0.5,
-          "caption": "Strap-hole diameters on the gauntlet rim (mm)",
-          "label_pt": "Diâmetro dos Furos de Correia (em mm)",
-          "caption_pt": "Diâmetros dos furos de correia no rebordo do punho (mm)",
-          "help": "Objective: size the holes along the gauntlet rim that the retention straps thread through. Outcome: set them to your strap or lacing width so the straps pass cleanly. Leave at the default unless your straps need larger openings.",
-          "help_pt": "Objetivo: dimensionar os furos ao longo do rebordo do punho por onde passam as correias de retenção. Resultado: defina-os à largura da sua correia ou atacador para passarem sem prender. Deixe no valor por omissão a menos que as suas correias precisem de aberturas maiores.",
-          "group": "Gauntlet"
-        },
-        {
-          "name": "wrist_pin_dia",
-          "type": "number",
-          "initial": 7,
-          "min": 4,
-          "max": 10,
-          "step": 0.5,
-          "caption": "Wrist hinge pin diameter — the pin runs fin-prong-prong-fin through the palm wrist fins and gauntlet prongs (mm)",
-          "label_pt": "Diâmetro do Pino de Pulso (em mm)",
-          "caption_pt": "Diâmetro do pino da charneira do pulso — o pino atravessa aba-prong-prong-aba pelas abas de pulso da palma e os prongs do punho (mm)",
-          "help": "Objective: match the wrist hinge bore to the pin or bolt you will assemble it with. Outcome: the prong pin-holes open to this diameter plus clearance so the pin slides through and the wrist pivots. Set it to your actual hardware (a common e-NABLE choice is a filament stub or a small bolt).",
-          "help_pt": "Objetivo: fazer corresponder o furo da charneira do pulso ao pino ou parafuso com que vai montar. Resultado: os furos dos prongs abrem para este diâmetro mais folga, para o pino deslizar e o pulso pivotar. Defina-o para o seu material real (uma escolha e-NABLE comum é um pedaço de filamento ou um parafuso pequeno).",
-          "group": "Gauntlet"
-        },
-        {
-          "name": "wrist_pin_clearance",
-          "type": "number",
-          "initial": 0.35,
-          "min": 0.1,
-          "max": 0.8,
-          "step": 0.05,
-          "caption": "Clearance added around the wrist pin so the gauntlet pivots freely (mm)",
-          "label_pt": "Folga do Pino de Pulso (em mm)",
-          "caption_pt": "Folga adicionada em torno do pino de pulso para o punho pivotar livremente (mm)",
-          "help": "Objective: give the wrist hinge enough play to rotate smoothly after printing. Outcome: a larger clearance loosens the joint (easier to assemble, but sloppier); a smaller one tightens it. Tune to your printer's tolerance — 0.3–0.4 mm suits most FDM machines.",
-          "help_pt": "Objetivo: dar à charneira do pulso folga suficiente para rodar suavemente após a impressão. Resultado: uma folga maior solta a articulação (mais fácil de montar, mas mais frouxa); uma menor aperta-a. Ajuste à tolerância da sua impressora — 0,3–0,4 mm serve a maioria das máquinas FDM.",
-          "group": "Gauntlet"
-        },
-        {
-          "name": "finger_pads",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Hollow fingertips for casting or inserting silicone grip pads",
-          "label_pt": "Almofadas dos Dedos",
-          "caption_pt": "Pontas dos dedos ocas para moldar ou inserir almofadas de aderência em silicone",
-          "help": "Objective: hollow out the fingertips so you can cast or insert soft silicone grip pads. Outcome: when on, the tips are left open/recessed ready to receive pads, greatly improving grip friction and comfort; when off, the fingertips print solid. Turn it on if you plan to add silicone, off for a one-piece rigid print.",
-          "help_pt": "Objetivo: tornar as pontas dos dedos ocas para poder moldar ou inserir almofadas de aderência em silicone macio. Resultado: quando ativado, as pontas ficam abertas/rebaixadas, prontas a receber almofadas, melhorando muito o atrito e o conforto da preensão; quando desativado, as pontas dos dedos são impressas sólidas. Ative se pretende adicionar silicone, desative para uma impressão rígida de peça única.",
-          "group": "Options"
-        },
-        {
-          "name": "show_pads",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show the fingertip grip pads (silicone cast or TPU print) in the preview (requires finger_pads enabled)",
-          "label_pt": "Mostrar Almofadas",
-          "caption_pt": "Mostrar as almofadas de aderência das pontas (silicone moldado ou TPU impresso) na pré-visualização (requer \"Almofadas dos Dedos\" ativado)",
-          "help": "Objective: draw the grip pads on the fingertips in the 3D view. Outcome: lets you check where the pads sit and how they look. The pads are never fused into the printed fingertips; they export as their own part, 'Fingertip grip pads (TPU)': one pad per finger and one for the thumb, to print in flexible filament (TPU/Filaflex) and push over the tips, or to cast in silicone instead. Requires 'Finger pads' to be enabled, since without the hollowed tips there is nowhere for the pads to seat.",
-          "help_pt": "Objetivo: desenhar as almofadas de aderência nas pontas dos dedos na vista 3D. Resultado: permite verificar onde as almofadas assentam e que aspeto têm. As almofadas nunca são fundidas nas pontas impressas; exportam-se como peça própria, 'Almofadas das pontas dos dedos (TPU)': uma por dedo e uma para o polegar, a imprimir em filamento flexível (TPU/Filaflex) e encaixar sobre as pontas, ou a moldar em silicone. Requer 'Almofadas dos Dedos' ativado, pois sem as pontas ocas não há onde assentar as almofadas.",
-          "group": "Options"
-        },
-        {
-          "name": "pad_color",
-          "type": "color",
-          "initial": "#e8c8a0",
-          "caption": "Silicone grip pad colour (preview + 3MF)",
-          "label_pt": "Cor das Almofadas",
-          "caption_pt": "Cor das almofadas de silicone (pré-visualização + 3MF)",
-          "help": "Objective: pick the colour used to draw the grip pads. Outcome: shows in the on-screen preview and is baked into a 3MF export (so a multi-material printer can print the pads in this colour); it has no effect on a plain STL export.",
-          "help_pt": "Objetivo: escolher a cor usada para desenhar as almofadas de aderência. Resultado: aparece na pré-visualização no ecrã e é gravada na exportação 3MF (para uma impressora multi-material imprimir as almofadas nesta cor); não tem efeito numa exportação STL simples.",
-          "group": "Options"
-        },
-        {
-          "name": "show_hinges",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show the flexy joints — flexible connector pieces that fill each finger/thumb joint gap",
-          "label_pt": "Mostrar Juntas Flexíveis",
-          "caption_pt": "Mostrar as juntas flexíveis — peças conectoras flexíveis que preenchem a folga de cada junta dos dedos/polegar",
-          "help": "Objective: include the flexy joints — the flexible connector pieces that sit in the gap at each finger and thumb joint and act as the living hinge. Outcome: in the assembled preview they fill the joint holes between the segments; when you export they lay out flat on a plate to print in flexible filament (Filaflex/TPU). They are sized automatically from the joint hole and slot (Joint hole diameter / slot thickness) and the hand scale, so they track every finger and hardware change. Turn off only if you are gluing or pinning the joints another way.",
-          "help_pt": "Objetivo: incluir as juntas flexíveis — as peças conectoras flexíveis que ficam na folga de cada junta dos dedos e do polegar e funcionam como dobradiça viva. Resultado: na pré-visualização montada preenchem os furos das juntas entre os segmentos; ao exportar, dispõem-se planas numa placa para imprimir em filamento flexível (Filaflex/TPU). São dimensionadas automaticamente a partir do furo e da ranhura da junta (diâmetro do furo / espessura da ranhura) e da escala da mão, pelo que acompanham cada alteração dos dedos e do hardware. Desative apenas se fixar as juntas de outra forma (cola ou pino).",
-          "group": "Options"
-        },
-        {
-          "name": "show_thermoform",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show thermoformable mesh on palm interior (print in PLA, heat-form to the user)",
-          "label_pt": "Mostrar Termoformável",
-          "caption_pt": "Mostrar a malha termoformável no interior da palma (imprimir em PLA, moldar a quente ao utilizador)",
-          "help": "Objective: add a thin thermoformable mesh across the inside of the palm. Outcome: print this mesh in PLA, then gently heat it and press it onto the user's residual limb for a custom-moulded, comfortable interface. Enable when you want a heat-formed liner; leave it off for a standard rigid palm.",
-          "help_pt": "Objetivo: adicionar uma fina malha termoformável no interior da palma. Resultado: imprima esta malha em PLA, depois aqueça-a suavemente e pressione-a sobre o membro residual do utilizador para uma interface moldada à medida e confortável. Ative quando quiser um revestimento moldado a quente; deixe desativado para uma palma rígida padrão.",
-          "group": "Options"
-        },
-        {
-          "name": "show_palm",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show palm body",
-          "label_pt": "Mostrar Palma",
-          "caption_pt": "Mostrar o corpo da palma",
-          "help": "Objective: include or hide the palm body — the central structure the fingers, thumb and gauntlet attach to. Outcome: turn it off to isolate and export just the fingers, or to declutter the preview. Keep it on for a complete, assemblable hand.",
-          "help_pt": "Objetivo: incluir ou ocultar o corpo da palma — a estrutura central a que os dedos, o polegar e a braçadeira se fixam. Resultado: desligue para isolar e exportar apenas os dedos, ou para simplificar a pré-visualização. Mantenha-o ligado para uma mão completa e montável.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_index",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show index finger",
-          "label_pt": "Mostrar Indicador",
-          "caption_pt": "Mostrar o dedo indicador",
-          "help": "Objective: include or hide the entire index finger (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
-          "help_pt": "Objetivo: incluir ou ocultar todo o indicador (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_middle",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show middle finger",
-          "label_pt": "Mostrar Médio",
-          "caption_pt": "Mostrar o dedo médio",
-          "help": "Objective: include or hide the entire middle finger (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
-          "help_pt": "Objetivo: incluir ou ocultar todo o dedo médio (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_ring",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show ring finger",
-          "label_pt": "Mostrar Anelar",
-          "caption_pt": "Mostrar o dedo anelar",
-          "help": "Objective: include or hide the entire ring finger (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
-          "help_pt": "Objetivo: incluir ou ocultar todo o anelar (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_pinky",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show pinky finger",
-          "label_pt": "Mostrar Mindinho",
-          "caption_pt": "Mostrar o dedo mindinho",
-          "help": "Objective: include or hide the entire pinky finger (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
-          "help_pt": "Objetivo: incluir ou ocultar todo o mindinho (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_thumb",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show thumb",
-          "label_pt": "Mostrar Polegar",
-          "caption_pt": "Mostrar o polegar",
-          "help": "Objective: include or hide the entire thumb (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
-          "help_pt": "Objetivo: incluir ou ocultar todo o polegar (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_index_base",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show index finger base (proximal segment) — print separately from the tip",
-          "label_pt": "Mostrar Base do Indicador",
-          "caption_pt": "Mostrar a base do indicador (segmento proximal) — imprimir separadamente da ponta",
-          "help": "Objective: show the proximal (base) segment of the index finger, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
-          "help_pt": "Objetivo: mostrar o segmento proximal (base) do indicador, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_index_tip",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show index fingertip (distal segment) — print separately from the base",
-          "label_pt": "Mostrar Ponta do Indicador",
-          "caption_pt": "Mostrar a ponta do indicador (segmento distal) — imprimir separadamente da base",
-          "help": "Objective: show the distal (tip) segment of the index finger, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
-          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do indicador, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_middle_base",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show middle finger base (proximal segment) — print separately from the tip",
-          "label_pt": "Mostrar Base do Médio",
-          "caption_pt": "Mostrar a base do dedo médio (segmento proximal) — imprimir separadamente da ponta",
-          "help": "Objective: show the proximal (base) segment of the middle finger, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
-          "help_pt": "Objetivo: mostrar o segmento proximal (base) do dedo médio, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_middle_tip",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show middle fingertip (distal segment) — print separately from the base",
-          "label_pt": "Mostrar Ponta do Médio",
-          "caption_pt": "Mostrar a ponta do dedo médio (segmento distal) — imprimir separadamente da base",
-          "help": "Objective: show the distal (tip) segment of the middle finger, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
-          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do dedo médio, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_ring_base",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show ring finger base (proximal segment) — print separately from the tip",
-          "label_pt": "Mostrar Base do Anelar",
-          "caption_pt": "Mostrar a base do anelar (segmento proximal) — imprimir separadamente da ponta",
-          "help": "Objective: show the proximal (base) segment of the ring finger, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
-          "help_pt": "Objetivo: mostrar o segmento proximal (base) do anelar, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_ring_tip",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show ring fingertip (distal segment) — print separately from the base",
-          "label_pt": "Mostrar Ponta do Anelar",
-          "caption_pt": "Mostrar a ponta do anelar (segmento distal) — imprimir separadamente da base",
-          "help": "Objective: show the distal (tip) segment of the ring finger, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
-          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do anelar, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_pinky_base",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show pinky finger base (proximal segment) — print separately from the tip",
-          "label_pt": "Mostrar Base do Mindinho",
-          "caption_pt": "Mostrar a base do mindinho (segmento proximal) — imprimir separadamente da ponta",
-          "help": "Objective: show the proximal (base) segment of the pinky finger, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
-          "help_pt": "Objetivo: mostrar o segmento proximal (base) do mindinho, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_pinky_tip",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show pinky fingertip (distal segment) — print separately from the base",
-          "label_pt": "Mostrar Ponta do Mindinho",
-          "caption_pt": "Mostrar a ponta do mindinho (segmento distal) — imprimir separadamente da base",
-          "help": "Objective: show the distal (tip) segment of the pinky finger, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
-          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do mindinho, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_thumb_base",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show thumb base (proximal segment) — print separately from the tip",
-          "label_pt": "Mostrar Base do Polegar",
-          "caption_pt": "Mostrar a base do polegar (segmento proximal) — imprimir separadamente da ponta",
-          "help": "Objective: show the proximal (base) segment of the thumb, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
-          "help_pt": "Objetivo: mostrar o segmento proximal (base) do polegar, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
-          "group": "Visibility"
-        },
-        {
-          "name": "show_thumb_tip",
-          "type": "boolean",
-          "initial": true,
-          "caption": "Show thumb tip (distal segment) — print separately from the base",
-          "label_pt": "Mostrar Ponta do Polegar",
-          "caption_pt": "Mostrar a ponta do polegar (segmento distal) — imprimir separadamente da base",
-          "help": "Objective: show the distal (tip) segment of the thumb, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
-          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do polegar, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
-          "group": "Visibility"
-        },
-        {
-          "name": "color_palm",
-          "type": "color",
-          "initial": "#cbd5e1",
-          "label": "Palm",
-          "label_pt": "Palma",
-          "caption": "Palm body",
-          "caption_pt": "Corpo da palma",
-          "group": "Colors"
-        },
-        {
-          "name": "color_gauntlet",
-          "type": "color",
-          "initial": "#94a3b8",
-          "label": "Gauntlet (cuff)",
-          "label_pt": "Gauntlet (punho)",
-          "caption": "Forearm cuff",
-          "caption_pt": "Punho do antebraço",
-          "group": "Colors"
-        },
-        {
-          "name": "color_index_base",
-          "type": "color",
-          "initial": "#4a9eff",
-          "label": "Index — proximal",
-          "label_pt": "Indicador — proximal",
-          "caption": "Index proximal segment (base)",
-          "caption_pt": "Segmento proximal do indicador (base)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_index_tip",
-          "type": "color",
-          "initial": "#7cc0ff",
-          "label": "Index — distal",
-          "label_pt": "Indicador — distal",
-          "caption": "Index distal segment (tip)",
-          "caption_pt": "Segmento distal do indicador (ponta)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_middle_base",
-          "type": "color",
-          "initial": "#ff6b6b",
-          "label": "Middle — proximal",
-          "label_pt": "Médio — proximal",
-          "caption": "Middle proximal segment (base)",
-          "caption_pt": "Segmento proximal do médio (base)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_middle_tip",
-          "type": "color",
-          "initial": "#ffa0a0",
-          "label": "Middle — distal",
-          "label_pt": "Médio — distal",
-          "caption": "Middle distal segment (tip)",
-          "caption_pt": "Segmento distal do médio (ponta)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_ring_base",
-          "type": "color",
-          "initial": "#51cf66",
-          "label": "Ring — proximal",
-          "label_pt": "Anelar — proximal",
-          "caption": "Ring proximal segment (base)",
-          "caption_pt": "Segmento proximal do anelar (base)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_ring_tip",
-          "type": "color",
-          "initial": "#8ce89b",
-          "label": "Ring — distal",
-          "label_pt": "Anelar — distal",
-          "caption": "Ring distal segment (tip)",
-          "caption_pt": "Segmento distal do anelar (ponta)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_pinky_base",
-          "type": "color",
-          "initial": "#ffd43b",
-          "label": "Pinky — proximal",
-          "label_pt": "Mindinho — proximal",
-          "caption": "Pinky proximal segment (base)",
-          "caption_pt": "Segmento proximal do mindinho (base)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_pinky_tip",
-          "type": "color",
-          "initial": "#ffe680",
-          "label": "Pinky — distal",
-          "label_pt": "Mindinho — distal",
-          "caption": "Pinky distal segment (tip)",
-          "caption_pt": "Segmento distal do mindinho (ponta)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_thumb_base",
-          "type": "color",
-          "initial": "#cc5de8",
-          "label": "Thumb — proximal",
-          "label_pt": "Polegar — proximal",
-          "caption": "Thumb proximal segment (base)",
-          "caption_pt": "Segmento proximal do polegar (base)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_thumb_tip",
-          "type": "color",
-          "initial": "#e0a0f0",
-          "label": "Thumb — distal",
-          "label_pt": "Polegar — distal",
-          "caption": "Thumb distal segment (tip)",
-          "caption_pt": "Segmento distal do polegar (ponta)",
-          "group": "Colors"
-        },
-        {
-          "name": "color_hinge",
-          "type": "color",
-          "initial": "#2f4b7c",
-          "label": "Flexy joints",
-          "label_pt": "Juntas flexíveis",
-          "caption": "Flexy joint connectors (print in flexible filament)",
-          "caption_pt": "Conectores das juntas flexíveis (imprimir em filamento flexível)",
-          "group": "Colors"
-        }
-      ],
-      "parts": [
-        {
-          "id": "palm",
-          "name": "Palm",
-          "toggles": [
-            "show_palm"
-          ]
-        },
-        {
-          "id": "gauntlet",
-          "name": "Gauntlet (forearm cuff)",
-          "toggles": [
-            "show_gauntlet"
-          ]
-        },
-        {
-          "id": "index_base",
-          "name": "Index finger — base",
-          "toggles": [
-            "show_index",
-            "show_index_base"
-          ]
-        },
-        {
-          "id": "index_tip",
-          "name": "Index finger — tip",
-          "toggles": [
-            "show_index",
-            "show_index_tip"
-          ]
-        },
-        {
-          "id": "middle_base",
-          "name": "Middle finger — base",
-          "toggles": [
-            "show_middle",
-            "show_middle_base"
-          ]
-        },
-        {
-          "id": "middle_tip",
-          "name": "Middle finger — tip",
-          "toggles": [
-            "show_middle",
-            "show_middle_tip"
-          ]
-        },
-        {
-          "id": "ring_base",
-          "name": "Ring finger — base",
-          "toggles": [
-            "show_ring",
-            "show_ring_base"
-          ]
-        },
-        {
-          "id": "ring_tip",
-          "name": "Ring finger — tip",
-          "toggles": [
-            "show_ring",
-            "show_ring_tip"
-          ]
-        },
-        {
-          "id": "pinky_base",
-          "name": "Pinky finger — base",
-          "toggles": [
-            "show_pinky",
-            "show_pinky_base"
-          ]
-        },
-        {
-          "id": "pinky_tip",
-          "name": "Pinky finger — tip",
-          "toggles": [
-            "show_pinky",
-            "show_pinky_tip"
-          ]
-        },
-        {
-          "id": "thumb_base",
-          "name": "Thumb — base",
-          "toggles": [
-            "show_thumb",
-            "show_thumb_base"
-          ]
-        },
-        {
-          "id": "thumb_tip",
-          "name": "Thumb — tip",
-          "toggles": [
-            "show_thumb",
-            "show_thumb_tip"
-          ]
-        },
-        {
-          "id": "hinges",
-          "name": "Flexy joints (plate)",
-          "name_pt": "Juntas flexíveis (placa)",
-          "toggles": [
-            "show_hinges"
-          ],
-          "material": "Flexible filament (Filaflex) or moulded silicone",
-          "material_pt": "Filamento flexível (Filaflex) ou silicone moldado"
-        },
-        {
-          "id": "grip_pads",
-          "name": "Fingertip grip pads (TPU)",
-          "name_pt": "Almofadas das pontas dos dedos (TPU)",
-          "toggles": [
-            "show_pads"
-          ],
-          "material": "Flexible filament, or cast in silicone instead (Dragon Skin 10: very soft and grippy; Dragon Skin 30: tougher)",
-          "material_pt": "Filamento flexível, ou moldar em silicone (Dragon Skin 10: muito macio e aderente; Dragon Skin 30: mais resistente)"
-        }
-      ],
-      "name_pt": "Flexy Beast",
-      "description_pt": "Mão protésica acionada pelo pulso, adaptada da Flexy Beast de daprice — uma combinação da Parametric Cyborg Beast (MakerBlock) e da Flexy Hand (Steve Wood / Gyrobot). Juntas flexíveis substituem os parafusos Chicago e os elásticos, para um design mais leve, mais barato e mais fácil de montar. A escala deriva do guia de tamanhos da Cyborg Beast: xScaleFactor = (palm_breadth_mm + 5) / 55. Todos os comprimentos dos dedos são definidos antropometricamente; as proporções de cada dedo são inferidas dos comprimentos individuais em relação ao dedo médio."
-    },
-    {
       "id": "unlimbed_phoenix_hand",
       "renderBackend": "manifold",
       "exportLayout": {
@@ -3566,6 +2793,779 @@
           "group": "Colors"
         }
       ]
+    },
+    {
+      "id": "flexy_beast",
+      "renderBackend": "manifold",
+      "exportLayout": {
+        "print_layout": true,
+        "show_pads": false
+      },
+      "name": "Flexy Beast",
+      "description": "Wrist-powered prosthetic hand adapted from the Flexy Beast by daprice — a mashup of the Parametric Cyborg Beast (MakerBlock) and the Flexy Hand (Steve Wood / Gyrobot). Flexible joints replace Chicago screws and elastics for a lighter, cheaper, easier-to-assemble design. Scale is derived from the Cyborg Beast sizing guide: xScaleFactor = (palm_breadth_mm + 5) / 55. All finger lengths are driven anthropometrically; per-finger proportions are inferred from the individual length inputs relative to the middle finger.",
+      "thumbnail": "active/flexy_beast/thumbnail.webp",
+      "file": "active/flexy_beast/flexy_beast.scad",
+      "limb": "hand",
+      "aiGuidance": "Canonical fields when present: palm_breadth_mm (knuckle-to-knuckle, ~70-100mm adult), palm_length_mm (wrist to MCP, ~90-120mm), palm_thickness_mm (~22-38mm), index/middle/ring/pinky_finger_length_mm (MCP crease to tip), thumb_length_mm, wrist_circumference_mm (forearm circumference at the wrist — sizes the shared Cyborg Beast gauntlet cuff). Keep finger proportions realistic: middle finger longest, pinky shortest.",
+      "links": [
+        {
+          "label": "Original Flexy Beast (GitHub)",
+          "label_pt": "Flexy Beast original (GitHub)",
+          "url": "https://github.com/daprice/Flexy-Beast"
+        },
+        {
+          "label": "Original on Thingiverse",
+          "label_pt": "Original no Thingiverse",
+          "url": "https://www.thingiverse.com/thing:380665"
+        }
+      ],
+      "limits": [
+        "Palm width 55–110 mm. The whole hand scales uniformly with the palm width (scale = (width + 5) / 55, the Cyborg Beast sizing guide).",
+        "Finger lengths (MCP crease to tip): each finger and the thumb print at the length you give. The curved fingertip has a fixed size that grows only with the palm, so a finger cannot be shorter than about 30 + 20 × scale mm with 5 mm joints (37 + 20 × scale with 7 mm joints): about 55–62 mm on a 64 mm palm, 64–71 mm on a 90 mm palm. Shorter fingers print at that minimum (the thumb's minimum is about 12 mm lower).",
+        "Flexible joints printed in TPU/Filaflex replace screws and elastics. For small children's hands, reduce the joint diameter to 5 mm and the slot thickness to 2 mm.",
+        "Wrist-powered: needs a mobile wrist. The gauntlet is sized by the wrist circumference (110–260 mm).",
+        "Choose it for: children to adults with a partial hand and a working wrist, when a light hand without screws is preferred."
+      ],
+      "limits_pt": [
+        "Largura da palma 55–110 mm. A mão inteira escala uniformemente com a largura da palma (escala = (largura + 5) / 55, o guia de tamanhos da Cyborg Beast).",
+        "Comprimento dos dedos (da prega MCP à ponta): cada dedo e o polegar são impressos com o comprimento indicado. A ponta curva tem tamanho fixo e só cresce com a palma, por isso um dedo não pode ser mais curto do que cerca de 30 + 20 × escala mm com juntas de 5 mm (37 + 20 × escala com juntas de 7 mm): cerca de 55–62 mm numa palma de 64 mm, 64–71 mm numa palma de 90 mm. Dedos mais curtos são impressos nesse mínimo (o mínimo do polegar é cerca de 12 mm mais baixo).",
+        "Juntas flexíveis impressas em TPU/Filaflex substituem parafusos e elásticos. Para mãos de crianças pequenas, reduza o diâmetro da junta para 5 mm e a espessura da ranhura para 2 mm.",
+        "Acionada pelo pulso: requer um pulso móvel. A manopla é dimensionada pela circunferência do pulso (110–260 mm).",
+        "Escolha-a para: crianças a adultos com mão parcial e pulso funcional, quando se prefere uma mão leve e sem parafusos."
+      ],
+      "materialsNote": "The original names materials only for the flexible joints and the fingertip pads; the rigid parts are printed in a filament it does not specify.",
+      "materialsNote_pt": "O original só indica materiais para as juntas flexíveis e para as almofadas das pontas; as peças rígidas são impressas num filamento que não especifica.",
+      "hardware": [
+        "String: 5 (finger tendons)",
+        "Silicone for casting the pads, if not printed (Dragon Skin 10 or 30)"
+      ],
+      "hardware_pt": [
+        "Fio: 5 (tendões dos dedos)",
+        "Silicone para moldar as almofadas, se não forem impressas (Dragon Skin 10 ou 30)"
+      ],
+      "materialsSources": [
+        {
+          "label": "Flexy Beast original (README, bill of materials, ThingDoc)",
+          "label_pt": "Flexy Beast original (README, lista de materiais, ThingDoc)",
+          "url": "https://github.com/daprice/Flexy-Beast"
+        }
+      ],
+      "dependencies": [
+        {
+          "url": "active/flexy_beast/gauntlet.scad",
+          "path": "gauntlet.scad"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "mirrored",
+          "role": "laterality",
+          "type": "enum",
+          "initial": false,
+          "options": [
+            {
+              "label": "Left hand",
+              "value": false
+            },
+            {
+              "label": "Right hand",
+              "value": true
+            }
+          ],
+          "caption": "Which hand to generate — Right hand mirrors the geometry along X",
+          "label_pt": "Espelhado",
+          "caption_pt": "Que mão gerar — a mão direita espelha a geometria ao longo de X",
+          "help": "Objective: choose whether to build a left or a right hand. Outcome: selecting 'Right hand' mirrors the entire model across the X axis. Match this to the user's affected side — printing the wrong hand produces a part that simply will not fit.",
+          "help_pt": "Objetivo: escolher se constrói uma mão esquerda ou direita. Resultado: selecionar 'Mão direita' espelha todo o modelo no eixo X. Faça corresponder ao lado afetado do utilizador — imprimir a mão errada produz uma peça que simplesmente não encaixa.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "palm_breadth_mm",
+          "type": "number",
+          "initial": 83,
+          "min": 55,
+          "max": 110,
+          "step": 1,
+          "caption": "Knuckle-to-knuckle metacarpal breadth — drives uniform palm and hand scale via Cyborg Beast formula: scale = (breadth + 5) / 55 (mm)",
+          "label_pt": "Largura da Palma (em mm)",
+          "caption_pt": "Largura metacarpal entre nós dos dedos — define a escala uniforme da palma e da mão pela fórmula Cyborg Beast: escala = (largura + 5) / 55 (mm)",
+          "help": "Objective: anchor the overall size of the whole hand to the user's anatomy — measure straight across the back of the hand, index knuckle to pinky knuckle, with the fingers held together. Outcome: every part (palm, all fingers, thumb and the flexible joints) scales uniformly by (breadth + 5) / 55, so a larger value yields a proportionally bigger, stronger hand and a smaller value suits a child. This is the single most important fit dimension — set it first, then fine-tune the rest.",
+          "help_pt": "Objetivo: ancorar o tamanho global de toda a mão à anatomia do utilizador — meça em linha reta nas costas da mão, do nó do indicador ao do mindinho, com os dedos juntos. Resultado: cada peça (palma, todos os dedos, polegar e juntas flexíveis) é escalada uniformemente por (largura + 5) / 55, pelo que um valor maior produz uma mão proporcionalmente maior e mais forte e um valor menor serve uma criança. É a medida de ajuste mais importante — defina-a primeiro e depois afine o resto.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "middle_finger_length_mm",
+          "type": "number",
+          "initial": 72,
+          "min": 40,
+          "max": 120,
+          "step": 1,
+          "caption": "Middle finger MCP crease to tip — the printed middle finger reaches this length (mm)",
+          "label_pt": "Comprimento do Dedo Médio (em mm)",
+          "caption_pt": "Dobra MCP à ponta do dedo médio — o dedo médio impresso alcança este comprimento (mm)",
+          "help": "Objective: set how far the middle finger reaches — measure from the middle-finger knuckle crease to the fingertip. Outcome: the printed middle finger (base, tip and the joint gaps) reaches this length from the knuckle joint. Each finger has its own length; the curved fingertip has a fixed size that grows only with the palm, so very short fingers print at the shortest length the joints allow (see the model limits).",
+          "help_pt": "Objetivo: definir até onde alcança o dedo médio — meça da dobra do nó do dedo médio à ponta. Resultado: o dedo médio impresso (base, ponta e as folgas das juntas) alcança este comprimento a partir da articulação do nó. Cada dedo tem o seu próprio comprimento; a ponta curva tem tamanho fixo e só cresce com a palma, por isso dedos muito curtos são impressos no comprimento mínimo que as juntas permitem (ver os limites do modelo).",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "index_finger_length_mm",
+          "type": "number",
+          "initial": 68,
+          "min": 40,
+          "max": 120,
+          "step": 1,
+          "caption": "Index finger MCP crease to tip — the printed index finger reaches this length (mm)",
+          "label_pt": "Comprimento do Dedo Indicador (em mm)",
+          "caption_pt": "Dobra MCP à ponta do indicador — o indicador impresso alcança este comprimento (mm)",
+          "help": "Objective: tune the index finger's length relative to the middle finger so the hand matches the user's own finger proportions. Outcome: a value close to the middle-finger length makes the index reach almost as far; a smaller value steps it back. This shapes the grip and decides which fingers contact an object first.",
+          "help_pt": "Objetivo: afinar o comprimento do indicador em relação ao dedo médio para que a mão corresponda às proporções dos dedos do utilizador. Resultado: um valor próximo do comprimento do dedo médio faz o indicador alcançar quase tão longe; um valor menor recua-o. Isto molda a preensão e decide que dedos tocam primeiro num objeto.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "ring_finger_length_mm",
+          "type": "number",
+          "initial": 68,
+          "min": 40,
+          "max": 120,
+          "step": 1,
+          "caption": "Ring finger MCP crease to tip — the printed ring finger reaches this length (mm)",
+          "label_pt": "Comprimento do Dedo Anelar (em mm)",
+          "caption_pt": "Dobra MCP à ponta do anelar — o anelar impresso alcança este comprimento (mm)",
+          "help": "Objective: tune the ring finger's length relative to the middle finger to match the user's natural proportions. Outcome: raising it lengthens the ring finger toward the middle finger's reach; lowering it draws it back. Affects how evenly the fingers wrap around an object.",
+          "help_pt": "Objetivo: afinar o comprimento do anelar em relação ao dedo médio para corresponder às proporções naturais do utilizador. Resultado: aumentá-lo alonga o anelar em direção ao alcance do dedo médio; diminuí-lo recua-o. Afeta a uniformidade com que os dedos envolvem um objeto.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "pinky_finger_length_mm",
+          "type": "number",
+          "initial": 55,
+          "min": 30,
+          "max": 100,
+          "step": 1,
+          "caption": "Pinky finger MCP crease to tip — the printed pinky finger reaches this length (mm)",
+          "label_pt": "Comprimento do Dedo Mindinho (em mm)",
+          "caption_pt": "Dobra MCP à ponta do mindinho — o mindinho impresso alcança este comprimento (mm)",
+          "help": "Objective: set the pinky's length relative to the middle finger; the pinky is normally the shortest digit. Outcome: a larger value extends the little finger for a fuller wrap on large objects, a smaller value keeps it clear for finer grips. Keep it proportionate to avoid an unnatural-looking hand.",
+          "help_pt": "Objetivo: definir o comprimento do mindinho em relação ao dedo médio; o mindinho é normalmente o dedo mais curto. Resultado: um valor maior estende o mindinho para envolver melhor objetos grandes, um valor menor mantém-no afastado para preensões mais finas. Mantenha-o proporcional para evitar uma mão de aspeto pouco natural.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "thumb_length_mm",
+          "type": "number",
+          "initial": 65,
+          "min": 35,
+          "max": 100,
+          "step": 1,
+          "caption": "Thumb MCP crease to tip — the printed thumb reaches this length (mm)",
+          "label_pt": "Comprimento do Polegar (em mm)",
+          "caption_pt": "Dobra MCP à ponta do polegar — o polegar impresso alcança este comprimento (mm)",
+          "help": "Objective: set the thumb's length relative to the middle finger, which controls where the thumb meets the fingers as the hand closes (opposition). Outcome: a longer thumb closes further across the palm for pinch-style grips, while a shorter thumb opens the span. Good opposition is essential to a usable grasp, so adjust this alongside the finger lengths.",
+          "help_pt": "Objetivo: definir o comprimento do polegar em relação ao dedo médio, o que controla onde o polegar encontra os dedos quando a mão fecha (oposição). Resultado: um polegar mais longo fecha mais sobre a palma para preensões de pinça, enquanto um polegar mais curto abre o vão. Uma boa oposição é essencial a uma preensão útil, por isso ajuste isto em conjunto com os comprimentos dos dedos.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "wrist_circumference_mm",
+          "type": "number",
+          "initial": 160,
+          "min": 110,
+          "max": 260,
+          "step": 1,
+          "caption": "Forearm circumference at the wrist — sizes the gauntlet cuff depth/girth to the wearer (∝ circumference/π + clearance). The cuff width is fixed to the palm so its wings always meet the palm wings (mm)",
+          "label_pt": "Circunferência do Pulso (em mm)",
+          "caption_pt": "Circunferência do antebraço no pulso — dimensiona a profundidade/perímetro do punho ao utilizador (∝ circunferência/π + folga). A largura é fixa à palma para as asas encontrarem sempre as asas da palma (mm)",
+          "help": "Objective: fit the gauntlet cuff to the user's forearm — measure the circumference around the wrist with a tape. Outcome: the cuff depth (girth) scales to circumference/π plus clearance, so it wraps comfortably regardless of hand size; too tight is uncomfortable, too loose loses wrist drive. The cuff width stays locked to the palm so the hinge wings always align. This is the gauntlet's main fit dimension.",
+          "help_pt": "Objetivo: ajustar o punho ao antebraço do utilizador — meça a circunferência à volta do pulso com uma fita. Resultado: a profundidade (perímetro) do punho escala para circunferência/π mais folga, envolvendo confortavelmente independentemente do tamanho da mão; demasiado apertado é desconfortável, demasiado largo perde o acionamento do pulso. A largura fica fixa à palma para as asas da charneira alinharem sempre. É a medida de ajuste principal do punho.",
+          "group": "Anthropometric"
+        },
+        {
+          "name": "joint_dia",
+          "type": "number",
+          "initial": 7,
+          "min": 4,
+          "max": 10,
+          "step": 0.5,
+          "caption": "Flexy joint hole diameter — reduce to 5 mm for small children's hands (mm)",
+          "label_pt": "Diâmetro da Junta",
+          "caption_pt": "Diâmetro do furo da junta flexível — reduza para 5 mm em mãos de crianças pequenas (mm)",
+          "help": "Objective: diameter of the holes that form the flexible printed finger joints (this design uses printed flexures instead of pins and elastics). Outcome: larger holes make the joints bend more easily but weaker; smaller holes stiffen them. The default 7 mm suits adult-sized prints — reduce toward 5 mm for small children's hands where the geometry is finer.",
+          "help_pt": "Objetivo: diâmetro dos furos que formam as juntas flexíveis impressas dos dedos (este design usa flexões impressas em vez de pinos e elásticos). Resultado: furos maiores fazem as juntas dobrar mais facilmente mas ficam mais fracas; furos menores tornam-nas mais rígidas. O valor predefinido de 7 mm serve impressões de tamanho adulto — reduza para 5 mm em mãos de crianças pequenas, onde a geometria é mais fina.",
+          "group": "Hardware"
+        },
+        {
+          "name": "joint_thick",
+          "type": "number",
+          "initial": 4,
+          "min": 1,
+          "max": 6,
+          "step": 0.5,
+          "caption": "Flexy joint slot thickness — reduce to 2 mm for small children's hands (mm)",
+          "label_pt": "Espessura da Junta",
+          "caption_pt": "Espessura da ranhura da junta flexível — reduza para 2 mm em mãos de crianças pequenas (mm)",
+          "help": "Objective: thickness of the thin flexing web at each printed joint — the living hinge that lets a finger bend. Outcome: thinner webs flex more freely and need less cable force to close but wear out sooner; thicker webs are more durable but stiffer. Default 4 mm balances flex and longevity for adults; drop toward 2 mm for children's hands.",
+          "help_pt": "Objetivo: espessura da fina membrana flexível em cada junta impressa — a dobradiça viva que permite a um dedo dobrar. Resultado: membranas mais finas flexionam mais livremente e exigem menos força de cabo para fechar, mas desgastam-se mais cedo; membranas mais espessas são mais duráveis mas mais rígidas. O valor predefinido de 4 mm equilibra flexão e durabilidade para adultos; reduza para 2 mm em mãos de crianças.",
+          "group": "Hardware"
+        },
+        {
+          "name": "show_gauntlet",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show the forearm gauntlet — a separate printed cuff that pins to the wrist hinge",
+          "label_pt": "Mostrar Braçadeira",
+          "caption_pt": "Mostrar a braçadeira do antebraço — uma manga impressa separada que se fixa à dobradiça do pulso",
+          "help": "Objective: include the wrist-powered forearm gauntlet (tensioner cuff) in the layout. Outcome: when on, the cuff is positioned at the wrist and its straps line up with the palm's wrist hinge pin so it prints as a separate part that pins on; when off, only the hand is produced. Turn it on to build the complete wrist-driven device, off to print or reprint just the hand.",
+          "help_pt": "Objetivo: incluir no layout a braçadeira de antebraço acionada pelo pulso (punho tensor). Resultado: quando ativado, o punho é posicionado no pulso e as suas tiras alinham com o pino da dobradiça do pulso da palma, sendo impresso como peça separada que se fixa por pino; quando desativado, só a mão é produzida. Ative para construir o dispositivo completo acionado pelo pulso, desative para imprimir ou reimprimir apenas a mão.",
+          "group": "Gauntlet"
+        },
+        {
+          "name": "gauntlet_tilt",
+          "type": "number",
+          "initial": 0,
+          "min": -10,
+          "max": 40,
+          "step": 1,
+          "caption": "Forearm droop angle — how far the gauntlet pivots about the wrist pin (deg)",
+          "label_pt": "Ângulo do Antebraço (graus)",
+          "caption_pt": "Ângulo de inclinação do antebraço — quanto o punho pivota em torno do pino de pulso (graus)",
+          "help": "Objective: set the resting angle between the gauntlet and the hand at the wrist hinge. Outcome: a larger angle droops the forearm further down from the fingers (a more relaxed wrist pose); the hinge still pivots in use. Adjust for a natural, comfortable resting posture.",
+          "help_pt": "Objetivo: definir o ângulo de repouso entre o punho e a mão na charneira do pulso. Resultado: um ângulo maior faz o antebraço descair mais em relação aos dedos (postura de pulso mais relaxada); a charneira continua a pivotar em uso. Ajuste para uma postura de repouso natural e confortável.",
+          "group": "Gauntlet"
+        },
+        {
+          "name": "gauntlet_length_scale",
+          "type": "number",
+          "initial": 0.7,
+          "min": 0.7,
+          "max": 1.5,
+          "step": 0.05,
+          "caption": "Forearm length multiplier (1 = native reconstructed length)",
+          "label_pt": "Comprimento do Antebraço (multiplicador)",
+          "caption_pt": "Multiplicador do comprimento do antebraço (1 = comprimento reconstruído nativo)",
+          "help": "Objective: lengthen or shorten the forearm portion of the gauntlet to match the user's residual limb. Outcome: values above 1 extend the cuff up the forearm for more leverage and support; below 1 shorten it for a smaller arm. Girth is set separately by the wrist circumference.",
+          "help_pt": "Objetivo: alongar ou encurtar a parte do antebraço do punho para corresponder ao membro residual do utilizador. Resultado: valores acima de 1 estendem a braçadeira pelo antebraço para mais alavanca e apoio; abaixo de 1 encurtam-na para um braço menor. A largura é definida separadamente pela circunferência do pulso.",
+          "group": "Gauntlet"
+        },
+        {
+          "name": "gauntlet_rim_hole_d",
+          "type": "number",
+          "initial": 2.5,
+          "min": 1.5,
+          "max": 6,
+          "step": 0.5,
+          "caption": "Strap-hole diameters on the gauntlet rim (mm)",
+          "label_pt": "Diâmetro dos Furos de Correia (em mm)",
+          "caption_pt": "Diâmetros dos furos de correia no rebordo do punho (mm)",
+          "help": "Objective: size the holes along the gauntlet rim that the retention straps thread through. Outcome: set them to your strap or lacing width so the straps pass cleanly. Leave at the default unless your straps need larger openings.",
+          "help_pt": "Objetivo: dimensionar os furos ao longo do rebordo do punho por onde passam as correias de retenção. Resultado: defina-os à largura da sua correia ou atacador para passarem sem prender. Deixe no valor por omissão a menos que as suas correias precisem de aberturas maiores.",
+          "group": "Gauntlet"
+        },
+        {
+          "name": "wrist_pin_dia",
+          "type": "number",
+          "initial": 7,
+          "min": 4,
+          "max": 10,
+          "step": 0.5,
+          "caption": "Wrist hinge pin diameter — the pin runs fin-prong-prong-fin through the palm wrist fins and gauntlet prongs (mm)",
+          "label_pt": "Diâmetro do Pino de Pulso (em mm)",
+          "caption_pt": "Diâmetro do pino da charneira do pulso — o pino atravessa aba-prong-prong-aba pelas abas de pulso da palma e os prongs do punho (mm)",
+          "help": "Objective: match the wrist hinge bore to the pin or bolt you will assemble it with. Outcome: the prong pin-holes open to this diameter plus clearance so the pin slides through and the wrist pivots. Set it to your actual hardware (a common e-NABLE choice is a filament stub or a small bolt).",
+          "help_pt": "Objetivo: fazer corresponder o furo da charneira do pulso ao pino ou parafuso com que vai montar. Resultado: os furos dos prongs abrem para este diâmetro mais folga, para o pino deslizar e o pulso pivotar. Defina-o para o seu material real (uma escolha e-NABLE comum é um pedaço de filamento ou um parafuso pequeno).",
+          "group": "Gauntlet"
+        },
+        {
+          "name": "wrist_pin_clearance",
+          "type": "number",
+          "initial": 0.35,
+          "min": 0.1,
+          "max": 0.8,
+          "step": 0.05,
+          "caption": "Clearance added around the wrist pin so the gauntlet pivots freely (mm)",
+          "label_pt": "Folga do Pino de Pulso (em mm)",
+          "caption_pt": "Folga adicionada em torno do pino de pulso para o punho pivotar livremente (mm)",
+          "help": "Objective: give the wrist hinge enough play to rotate smoothly after printing. Outcome: a larger clearance loosens the joint (easier to assemble, but sloppier); a smaller one tightens it. Tune to your printer's tolerance — 0.3–0.4 mm suits most FDM machines.",
+          "help_pt": "Objetivo: dar à charneira do pulso folga suficiente para rodar suavemente após a impressão. Resultado: uma folga maior solta a articulação (mais fácil de montar, mas mais frouxa); uma menor aperta-a. Ajuste à tolerância da sua impressora — 0,3–0,4 mm serve a maioria das máquinas FDM.",
+          "group": "Gauntlet"
+        },
+        {
+          "name": "finger_pads",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Hollow fingertips for casting or inserting silicone grip pads",
+          "label_pt": "Almofadas dos Dedos",
+          "caption_pt": "Pontas dos dedos ocas para moldar ou inserir almofadas de aderência em silicone",
+          "help": "Objective: hollow out the fingertips so you can cast or insert soft silicone grip pads. Outcome: when on, the tips are left open/recessed ready to receive pads, greatly improving grip friction and comfort; when off, the fingertips print solid. Turn it on if you plan to add silicone, off for a one-piece rigid print.",
+          "help_pt": "Objetivo: tornar as pontas dos dedos ocas para poder moldar ou inserir almofadas de aderência em silicone macio. Resultado: quando ativado, as pontas ficam abertas/rebaixadas, prontas a receber almofadas, melhorando muito o atrito e o conforto da preensão; quando desativado, as pontas dos dedos são impressas sólidas. Ative se pretende adicionar silicone, desative para uma impressão rígida de peça única.",
+          "group": "Options"
+        },
+        {
+          "name": "show_pads",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show the fingertip grip pads (silicone cast or TPU print) in the preview (requires finger_pads enabled)",
+          "label_pt": "Mostrar Almofadas",
+          "caption_pt": "Mostrar as almofadas de aderência das pontas (silicone moldado ou TPU impresso) na pré-visualização (requer \"Almofadas dos Dedos\" ativado)",
+          "help": "Objective: draw the grip pads on the fingertips in the 3D view. Outcome: lets you check where the pads sit and how they look. The pads are never fused into the printed fingertips; they export as their own part, 'Fingertip grip pads (TPU)': one pad per finger and one for the thumb, to print in flexible filament (TPU/Filaflex) and push over the tips, or to cast in silicone instead. Requires 'Finger pads' to be enabled, since without the hollowed tips there is nowhere for the pads to seat.",
+          "help_pt": "Objetivo: desenhar as almofadas de aderência nas pontas dos dedos na vista 3D. Resultado: permite verificar onde as almofadas assentam e que aspeto têm. As almofadas nunca são fundidas nas pontas impressas; exportam-se como peça própria, 'Almofadas das pontas dos dedos (TPU)': uma por dedo e uma para o polegar, a imprimir em filamento flexível (TPU/Filaflex) e encaixar sobre as pontas, ou a moldar em silicone. Requer 'Almofadas dos Dedos' ativado, pois sem as pontas ocas não há onde assentar as almofadas.",
+          "group": "Options"
+        },
+        {
+          "name": "pad_color",
+          "type": "color",
+          "initial": "#e8c8a0",
+          "caption": "Silicone grip pad colour (preview + 3MF)",
+          "label_pt": "Cor das Almofadas",
+          "caption_pt": "Cor das almofadas de silicone (pré-visualização + 3MF)",
+          "help": "Objective: pick the colour used to draw the grip pads. Outcome: shows in the on-screen preview and is baked into a 3MF export (so a multi-material printer can print the pads in this colour); it has no effect on a plain STL export.",
+          "help_pt": "Objetivo: escolher a cor usada para desenhar as almofadas de aderência. Resultado: aparece na pré-visualização no ecrã e é gravada na exportação 3MF (para uma impressora multi-material imprimir as almofadas nesta cor); não tem efeito numa exportação STL simples.",
+          "group": "Options"
+        },
+        {
+          "name": "show_hinges",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show the flexy joints — flexible connector pieces that fill each finger/thumb joint gap",
+          "label_pt": "Mostrar Juntas Flexíveis",
+          "caption_pt": "Mostrar as juntas flexíveis — peças conectoras flexíveis que preenchem a folga de cada junta dos dedos/polegar",
+          "help": "Objective: include the flexy joints — the flexible connector pieces that sit in the gap at each finger and thumb joint and act as the living hinge. Outcome: in the assembled preview they fill the joint holes between the segments; when you export they lay out flat on a plate to print in flexible filament (Filaflex/TPU). They are sized automatically from the joint hole and slot (Joint hole diameter / slot thickness) and the hand scale, so they track every finger and hardware change. Turn off only if you are gluing or pinning the joints another way.",
+          "help_pt": "Objetivo: incluir as juntas flexíveis — as peças conectoras flexíveis que ficam na folga de cada junta dos dedos e do polegar e funcionam como dobradiça viva. Resultado: na pré-visualização montada preenchem os furos das juntas entre os segmentos; ao exportar, dispõem-se planas numa placa para imprimir em filamento flexível (Filaflex/TPU). São dimensionadas automaticamente a partir do furo e da ranhura da junta (diâmetro do furo / espessura da ranhura) e da escala da mão, pelo que acompanham cada alteração dos dedos e do hardware. Desative apenas se fixar as juntas de outra forma (cola ou pino).",
+          "group": "Options"
+        },
+        {
+          "name": "show_thermoform",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show thermoformable mesh on palm interior (print in PLA, heat-form to the user)",
+          "label_pt": "Mostrar Termoformável",
+          "caption_pt": "Mostrar a malha termoformável no interior da palma (imprimir em PLA, moldar a quente ao utilizador)",
+          "help": "Objective: add a thin thermoformable mesh across the inside of the palm. Outcome: print this mesh in PLA, then gently heat it and press it onto the user's residual limb for a custom-moulded, comfortable interface. Enable when you want a heat-formed liner; leave it off for a standard rigid palm.",
+          "help_pt": "Objetivo: adicionar uma fina malha termoformável no interior da palma. Resultado: imprima esta malha em PLA, depois aqueça-a suavemente e pressione-a sobre o membro residual do utilizador para uma interface moldada à medida e confortável. Ative quando quiser um revestimento moldado a quente; deixe desativado para uma palma rígida padrão.",
+          "group": "Options"
+        },
+        {
+          "name": "show_palm",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show palm body",
+          "label_pt": "Mostrar Palma",
+          "caption_pt": "Mostrar o corpo da palma",
+          "help": "Objective: include or hide the palm body — the central structure the fingers, thumb and gauntlet attach to. Outcome: turn it off to isolate and export just the fingers, or to declutter the preview. Keep it on for a complete, assemblable hand.",
+          "help_pt": "Objetivo: incluir ou ocultar o corpo da palma — a estrutura central a que os dedos, o polegar e a braçadeira se fixam. Resultado: desligue para isolar e exportar apenas os dedos, ou para simplificar a pré-visualização. Mantenha-o ligado para uma mão completa e montável.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_index",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show index finger",
+          "label_pt": "Mostrar Indicador",
+          "caption_pt": "Mostrar o dedo indicador",
+          "help": "Objective: include or hide the entire index finger (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
+          "help_pt": "Objetivo: incluir ou ocultar todo o indicador (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_middle",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show middle finger",
+          "label_pt": "Mostrar Médio",
+          "caption_pt": "Mostrar o dedo médio",
+          "help": "Objective: include or hide the entire middle finger (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
+          "help_pt": "Objetivo: incluir ou ocultar todo o dedo médio (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_ring",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show ring finger",
+          "label_pt": "Mostrar Anelar",
+          "caption_pt": "Mostrar o dedo anelar",
+          "help": "Objective: include or hide the entire ring finger (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
+          "help_pt": "Objetivo: incluir ou ocultar todo o anelar (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_pinky",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show pinky finger",
+          "label_pt": "Mostrar Mindinho",
+          "caption_pt": "Mostrar o dedo mindinho",
+          "help": "Objective: include or hide the entire pinky finger (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
+          "help_pt": "Objetivo: incluir ou ocultar todo o mindinho (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_thumb",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show thumb",
+          "label_pt": "Mostrar Polegar",
+          "caption_pt": "Mostrar o polegar",
+          "help": "Objective: include or hide the entire thumb (both its base and tip segments) in the model and the export. Outcome: switch off to omit the digit — handy for exporting one finger at a time, reprinting a single damaged finger, or simplifying the preview. Turning this off overrides the matching base/tip toggles below.",
+          "help_pt": "Objetivo: incluir ou ocultar todo o polegar (segmentos base e ponta) no modelo e na exportação. Resultado: desligue para omitir o dedo — útil para exportar um dedo de cada vez, reimprimir um único dedo danificado ou simplificar a pré-visualização. Desligar isto sobrepõe-se aos seletores de base/ponta correspondentes abaixo.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_index_base",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show index finger base (proximal segment) — print separately from the tip",
+          "label_pt": "Mostrar Base do Indicador",
+          "caption_pt": "Mostrar a base do indicador (segmento proximal) — imprimir separadamente da ponta",
+          "help": "Objective: show the proximal (base) segment of the index finger, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
+          "help_pt": "Objetivo: mostrar o segmento proximal (base) do indicador, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_index_tip",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show index fingertip (distal segment) — print separately from the base",
+          "label_pt": "Mostrar Ponta do Indicador",
+          "caption_pt": "Mostrar a ponta do indicador (segmento distal) — imprimir separadamente da base",
+          "help": "Objective: show the distal (tip) segment of the index finger, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
+          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do indicador, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_middle_base",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show middle finger base (proximal segment) — print separately from the tip",
+          "label_pt": "Mostrar Base do Médio",
+          "caption_pt": "Mostrar a base do dedo médio (segmento proximal) — imprimir separadamente da ponta",
+          "help": "Objective: show the proximal (base) segment of the middle finger, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
+          "help_pt": "Objetivo: mostrar o segmento proximal (base) do dedo médio, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_middle_tip",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show middle fingertip (distal segment) — print separately from the base",
+          "label_pt": "Mostrar Ponta do Médio",
+          "caption_pt": "Mostrar a ponta do dedo médio (segmento distal) — imprimir separadamente da base",
+          "help": "Objective: show the distal (tip) segment of the middle finger, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
+          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do dedo médio, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_ring_base",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show ring finger base (proximal segment) — print separately from the tip",
+          "label_pt": "Mostrar Base do Anelar",
+          "caption_pt": "Mostrar a base do anelar (segmento proximal) — imprimir separadamente da ponta",
+          "help": "Objective: show the proximal (base) segment of the ring finger, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
+          "help_pt": "Objetivo: mostrar o segmento proximal (base) do anelar, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_ring_tip",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show ring fingertip (distal segment) — print separately from the base",
+          "label_pt": "Mostrar Ponta do Anelar",
+          "caption_pt": "Mostrar a ponta do anelar (segmento distal) — imprimir separadamente da base",
+          "help": "Objective: show the distal (tip) segment of the ring finger, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
+          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do anelar, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_pinky_base",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show pinky finger base (proximal segment) — print separately from the tip",
+          "label_pt": "Mostrar Base do Mindinho",
+          "caption_pt": "Mostrar a base do mindinho (segmento proximal) — imprimir separadamente da ponta",
+          "help": "Objective: show the proximal (base) segment of the pinky finger, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
+          "help_pt": "Objetivo: mostrar o segmento proximal (base) do mindinho, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_pinky_tip",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show pinky fingertip (distal segment) — print separately from the base",
+          "label_pt": "Mostrar Ponta do Mindinho",
+          "caption_pt": "Mostrar a ponta do mindinho (segmento distal) — imprimir separadamente da base",
+          "help": "Objective: show the distal (tip) segment of the pinky finger, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
+          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do mindinho, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_thumb_base",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show thumb base (proximal segment) — print separately from the tip",
+          "label_pt": "Mostrar Base do Polegar",
+          "caption_pt": "Mostrar a base do polegar (segmento proximal) — imprimir separadamente da ponta",
+          "help": "Objective: show the proximal (base) segment of the thumb, which prints as its own piece. Outcome: enable to lay this part out for printing or to reprint just the base after wear or breakage; disable to leave it out. Each finger is split into a base and a tip so the flexible printed joint between them can be printed flat and then assembled.",
+          "help_pt": "Objetivo: mostrar o segmento proximal (base) do polegar, que é impresso como peça própria. Resultado: ative para dispor esta peça para impressão ou para reimprimir apenas a base após desgaste ou rotura; desative para a deixar de fora. Cada dedo é dividido em base e ponta para que a junta flexível impressa entre eles possa ser impressa plana e depois montada.",
+          "group": "Visibility"
+        },
+        {
+          "name": "show_thumb_tip",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Show thumb tip (distal segment) — print separately from the base",
+          "label_pt": "Mostrar Ponta do Polegar",
+          "caption_pt": "Mostrar a ponta do polegar (segmento distal) — imprimir separadamente da base",
+          "help": "Objective: show the distal (tip) segment of the thumb, printed separately from the base. Outcome: enable to include the fingertip in the print layout or to reprint only the tip; disable to omit it. Pair it with the base toggle to output or replace the whole finger.",
+          "help_pt": "Objetivo: mostrar o segmento distal (ponta) do polegar, impresso separadamente da base. Resultado: ative para incluir a ponta no layout de impressão ou para reimprimir apenas a ponta; desative para a omitir. Combine-o com o seletor de base para produzir ou substituir o dedo inteiro.",
+          "group": "Visibility"
+        },
+        {
+          "name": "color_palm",
+          "type": "color",
+          "initial": "#cbd5e1",
+          "label": "Palm",
+          "label_pt": "Palma",
+          "caption": "Palm body",
+          "caption_pt": "Corpo da palma",
+          "group": "Colors"
+        },
+        {
+          "name": "color_gauntlet",
+          "type": "color",
+          "initial": "#94a3b8",
+          "label": "Gauntlet (cuff)",
+          "label_pt": "Gauntlet (punho)",
+          "caption": "Forearm cuff",
+          "caption_pt": "Punho do antebraço",
+          "group": "Colors"
+        },
+        {
+          "name": "color_index_base",
+          "type": "color",
+          "initial": "#4a9eff",
+          "label": "Index — proximal",
+          "label_pt": "Indicador — proximal",
+          "caption": "Index proximal segment (base)",
+          "caption_pt": "Segmento proximal do indicador (base)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_index_tip",
+          "type": "color",
+          "initial": "#7cc0ff",
+          "label": "Index — distal",
+          "label_pt": "Indicador — distal",
+          "caption": "Index distal segment (tip)",
+          "caption_pt": "Segmento distal do indicador (ponta)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_middle_base",
+          "type": "color",
+          "initial": "#ff6b6b",
+          "label": "Middle — proximal",
+          "label_pt": "Médio — proximal",
+          "caption": "Middle proximal segment (base)",
+          "caption_pt": "Segmento proximal do médio (base)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_middle_tip",
+          "type": "color",
+          "initial": "#ffa0a0",
+          "label": "Middle — distal",
+          "label_pt": "Médio — distal",
+          "caption": "Middle distal segment (tip)",
+          "caption_pt": "Segmento distal do médio (ponta)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_ring_base",
+          "type": "color",
+          "initial": "#51cf66",
+          "label": "Ring — proximal",
+          "label_pt": "Anelar — proximal",
+          "caption": "Ring proximal segment (base)",
+          "caption_pt": "Segmento proximal do anelar (base)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_ring_tip",
+          "type": "color",
+          "initial": "#8ce89b",
+          "label": "Ring — distal",
+          "label_pt": "Anelar — distal",
+          "caption": "Ring distal segment (tip)",
+          "caption_pt": "Segmento distal do anelar (ponta)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_pinky_base",
+          "type": "color",
+          "initial": "#ffd43b",
+          "label": "Pinky — proximal",
+          "label_pt": "Mindinho — proximal",
+          "caption": "Pinky proximal segment (base)",
+          "caption_pt": "Segmento proximal do mindinho (base)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_pinky_tip",
+          "type": "color",
+          "initial": "#ffe680",
+          "label": "Pinky — distal",
+          "label_pt": "Mindinho — distal",
+          "caption": "Pinky distal segment (tip)",
+          "caption_pt": "Segmento distal do mindinho (ponta)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_thumb_base",
+          "type": "color",
+          "initial": "#cc5de8",
+          "label": "Thumb — proximal",
+          "label_pt": "Polegar — proximal",
+          "caption": "Thumb proximal segment (base)",
+          "caption_pt": "Segmento proximal do polegar (base)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_thumb_tip",
+          "type": "color",
+          "initial": "#e0a0f0",
+          "label": "Thumb — distal",
+          "label_pt": "Polegar — distal",
+          "caption": "Thumb distal segment (tip)",
+          "caption_pt": "Segmento distal do polegar (ponta)",
+          "group": "Colors"
+        },
+        {
+          "name": "color_hinge",
+          "type": "color",
+          "initial": "#2f4b7c",
+          "label": "Flexy joints",
+          "label_pt": "Juntas flexíveis",
+          "caption": "Flexy joint connectors (print in flexible filament)",
+          "caption_pt": "Conectores das juntas flexíveis (imprimir em filamento flexível)",
+          "group": "Colors"
+        }
+      ],
+      "parts": [
+        {
+          "id": "palm",
+          "name": "Palm",
+          "toggles": [
+            "show_palm"
+          ]
+        },
+        {
+          "id": "gauntlet",
+          "name": "Gauntlet (forearm cuff)",
+          "toggles": [
+            "show_gauntlet"
+          ]
+        },
+        {
+          "id": "index_base",
+          "name": "Index finger — base",
+          "toggles": [
+            "show_index",
+            "show_index_base"
+          ]
+        },
+        {
+          "id": "index_tip",
+          "name": "Index finger — tip",
+          "toggles": [
+            "show_index",
+            "show_index_tip"
+          ]
+        },
+        {
+          "id": "middle_base",
+          "name": "Middle finger — base",
+          "toggles": [
+            "show_middle",
+            "show_middle_base"
+          ]
+        },
+        {
+          "id": "middle_tip",
+          "name": "Middle finger — tip",
+          "toggles": [
+            "show_middle",
+            "show_middle_tip"
+          ]
+        },
+        {
+          "id": "ring_base",
+          "name": "Ring finger — base",
+          "toggles": [
+            "show_ring",
+            "show_ring_base"
+          ]
+        },
+        {
+          "id": "ring_tip",
+          "name": "Ring finger — tip",
+          "toggles": [
+            "show_ring",
+            "show_ring_tip"
+          ]
+        },
+        {
+          "id": "pinky_base",
+          "name": "Pinky finger — base",
+          "toggles": [
+            "show_pinky",
+            "show_pinky_base"
+          ]
+        },
+        {
+          "id": "pinky_tip",
+          "name": "Pinky finger — tip",
+          "toggles": [
+            "show_pinky",
+            "show_pinky_tip"
+          ]
+        },
+        {
+          "id": "thumb_base",
+          "name": "Thumb — base",
+          "toggles": [
+            "show_thumb",
+            "show_thumb_base"
+          ]
+        },
+        {
+          "id": "thumb_tip",
+          "name": "Thumb — tip",
+          "toggles": [
+            "show_thumb",
+            "show_thumb_tip"
+          ]
+        },
+        {
+          "id": "hinges",
+          "name": "Flexy joints (plate)",
+          "name_pt": "Juntas flexíveis (placa)",
+          "toggles": [
+            "show_hinges"
+          ],
+          "material": "Flexible filament (Filaflex) or moulded silicone",
+          "material_pt": "Filamento flexível (Filaflex) ou silicone moldado"
+        },
+        {
+          "id": "grip_pads",
+          "name": "Fingertip grip pads (TPU)",
+          "name_pt": "Almofadas das pontas dos dedos (TPU)",
+          "toggles": [
+            "show_pads"
+          ],
+          "material": "Flexible filament, or cast in silicone instead (Dragon Skin 10: very soft and grippy; Dragon Skin 30: tougher)",
+          "material_pt": "Filamento flexível, ou moldar em silicone (Dragon Skin 10: muito macio e aderente; Dragon Skin 30: mais resistente)"
+        }
+      ],
+      "name_pt": "Flexy Beast",
+      "description_pt": "Mão protésica acionada pelo pulso, adaptada da Flexy Beast de daprice — uma combinação da Parametric Cyborg Beast (MakerBlock) e da Flexy Hand (Steve Wood / Gyrobot). Juntas flexíveis substituem os parafusos Chicago e os elásticos, para um design mais leve, mais barato e mais fácil de montar. A escala deriva do guia de tamanhos da Cyborg Beast: xScaleFactor = (palm_breadth_mm + 5) / 55. Todos os comprimentos dos dedos são definidos antropometricamente; as proporções de cada dedo são inferidas dos comprimentos individuais em relação ao dedo médio."
     },
     {
       "id": "pec_hand_v2",

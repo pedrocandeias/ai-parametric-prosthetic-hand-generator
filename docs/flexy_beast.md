@@ -155,52 +155,50 @@ The reference point for the formula is the **unscaled palm geometry**: the four 
 
 ### Finger length derivation
 
-The upstream model has a global `fingerLength` multiplier that scales all finger segments uniformly. At `fingerLength = 1` and `xScaleFactor = s`, each finger's total reach is:
+Each finger is two printed segments joined to the palm and to each other by the TPU
+flexy joints: the **base** `fingerbase(20·lm)` (proximal phalanx) and the **tip**
+`fingertip_curved_solid(17·lm)` (middle + distal phalanx, ending in the curved
+fingertip). Both are scaled by `s = xScaleFactor`; `lm` is the per-finger segment-length
+lever. The input is the anatomical MCP-crease-to-tip length, so the model drives the
+printed reach from the MCP joint (the middle of the MCP joint gap, where the finger
+bends) to the fingertip, measured straight on the printed parts with OpenSCAD:
 
 ```
-fingerbase (length = 20) × yScaleFactor   +   fingertip_curved (length = 17) × yScaleFactor
-= (20 + 17) × s
-= 37s mm
+reach = h_gap/2 + 20·lm·s  (base)  + h_gap  (PIP gap)  + 17·lm·s + cap(s)  (tip)
+      = 37·lm·s + cap(s) + 1.5·h_gap
+cap(s) = 19.81·s − 0.29      (the curved fingertip: fixed length, scales with s only)
 ```
 
-This is an **internal design reference** — the reach of the printed part from the knuckle pin to the tip — not the anatomical MCP-to-tip length. At the default scale (`s = 1.6`), the internal reach is `37 × 1.6 = 59.2 mm`.
+and inverts it per finger (`fl_lm()` in `flexy_beast.scad`). The measured reach matches
+the input to within 0.2 mm.
 
-The anatomical middle finger is significantly longer than the printed part's reach because the proximal phalanx (MCP to PIP, roughly 35–40 mm) is represented by the palm-to-knuckle geometry, not the detachable finger part. The detachable finger covers only the distal two segments.
+**Until v18.1.0** the model used `fingerLength = middle / (37·s)` with per-finger
+proportions `index / middle` etc., i.e. it took the reach as `37·lm·s` and left out the
+fingertip and the joint gaps. Printed fingers were `20·s + 3` mm too long: a 65 mm
+pinky on a 90 mm palm printed at 103 mm, a 84 mm middle finger at 122 mm.
 
-Rather than defining a separate REF constant, the mapping uses the derived scale directly:
+**Minimum length.** The fingertip is fixed, so a finger can only be shortened through
+its segments, and the base must still hold its two joint bores (bore centres
+`jointDia + 2` mm apart): `20·lm·s ≥ 2·h_bore_x + jointDia + 2`. Shorter requests print
+at that minimum, `finger_min_reach_mm` (≈ 30 + 20·s mm with 5 mm joints,
+37 + 20·s with 7 mm joints; e.g. 71 mm on a 90 mm palm with 7 mm joints). The model
+echoes the printed reach of every digit and the minimum.
 
-```openscad
-REF_FINGER_MM = 37;
-fingerLength = middle_finger_length_mm / (REF_FINGER_MM * xScaleFactor);
-```
-
-At default values (`middle_finger_length_mm = 72`, `xScaleFactor = 1.6`): `fingerLength = 72 / 59.2 = 1.216`. This slightly extends the finger parts beyond the default Flexy Beast length, which is consistent with targeting a clinically measured anatomical length.
-
-Clinicians should understand that `middle_finger_length_mm` drives the **distal two segments** of the finger part. The full MCP-to-tip anatomical length is still the correct input — the model uses it as a relative reference, not an absolute geometric target.
-
-### Per-finger proportions
-
-The upstream model has per-finger proportion variables (`indexProp`, `ringProp`, `pinkyProp`, `thumbProp`) relative to the middle finger (`middleProp = 1`). In the platform integration these are derived from the canonical per-finger length inputs:
-
-```openscad
-indexProp  = index_finger_length_mm  / middle_finger_length_mm;
-ringProp   = ring_finger_length_mm   / middle_finger_length_mm;
-pinkyProp  = pinky_finger_length_mm  / middle_finger_length_mm;
-thumbProp  = thumb_length_mm         / middle_finger_length_mm;
-```
-
-This means all four lengths are expressed relative to the middle finger, which is anatomically correct: the middle finger is the longest and the natural reference for inter-finger scaling.
+**Thumb.** `fingerbase(20·lm)` + `thumbtip()`. The thumb tip is clipped by a fixed
+cylinder in `fingertip()`, so its length is a measured table `FL_THUMB_CAP` over `s`
+(22·s up to s ≈ 1.64, then flattening to 42.5 mm at s = 2.09), and the thumb reach is
+`20·lm·s + thumb_cap(s) + 1.5·h_gap`, with the same minimum lever.
 
 ### Parameter table
 
 | Platform parameter | Config variable | Derivation | Active / stored |
 |---|---|---|---|
 | `palm_breadth_mm` | `xScaleFactor` | `(palm_breadth_mm + 5) / 55` | Active — drives all dimensions uniformly |
-| `middle_finger_length_mm` | `fingerLength` | `middle_finger_length_mm / (37 × xScaleFactor)` | Active — drives finger reach for all fingers |
-| `index_finger_length_mm` | `indexProp` | `index / middle` | Active — scales index relative to middle |
-| `ring_finger_length_mm` | `ringProp` | `ring / middle` | Active — scales ring relative to middle |
-| `pinky_finger_length_mm` | `pinkyProp` | `pinky / middle` | Active — scales pinky relative to middle |
-| `thumb_length_mm` | `thumbProp` | `thumb / middle` | Active — scales thumb relative to middle |
+| `middle_finger_length_mm` | `middleLM` | `fl_lm(middle)` — inverse of the measured reach | Active — printed middle finger reach |
+| `index_finger_length_mm` | `indexLM` | `fl_lm(index)` | Active — printed index reach |
+| `ring_finger_length_mm` | `ringLM` | `fl_lm(ring)` | Active — printed ring reach |
+| `pinky_finger_length_mm` | `pinkyLM` | `fl_lm(pinky)` | Active — printed pinky reach |
+| `thumb_length_mm` | `thumbLM` | `fl_thumb_lm(thumb)` | Active — printed thumb reach |
 | `palm_length_mm` | — | Not used | Not mapped — palm must scale isotropically |
 | `palm_thickness_mm` | — | Not used | Not mapped — palm must scale isotropically |
 

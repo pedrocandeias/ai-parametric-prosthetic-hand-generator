@@ -10,6 +10,16 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v18.2.0 — 2026-12-14
+
+fix: Flexy Beast fingers and thumb print at the requested MCP-crease-to-tip length. The model took a finger's reach as 37 × lever × scale (base + middle segment) and left out the curved fingertip, which has a fixed length that grows only with the palm, and the joint gaps, so every finger printed 20 × scale + 3 mm too long (a 65 mm pinky on a 90 mm palm printed at 103 mm, an 84 mm middle finger at 122 mm). Each digit's segment lever is now the inverse of the reach measured on the printed parts (fingers: 37·lm·s + 19.81·s − 0.29 + 1.5·gap; thumb: a measured table, since its tip is clipped by a fixed cylinder), within 0.2 mm of the input. The fingers are no longer scaled as a proportion of the middle finger: each one follows its own length
+fix: Flexy Beast — a finger cannot be shorter than the shortest base that still holds its two joint bores (≈ 30 + 20 × scale mm with 5 mm joints, 37 + 20 × scale with 7 mm joints; the thumb ≈ 12 mm less); shorter requests print at that minimum, which the model echoes with the printed reach of every digit. Stated in the model limits (EN/PT) and in the finger captions
+fix: Flexy Beast assembled preview — the fingertip and the thumb tip sit one joint gap after their base at every size (were at fixed offsets)
+feat: Flexy Beast moves to fifth place in the model list (PEC HAND, UnLimbited Phoenix, Paraglider Hand, Cyborg Beast, Flexy Beast, PEC HAND 2.0)
+chore: Flexy Beast card picture re-rendered with the corrected fingers
+docs: `docs/flexy_beast.md` finger-length derivation rewritten (measured reach, minimum length, thumb)
+test: `test/flexyFingerReach.test.js` renders the printed segments with the OpenSCAD CLI and checks the reach (adult middle finger and thumb at the input, pinky at the echoed minimum, child middle finger); Playwright model-order check updated
+
 ## v18.1.0 — 2026-12-14
 
 feat: Admin › Users — the *Role* button opens a menu with the three roles (User, Tech, Admin; the current one marked) instead of stepping to the next role on each click, so changing User → Admin is one choice instead of two clicks. The confirmation and the toast name the role in the UI language

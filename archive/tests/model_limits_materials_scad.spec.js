@@ -108,9 +108,10 @@ test.describe.serial('limits, materials, OpenSCAD export, Paraglider tab fit', (
         await page.evaluate(() => I18n.setLang('en'));
     });
 
-    test('PEC HAND 2.0 comes after the Cyborg Beast with an experimental badge (card and model name)', async () => {
+    test('model order (Flexy Beast fifth, PEC HAND 2.0 last) and the experimental badge (card and model name)', async () => {
         const ids = await page.$$eval('#selection-models-grid [data-model-id]', els => els.map(e => e.dataset.modelId));
-        expect(ids.indexOf('pec_hand_v2')).toBe(ids.indexOf('cyborg_beast') + 1);
+        // v18.2.0: Flexy Beast moved to fifth place, between the Cyborg Beast and PEC HAND 2.0.
+        expect(ids.slice(0, 6)).toEqual(['pec_hand', 'unlimbed_phoenix_hand', 'paraglider_hand', 'cyborg_beast', 'flexy_beast', 'pec_hand_v2']);
         await expect(page.locator('#selection-models-grid [data-model-id="pec_hand_v2"] .sel-exp-badge')).toHaveText('experimental');
         await expect(page.locator('#selection-models-grid .sel-exp-badge')).toHaveCount(1);
         await openModel('pec_hand_v2');
@@ -243,8 +244,9 @@ test.describe.serial('limits, materials, OpenSCAD export, Paraglider tab fit', (
         expect(result.src).toMatch(/^blob:/);
     });
 
-    // ── v18.0.0: PEC HAND 0.66 and PEC HAND 2.0 render in the browser at their defaults ──
-    for (const id of ['pec_hand', 'pec_hand_v2']) {
+    // ── v18.0.0: PEC HAND 0.66 and PEC HAND 2.0 render in the browser at their defaults;
+    //    v18.2.0: Flexy Beast with the calibrated finger lengths ──
+    for (const id of ['pec_hand', 'pec_hand_v2', 'flexy_beast']) {
         test(`in-browser render of ${id} at its defaults succeeds`, async () => {
             await openModel(id);
             const result = await page.evaluate(() => window.parameterEditor.renderPreview().then(() => ({
