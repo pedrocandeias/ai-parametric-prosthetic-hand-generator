@@ -181,6 +181,57 @@ function sendNewUserNotification(to, { username, email, adminUrl }) {
     return sendMail({ to, subject: `New ${APP_NAME} user: ${username}`, html, text });
 }
 
+// Roles as people read them, with what each one can do.
+const ROLE_INFO = {
+    user:  { label: 'User',  does: 'design and save your own prosthesis configurations' },
+    tech:  { label: 'Tech',  does: 'view and edit the configurations of the patients assigned to you' },
+    admin: { label: 'Admin', does: 'manage users, roles, models and all configurations' },
+};
+function roleLabel(role) {
+    return (ROLE_INFO[role] && ROLE_INFO[role].label) || String(role);
+}
+
+/**
+ * Tell a user that an administrator changed their account's role.
+ */
+function sendRoleChanged(to, { username, oldRole, newRole, loginUrl }) {
+    const u = escapeHtml(username || 'there');
+    const from = escapeHtml(roleLabel(oldRole));
+    const toRole = escapeHtml(roleLabel(newRole));
+    const does = ROLE_INFO[newRole] ? ROLE_INFO[newRole].does : '';
+    const html = layout(
+        'Your account role was changed',
+        `<p style="color:#334155;">Hi ${u}, an administrator changed the role of your ${APP_NAME} account from <strong>${from}</strong> to <strong>${toRole}</strong>.</p>
+         ${does ? `<p style="color:#334155;">As ${toRole} you can ${escapeHtml(does)}. The change applies the next time you sign in.</p>` : ''}
+         ${button(loginUrl, 'Sign in')}
+         <p style="font-size:13px;color:#64748b;">If you did not expect this change, contact your ${APP_NAME} administrator.</p>`
+    );
+    const text = `An administrator changed the role of your ${APP_NAME} account (${username}) from ${roleLabel(oldRole)} to ${roleLabel(newRole)}.`
+        + (does ? `\nAs ${roleLabel(newRole)} you can ${does}. The change applies the next time you sign in.` : '')
+        + `\n\nSign in: ${loginUrl}\n\nIf you did not expect this change, contact your ${APP_NAME} administrator.`;
+    return sendMail({ to, subject: `Your ${APP_NAME} role is now ${roleLabel(newRole)}`, html, text });
+}
+
+/**
+ * Tell the administrator who made the change that a user's role changed.
+ */
+function sendRoleChangedAdminNotice(to, { username, email, oldRole, newRole, changedBy, adminUrl }) {
+    const u = escapeHtml(username);
+    const e = escapeHtml(email);
+    const by = escapeHtml(changedBy || 'an administrator');
+    const html = layout(
+        'User role changed',
+        `<p style="color:#334155;">The role of a ${APP_NAME} account was changed by <strong>${by}</strong>:</p>
+         <p style="color:#334155;">Username: <strong>${u}</strong><br>Email: <strong>${e}</strong><br>
+         Role: <strong>${escapeHtml(roleLabel(oldRole))}</strong> → <strong>${escapeHtml(roleLabel(newRole))}</strong></p>
+         <p style="color:#334155;">The user has been told by email.</p>
+         ${button(adminUrl, 'Open admin panel')}`
+    );
+    const text = `The role of ${APP_NAME} user ${username} (${email}) was changed by ${changedBy || 'an administrator'}: ${roleLabel(oldRole)} → ${roleLabel(newRole)}.`
+        + `\nThe user has been told by email.\n\nAdmin panel: ${adminUrl}`;
+    return sendMail({ to, subject: `${APP_NAME}: ${username} is now ${roleLabel(newRole)}`, html, text });
+}
+
 module.exports = {
     isConfigured,
     baseUrl,
@@ -189,4 +240,6 @@ module.exports = {
     sendVerification,
     sendAccountCreated,
     sendNewUserNotification,
+    sendRoleChanged,
+    sendRoleChangedAdminNotice,
 };

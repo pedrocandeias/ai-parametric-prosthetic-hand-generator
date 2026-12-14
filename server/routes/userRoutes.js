@@ -91,6 +91,27 @@ router.get('/:id', requireAuth, (req, res) => {
     res.json(user);
 });
 
+// A role change emails the user and the administrator who made it (best-effort:
+// a mail failure never blocks the change). One email when admins change their own role.
+function notifyRoleChange(req, oldRole, target) {
+    try {
+        const base = emailService.baseUrl(req);
+        emailService.sendRoleChanged(target.email, {
+            username: target.username, oldRole, newRole: target.role, loginUrl: `${base}/`,
+        }).catch(err => console.error('[users.role] user notification failed:', err.message));
+
+        const actor = db.prepare(`SELECT id, username, email FROM users WHERE id = ?`).get(req.user.sub);
+        if (actor && actor.email && actor.id !== target.id) {
+            emailService.sendRoleChangedAdminNotice(actor.email, {
+                username: target.username, email: target.email, oldRole, newRole: target.role,
+                changedBy: actor.username, adminUrl: `${base}/admin`,
+            }).catch(err => console.error('[users.role] admin notification failed:', err.message));
+        }
+    } catch (err) {
+        console.error('[users.role] could not send notifications:', err.message);
+    }
+}
+
 // PATCH /api/users/:id — admin only (role/active)
 router.patch('/:id', requireAuth, requireRole('admin'), (req, res, next) => {
     try {
@@ -100,7 +121,7 @@ router.patch('/:id', requireAuth, requireRole('admin'), (req, res, next) => {
             return res.status(400).json({ error: result.error.errors[0].message });
         }
 
-        const user = db.prepare(`SELECT id FROM users WHERE id = ?`).get(targetId);
+        const user = db.prepare(`SELECT id, role FROM users WHERE id = ?`).get(targetId);
         if (!user) return res.status(404).json({ error: 'User not found' });
 
         const { role, is_active, username, email } = result.data;
@@ -126,6 +147,9 @@ router.patch('/:id', requireAuth, requireRole('admin'), (req, res, next) => {
         const updated = db.prepare(
             `SELECT id, username, email, role, is_active, created_at FROM users WHERE id = ?`
         ).get(targetId);
+
+        if (role !== undefined && role !== user.role) notifyRoleChange(req, user.role, updated);
+
         res.json(updated);
     } catch (err) {
         next(err);

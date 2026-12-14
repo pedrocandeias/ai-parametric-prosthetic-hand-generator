@@ -60,7 +60,7 @@ function renderUsersTable(users) {
             <td>
                 <div class="action-cell">
                     <button class="btn-primary btn-edit" data-id="${u.id}">${t('admin.edit')}</button>
-                    <button class="btn-warning btn-change-role" data-id="${u.id}" data-role="${u.role}">${t('admin.changeRole')}</button>
+                    <button class="btn-warning btn-change-role" data-id="${u.id}" data-role="${u.role}" aria-haspopup="menu" aria-expanded="false">${t('admin.changeRole')} ▾</button>
                     <button class="btn-secondary btn-reset-token" data-id="${u.id}">${t('admin.resetToken')}</button>
                     ${u.is_active
                         ? `<button class="btn-secondary btn-suspend" data-id="${u.id}">${t('admin.suspend')}</button>`
@@ -76,7 +76,7 @@ function renderUsersTable(users) {
         btn.addEventListener('click', () => openEditModal(Number(btn.dataset.id)));
     });
     tbody.querySelectorAll('.btn-change-role').forEach(btn => {
-        btn.addEventListener('click', () => changeRole(Number(btn.dataset.id), btn.dataset.role));
+        btn.addEventListener('click', (e) => { e.stopPropagation(); toggleRoleMenu(btn); });
     });
     tbody.querySelectorAll('.btn-reset-token').forEach(btn => {
         btn.addEventListener('click', () => generateResetToken(Number(btn.dataset.id)));
@@ -229,18 +229,77 @@ async function removePatient(techId, userId) {
 
 // ── User actions ──────────────────────────────────────────────────────────
 
-async function changeRole(userId, currentRole) {
-    const roles = ['user', 'tech', 'admin'];
-    const next = roles[(roles.indexOf(currentRole) + 1) % roles.length];
-    if (!confirm(t('admin.tConfirmRole', { role: next }))) return;
+const ROLES = ['user', 'tech', 'admin'];
+
+function roleLabel(role) {
+    return t('admin.role' + role.charAt(0).toUpperCase() + role.slice(1));
+}
+
+// Role dropdown: clicking "Role" next to a user lists the three roles; the current one
+// is marked and disabled. The menu is fixed-positioned on <body> so the table's
+// overflow does not clip it. Closes on outside click, Escape, scroll or resize.
+function closeRoleMenu() {
+    const menu = document.getElementById('role-menu');
+    if (!menu) return;
+    if (menu._btn) menu._btn.setAttribute('aria-expanded', 'false');
+    menu.remove();
+}
+
+function toggleRoleMenu(btn) {
+    const open = document.getElementById('role-menu');
+    const wasSame = open && open._btn === btn;
+    closeRoleMenu();
+    if (wasSame) return;
+
+    const userId = Number(btn.dataset.id);
+    const current = btn.dataset.role;
+    const menu = document.createElement('div');
+    menu.id = 'role-menu';
+    menu.className = 'role-menu';
+    menu.setAttribute('role', 'menu');
+    menu._btn = btn;
+    menu.innerHTML = ROLES.map(r => `
+        <button type="button" role="menuitem" class="role-menu-item${r === current ? ' is-current' : ''}"
+                data-role="${r}" ${r === current ? 'disabled aria-current="true"' : ''}>
+            ${roleBadge(r)}${r === current ? `<span class="role-menu-check">✓</span>` : ''}
+        </button>`).join('');
+    document.body.appendChild(menu);
+
+    const rect = btn.getBoundingClientRect();
+    const mw = menu.offsetWidth, mh = menu.offsetHeight;
+    let top = rect.bottom + 4;
+    if (top + mh > window.innerHeight - 8) top = Math.max(8, rect.top - mh - 4);
+    menu.style.top = `${top}px`;
+    menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - mw - 8))}px`;
+    btn.setAttribute('aria-expanded', 'true');
+
+    menu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = e.target.closest('.role-menu-item');
+        if (!item || item.disabled) return;
+        closeRoleMenu();
+        changeRole(userId, item.dataset.role);
+    });
+    const first = menu.querySelector('.role-menu-item:not([disabled])');
+    if (first) first.focus();
+}
+
+document.addEventListener('click', closeRoleMenu);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRoleMenu(); });
+window.addEventListener('resize', closeRoleMenu);
+window.addEventListener('scroll', closeRoleMenu, true);
+
+async function changeRole(userId, role) {
+    if (!ROLES.includes(role)) return;
+    if (!confirm(t('admin.tConfirmRole', { role: roleLabel(role) }))) return;
 
     const res = await Auth.fetchWithAuth(`/api/users/${userId}`, {
         method: 'PATCH',
-        body: JSON.stringify({ role: next }),
+        body: JSON.stringify({ role }),
     });
     const data = await res.json();
     if (!res.ok) { toast(data.error || t('admin.tFailed'), 'error'); return; }
-    toast(t('admin.tRoleUpdated', { role: next }));
+    toast(t('admin.tRoleUpdated', { role: roleLabel(role) }));
     loadUsers();
 }
 

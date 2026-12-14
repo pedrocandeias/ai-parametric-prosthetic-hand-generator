@@ -10,6 +10,13 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v18.1.0 — 2026-12-14
+
+feat: Admin › Users — the *Role* button opens a menu with the three roles (User, Tech, Admin; the current one marked) instead of stepping to the next role on each click, so changing User → Admin is one choice instead of two clicks. The confirmation and the toast name the role in the UI language
+feat: changing a user's role sends two emails. The user is told their account's role was changed, from which role to which, and what the new role can do ("Your Hand Fab role is now Admin"); the administrator who made the change gets a notice with the user, the old and new role and a link to the admin panel. Only when the role really changes (not on other edits); one email when admins change their own role; best-effort, like the other emails (a mail failure never blocks the change; no-op without SMTP)
+test: `test/roleChangeEmail.test.js` (users router on a throwaway database, nodemailer stubbed) and `archive/tests/admin_role_menu.spec.js` (Playwright: role menu)
+chore: admin.html cache-busters follow the package version (were left at 17.2.0)
+
 ## v18.0.0 — 2026-12-13
 
 feat: new model **PEC HAND 2.0** (`pec_hand_v2`), marked experimental, listed after the Cyborg Beast. `models/active/pec_hand_v2/pechandv2.scad` is an unmodified copy of upstream `openscad/pechandv2.scad` (v0.66.3, `b4e521a`), wrapped by `pec_hand_v2.scad`, a copy of the PEC HAND wrapper: same canonical parameters, limb levels and colours, plus an export group for the ten elastic-cord caps (19 groups). Its notes, description and AI guidance say it is in development upstream and that its parameters and parts may still change

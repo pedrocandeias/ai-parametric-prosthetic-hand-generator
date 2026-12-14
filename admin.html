@@ -400,6 +400,22 @@
         }
         .btn-warning:hover { background: #fde68a; }
 
+        /* Role dropdown (admin.js toggleRoleMenu) */
+        .role-menu {
+            position: fixed; z-index: 1000; min-width: 170px;
+            display: flex; flex-direction: column; padding: 4px;
+            background: var(--surface); border: 1px solid var(--border-strong);
+            border-radius: var(--radius); box-shadow: 0 8px 24px rgba(15,23,42,0.12);
+        }
+        .role-menu-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 7px 10px; background: none; border: none; border-radius: var(--radius-sm);
+            font-family: var(--font); cursor: pointer; text-align: left;
+        }
+        .role-menu-item:hover:not([disabled]), .role-menu-item:focus-visible { background: var(--accent-subtle); outline: none; }
+        .role-menu-item[disabled] { cursor: default; opacity: 0.75; }
+        .role-menu-check { font-size: 0.8125rem; color: var(--text-muted); }
+
         .btn-danger {
             display: inline-flex; align-items: center; gap: 6px;
             padding: 5px 10px;
@@ -1413,11 +1429,11 @@
 
     <div id="toast"></div>
 
-    <script src="translations.js?v=17.2.0"></script>
-    <script src="i18n.js?v=17.2.0"></script>
-    <script src="auth.js?v=17.2.0"></script>
-    <script src="anthropometric.js?v=17.2.0"></script>
-    <script src="admin.js?v=17.2.0"></script>
-    <script src="admin-models.js?v=17.2.0"></script>
+    <script src="translations.js?v=18.1.0"></script>
+    <script src="i18n.js?v=18.1.0"></script>
+    <script src="auth.js?v=18.1.0"></script>
+    <script src="anthropometric.js?v=18.1.0"></script>
+    <script src="admin.js?v=18.1.0"></script>
+    <script src="admin-models.js?v=18.1.0"></script>
 </body>
 </html>
