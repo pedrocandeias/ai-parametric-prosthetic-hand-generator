@@ -52,6 +52,7 @@
         "Braided polyethylene line, about 0.8 mm: 5 × 400 mm (tendons)",
         "Round elastic cord, 2 mm: 5 × 150 mm (return)",
         "M3 × 30 screw + M3 hex nut: 5 (tension adjusters)",
+        "M3 × 10 pan-head screw + M3 hex nut: 4 (tensioner block on the flat gauntlet, gauntlet_flat)",
         "Hook-and-loop strap, 20 mm wide: 2 (gauntlet)",
         "Closed-cell foam, 3 mm (liner)",
         "Flexible adhesive (palm plate to the palm, TPU grip pads; to be checked on the bench)",
@@ -61,6 +62,7 @@
         "Linha de polietileno entrançado, cerca de 0,8 mm: 5 × 400 mm (tendões)",
         "Cordão elástico redondo, 2 mm: 5 × 150 mm (retorno)",
         "Parafuso M3 × 30 + porca sextavada M3: 5 (ajuste da tensão)",
+        "Parafuso M3 × 10 de cabeça redonda + porca sextavada M3: 4 (bloco do tensor na braçadeira plana, gauntlet_flat)",
         "Fita de velcro, 20 mm de largura: 2 (manopla)",
         "Espuma de célula fechada, 3 mm (forro)",
         "Adesivo flexível (placa da palma à palma, almofadas em TPU; a verificar em bancada)",
@@ -216,8 +218,8 @@
         },
         {
           "id": "arm",
-          "name": "Arm shells (gauntlet or cuff, forearm and its cover, shoulder cap)",
-          "name_pt": "Carcaças do braço (braçadeira ou manga, antebraço e tampa, ombreira)",
+          "name": "Arm shells (gauntlet — flat sheet for thermoforming by default — or cuff, forearm and its cover, shoulder cap)",
+          "name_pt": "Carcaças do braço (braçadeira — chapa plana para termoformar, por omissão — ou manga, antebraço e tampa, ombreira)",
           "toggles": [
             "export_arm"
           ],
@@ -226,8 +228,8 @@
         },
         {
           "id": "actuation",
-          "name": "Tensioner / tendon carriage / servo pod or drums",
-          "name_pt": "Tensor / carro dos tendões / módulo ou tambores dos servos",
+          "name": "Tensioner (block of a flat gauntlet, sliders, lid) / tendon carriage / servo pod or drums",
+          "name_pt": "Tensor (bloco da braçadeira plana, cursores, tampa) / carro dos tendões / módulo ou tambores dos servos",
           "toggles": [
             "export_actuation"
           ],
@@ -565,6 +567,17 @@
           "caption_pt": "Experimental: módulo coberto para dois servos, placa e bateria em vez do tensor acionado pelo corpo. Só na variante acionada pelo pulso",
           "help": "Objective: preview the motorised version of the wrist variant. Outcome: the tensioner on the gauntlet is replaced by a pod for two micro servos, a controller board, a charger module and one 18650 cell. First geometry for assumed component sizes; ignored in the other variants. Needs a wrist circumference of about 150 mm or more.",
           "help_pt": "Objetivo: pré-visualizar a versão motorizada da variante de pulso. Resultado: o tensor da braçadeira é substituído por um módulo para dois micro servos, placa de controlo, módulo de carga e uma célula 18650. Primeira geometria para dimensões de componentes assumidas; ignorado nas outras variantes. Precisa de uma circunferência de pulso de cerca de 150 mm ou mais.",
+          "group": "Hardware"
+        },
+        {
+          "name": "gauntlet_flat",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Print the gauntlet as a flat sheet, to be thermoformed over the forearm; the tensioner block is then a separate part, screwed on. Wrist-powered variant with the body-powered tensioner only",
+          "label_pt": "Braçadeira Plana",
+          "caption_pt": "Imprimir a braçadeira como uma chapa plana, a termoformar sobre o antebraço; o bloco do tensor passa a ser uma peça separada, aparafusada. Só na variante acionada pelo pulso com o tensor acionado pelo corpo",
+          "help": "Objective: print the gauntlet flat and shape it on the user's forearm. Outcome: the gauntlet exports as a flat 3 mm sheet with the hinge arms in its plane (the shell developed section by section), on a plate of its own; the tensioner block exports in the tensioner group and is held by four M3 × 10 screws from inside the formed shell. Forming method, temperature and springback are not assessed. Off: the formed gauntlet with its block in one piece. Ignored in the other variants and with the servo drive.",
+          "help_pt": "Objetivo: imprimir a braçadeira plana e moldá-la no antebraço do utilizador. Resultado: a braçadeira exporta como uma chapa plana de 3 mm com os braços da charneira no seu plano (a carcaça planificada secção a secção), numa placa própria; o bloco do tensor exporta no grupo do tensor e fixa-se com quatro parafusos M3 × 10 por dentro da carcaça formada. Método, temperatura e retorno elástico da termoformagem não estão avaliados. Desligado: a braçadeira formada com o bloco numa só peça. Ignorado nas outras variantes e com o acionamento por servos.",
           "group": "Hardware"
         },
         {
@@ -3624,6 +3637,7 @@
         "Braided polyethylene line, about 0.8 mm: 5 × 400 mm (tendons)",
         "Round elastic cord, 2 mm: 5 × 150 mm (return)",
         "M3 × 30 screw + M3 hex nut: 5 (tension adjusters)",
+        "M3 × 10 pan-head screw + M3 hex nut: 4 (tensioner block on the flat gauntlet, gauntlet_flat)",
         "Hook-and-loop strap, 20 mm wide: 2 (gauntlet)",
         "Closed-cell foam, 3 mm (liner)",
         "Flexible adhesive (palm plate to the palm, TPU grip pads; to be checked on the bench)",
@@ -3633,6 +3647,7 @@
         "Linha de polietileno entrançado, cerca de 0,8 mm: 5 × 400 mm (tendões)",
         "Cordão elástico redondo, 2 mm: 5 × 150 mm (retorno)",
         "Parafuso M3 × 30 + porca sextavada M3: 5 (ajuste da tensão)",
+        "Parafuso M3 × 10 de cabeça redonda + porca sextavada M3: 4 (bloco do tensor na braçadeira plana, gauntlet_flat)",
         "Fita de velcro, 20 mm de largura: 2 (manopla)",
         "Espuma de célula fechada, 3 mm (forro)",
         "Adesivo flexível (placa da palma à palma, almofadas em TPU; a verificar em bancada)",
@@ -3793,8 +3808,8 @@
         },
         {
           "id": "arm",
-          "name": "Arm shells (gauntlet or cuff, forearm and its cover, shoulder cap)",
-          "name_pt": "Carcaças do braço (braçadeira ou manga, antebraço e tampa, ombreira)",
+          "name": "Arm shells (gauntlet — flat sheet for thermoforming by default — or cuff, forearm and its cover, shoulder cap)",
+          "name_pt": "Carcaças do braço (braçadeira — chapa plana para termoformar, por omissão — ou manga, antebraço e tampa, ombreira)",
           "toggles": [
             "export_arm"
           ],
@@ -3803,8 +3818,8 @@
         },
         {
           "id": "actuation",
-          "name": "Tensioner / tendon carriage / servo pod or drums",
-          "name_pt": "Tensor / carro dos tendões / módulo ou tambores dos servos",
+          "name": "Tensioner (block of a flat gauntlet, sliders, lid) / tendon carriage / servo pod or drums",
+          "name_pt": "Tensor (bloco da braçadeira plana, cursores, tampa) / carro dos tendões / módulo ou tambores dos servos",
           "toggles": [
             "export_actuation"
           ],
@@ -4152,6 +4167,17 @@
           "caption_pt": "Experimental: módulo coberto para dois servos, placa e bateria em vez do tensor acionado pelo corpo. Só na variante acionada pelo pulso",
           "help": "Objective: preview the motorised version of the wrist variant. Outcome: the tensioner on the gauntlet is replaced by a pod for two micro servos, a controller board, a charger module and one 18650 cell. First geometry for assumed component sizes; ignored in the other variants. Needs a wrist circumference of about 150 mm or more.",
           "help_pt": "Objetivo: pré-visualizar a versão motorizada da variante de pulso. Resultado: o tensor da braçadeira é substituído por um módulo para dois micro servos, placa de controlo, módulo de carga e uma célula 18650. Primeira geometria para dimensões de componentes assumidas; ignorado nas outras variantes. Precisa de uma circunferência de pulso de cerca de 150 mm ou mais.",
+          "group": "Hardware"
+        },
+        {
+          "name": "gauntlet_flat",
+          "type": "boolean",
+          "initial": true,
+          "caption": "Print the gauntlet as a flat sheet, to be thermoformed over the forearm; the tensioner block is then a separate part, screwed on. Wrist-powered variant with the body-powered tensioner only",
+          "label_pt": "Braçadeira Plana",
+          "caption_pt": "Imprimir a braçadeira como uma chapa plana, a termoformar sobre o antebraço; o bloco do tensor passa a ser uma peça separada, aparafusada. Só na variante acionada pelo pulso com o tensor acionado pelo corpo",
+          "help": "Objective: print the gauntlet flat and shape it on the user's forearm. Outcome: the gauntlet exports as a flat 3 mm sheet with the hinge arms in its plane (the shell developed section by section), on a plate of its own; the tensioner block exports in the tensioner group and is held by four M3 × 10 screws from inside the formed shell. Forming method, temperature and springback are not assessed. Off: the formed gauntlet with its block in one piece. Ignored in the other variants and with the servo drive.",
+          "help_pt": "Objetivo: imprimir a braçadeira plana e moldá-la no antebraço do utilizador. Resultado: a braçadeira exporta como uma chapa plana de 3 mm com os braços da charneira no seu plano (a carcaça planificada secção a secção), numa placa própria; o bloco do tensor exporta no grupo do tensor e fixa-se com quatro parafusos M3 × 10 por dentro da carcaça formada. Método, temperatura e retorno elástico da termoformagem não estão avaliados. Desligado: a braçadeira formada com o bloco numa só peça. Ignorado nas outras variantes e com o acionamento por servos.",
           "group": "Hardware"
         },
         {

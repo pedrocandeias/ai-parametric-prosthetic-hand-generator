@@ -2,12 +2,12 @@
   "repository": "https://github.com/pedrocandeias/pechand",
   "path": "openscad/pechandv2.scad",
   "version": "0.66.3",
-  "commit": "b4e521a",
+  "commit": "b4e521a+uncommitted",
   "date": "2026-12-13",
-  "sha256": "adf287ab39cbcfde6482153091ad8e043f8774cd58d429963f772d4a471e3b9a",
+  "sha256": "a07c906c026dc554b49175b3fdfe77b737111490db883f127037131e09b27b95",
   "watched_modules": {
-    "print_layout": "4aa75c44bcfa7b82",
-    "part_print": "2188d1ba6a4d2513"
+    "print_layout": "a84600ddda0289ce",
+    "part_print": "c1017ea447c329aa"
   },
-  "synced_at": "2026-12-13"
+  "synced_at": "2026-12-14"
 }

@@ -10,6 +10,12 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v18.3.0 — 2026-12-14
+
+feat: PEC HAND and PEC HAND 2.0 updated to upstream 0.67.0: the gauntlet prints as a flat sheet to be thermoformed over the forearm, with its tensioner block as a separate part screwed on (wrist variant with the body-powered tensioner). New parameter "Flat gauntlet" (`gauntlet_flat`, on by default, Hardware group); the flat sheet is in the "Arm shells" group on a plate of its own, the block in the "Tensioner" group; hardware lists add 4 × M3 × 10 screws and nuts.
+fix: PEC HAND and PEC HAND 2.0 print layout: the tensioner lid overlapped one tensioner slider by 0.3 mm and was exported fused with it (upstream 0.67.0 moves the lid 2 mm; both wrappers follow).
+fix: PEC HAND and PEC HAND 2.0 failed to render for palms wider than about 85 mm ("thumb_link_len: the thumb's base-joint ears would sweep into the swivel's fork"). Both wrappers make the thumb thicker with the palm breadth but kept the native 20 mm thumb link; the link now grows just enough for the thumb's base joint (`thumb_link_len = max(20, thumb thickness + joint gap + 2)`), and the 20 mm native link is kept up to that size. Found while sizing the 28-year test profile (palm 91 mm) through the AI; checked at palm 91 and 110 mm (PEC HAND) and 91 mm (PEC HAND 2.0, which failed before the fix).
+
 ## v18.2.0 — 2026-12-14
 
 fix: Flexy Beast fingers and thumb print at the requested MCP-crease-to-tip length. The model took a finger's reach as 37 × lever × scale (base + middle segment) and left out the curved fingertip, which has a fixed length that grows only with the palm, and the joint gaps, so every finger printed 20 × scale + 3 mm too long (a 65 mm pinky on a 90 mm palm printed at 103 mm, an 84 mm middle finger at 122 mm). Each digit's segment lever is now the inverse of the reach measured on the printed parts (fingers: 37·lm·s + 19.81·s − 0.29 + 1.5·gap; thumb: a measured table, since its tip is clipped by a fixed cylinder), within 0.2 mm of the input. The fingers are no longer scaled as a proportion of the middle finger: each one follows its own length

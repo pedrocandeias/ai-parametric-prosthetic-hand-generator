@@ -1,4 +1,4 @@
-// pechand-version: 0.66.3 (2026-12-12)
+// pechand-version: 0.67.0 (2026-12-14)
 // PEC HAND — pechandv2.scad (version 2.0 in development: the mechanics of pechand.scad 0.66.0 with a more human skin).
 // From 0.66.0: pechand.scad of 0.65.2 (commit 7423def; thumb place and lengths of pechand.scad 0.66.0 from 0.66.1), with the 2.0 skin of pechandv2.scad 0.51.1 onwards merged in
 // (git merge-file; the 2.1 model, openscad/pechandv21.scad, is the 2.0 model of 0.66.0 before this).
@@ -51,7 +51,7 @@ view = "assembled"; // [assembled, exploded, section, print_layout, part, interf
 // Limb-level variant (docs/pechand-variants.md): wrist = wrist-powered gauntlet; shoulder = shoulder cap on a free hinge, pinned elbow, hand closed by servos in the forearm, palm facing the body; humeral = as elbow but with an artificial elbow driven by a harness cable; elbow = forearm part fixed to the palm, upper-arm cuff, fingers driven by elbow flexion
 arm_style = "wrist"; // [wrist, elbow, humeral, shoulder]
 // Part shown when view = "part"
-part = "palm"; // [palm, palm_cover, palm_plate, elastic_cap, gauntlet, forearm, forearm_cover, upper_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, button_cap, tendon_comb, servo_drum, act_slider, act_cover, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_swivel, thumb_swivel_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
+part = "palm"; // [palm, palm_cover, palm_plate, elastic_cap, gauntlet, forearm, forearm_cover, upper_cover, elbow_pin, shoulder_cap, tendon_carriage, cable_hanger, servo_tray, servo_cover, button_cap, tendon_comb, servo_drum, act_slider, act_cover, act_block, index_prox, index_dist, middle_prox, middle_dist, ring_prox, ring_dist, little_prox, little_dist, thumb_prox, thumb_dist, index_pad, middle_pad, ring_pad, little_pad, thumb_pad, index_pin, middle_pin, ring_pin, little_pin, thumb_pin, thumb_swivel, thumb_swivel_pin, thumb_base_pin, knuckle_pin_r, knuckle_pin_u, wrist_pin, coupon, coupon_lid]
 // Hand closure: 0 = open, 1 = closed (all joints at their flexion stop)
 pose = 0; // [0:0.05:1]
 // Mesh resolution set
@@ -272,6 +272,8 @@ min_wall = 0.8; // [0.6:0.05:2]
 // Strap slot length and height
 strap_w = 20; // [15:1:40]
 strap_t = 3.5; // [2:0.5:6]
+// Print the gauntlet as a flat sheet, to be thermoformed over the forearm (wrist variant with the body-powered tensioner); the tensioner block is then a separate part, act_block, screwed onto the formed shell
+gauntlet_flat = true;
 
 /* [8. Hardware (independent of hand size, except the printed finger pins)] */
 // Hinge pin diameter at the reference digit size (printed snap pin), or the rod stock diameter (rod style)
@@ -421,7 +423,7 @@ servo_fit = 0.2; // [0.1:0.05:0.5]
 
 /* [Hidden] */
 // version of this file: the newest changelog version that changed it (tools/version.py)
-pechand_version = "0.66.3";
+pechand_version = "0.67.0";
 exporting = quality == "export";
 $fn = exporting ? fn_export : fn_preview;
 NR = exporting ? 64 : 28;          // points per loft ring
@@ -812,10 +814,16 @@ function g_flare(d) = brim_flare * sstep((d - (g_d1 - 12)) / 12);
 function g_wide(d) = max(0, yd_arm0 + arm_t + 0.3 - (drive_sections[0][1] / 2 + pad_t + shell_t))
                      * (1 - sstep((d - g_d0) / arm_blend_len));
 function g_top(d) = fsec(d)[1] / 2 + pad_t + shell_t + g_flare(d);
+// Flat gauntlet (gauntlet_flat): wrist variant with the body-powered tensioner only, and only when
+// the developed sheet fits the build volume (otherwise the formed gauntlet, with a message).
+gf_fits = 2 * gf_s(g_d1, g_zcut) <= build_volume[1] && g_d1 + lug_r <= build_volume[0];
+g_flat = gauntlet_flat && arm_style == "wrist" && drive == "body" && gf_fits;
 // The tensioner body is part of the gauntlet: its underside (deck frame origin) sits below the shell
 // crown, so the slider channels are sunk into the shell wall instead of standing on a raised deck.
+// With a flat gauntlet the block is a separate part on the formed shell: its underside touches the
+// crown, so the channel floors (act_floor) stay whole above the shell.
 deck_sink = 1.5;
-deck_raise = -deck_sink;
+deck_raise = g_flat ? 0 : -deck_sink;
 // The deck is tilted to follow the taper of the forearm, so it stands deck_raise above the shell
 // crown along its whole length instead of only at its proximal end.
 deck_ang = atan((g_top(act_off + act_len) - g_top(act_off)) / act_len);
@@ -1296,6 +1304,10 @@ assert(g_d0 >= arm_swing_r + 2 && (g_d0 >= lug_swing_r + 2 || drive_sections[0][
        str("first forearm section too close to the wrist hinge: it must be at least ", arm_swing_r + 2, " mm from the axis, and ",
            lug_swing_r + 2, " mm if the shell there is wider than the hinge arms"));
 assert(g_d1 - g_d0 >= arm_blend_len + 20, "gauntlet too short for the hinge arm blend");
+if (gauntlet_flat && arm_style == "wrist" && drive == "body" && !gf_fits)
+    echo(str("PEC HAND: the flat gauntlet (", g_d1 + lug_r, " x ", 2 * gf_s(g_d1, g_zcut),
+             " mm) does not fit the build volume; the gauntlet is exported formed, with its tensioner block"));
+assert(!g_flat || gf_s_arm + lug_r <= gf_w0, "flat gauntlet: the hinge arms reach past the rim of the sheet");
 assert(act_off >= ramp_d0 + 4 && act_off + act_len + adj_access <= g_d1 - 2,
        "actuation deck does not fit on the gauntlet: move act_deck_offset or extend forearm_sections");
 assert(lid_wb / 2 >= 2 * act_pitch + slider_w / 2 + slide_clear && (act_width - lid_wb) / 2 >= 3 * nozzle_d,
@@ -2437,21 +2449,23 @@ module ramp_rib(y0, y1, r) {
             multmatrix(M_deck) translate([act_len / 2 - 0.3, y0 + r[0] * i, -40]) cube([act_off, y1 - y0 - (r[0] + r[1]) * i, 80]);
         }
 }
-module gauntlet_solid() {
+// Tensioner block with its front ramp, in the gauntlet frame (part of the gauntlet, or act_block).
+module act_block_solid() {
     sw = tendon_hole_d + 0.4;                              // tendon slot width
-    g_loft(pad_t + shell_t, g_zcut, rim = -rim_round);
-    // with an artificial elbow the tensioner is replaced by the carriage on the forearm part
-    if (!noact) difference() {
+    difference() {
         act_block_hull();
         multmatrix(M_deck) translate([act_len / 2, -200, -40]) cube([act_off, 400, 80]);
     }
     // front ramp: six ribs with five open slots between them. The tendons leave the block face
     // as before and stay free down to the shell when the wrist flexes.
-    if (!noact) {
-        for (j = [-2:1]) ramp_rib(j * act_pitch + sw / 2, (j + 1) * act_pitch - sw / 2, [1, 1]);
-        ramp_rib(2 * act_pitch + sw / 2, 200, [1, 0]);
-        ramp_rib(-200, -2 * act_pitch - sw / 2, [0, 1]);
-    }
+    for (j = [-2:1]) ramp_rib(j * act_pitch + sw / 2, (j + 1) * act_pitch - sw / 2, [1, 1]);
+    ramp_rib(2 * act_pitch + sw / 2, 200, [1, 0]);
+    ramp_rib(-200, -2 * act_pitch - sw / 2, [0, 1]);
+}
+module gauntlet_solid() {
+    g_loft(pad_t + shell_t, g_zcut, rim = -rim_round);
+    // with an artificial elbow the tensioner is replaced by the carriage on the forearm part
+    if (!noact) act_block_solid();
 }
 module gauntlet_make() {
     if (shoulder) upper_sh_make();
@@ -2507,6 +2521,85 @@ module gauntlet_make() {
         // strap slots through both side walls
         for (f = [0.2, 0.86]) translate([-lerp(g_d0, g_d1, f) - strap_w / 2, -500, g_zcut + 5])
             cube([strap_w, 1000, strap_t]);
+    }
+}
+
+// ---- Flat gauntlet (gauntlet_flat) ----------------------------------------
+// The shell's mid-surface developed into the plane: across a section the sheet coordinate is the arc
+// length from the crown, along the forearm the station d. The sections are superellipses
+// (|y/hy|^n + |z/hz|^n = 1); the sheet is cut at the rim, z = g_zcut, like the formed shell.
+function gf_hy(d) = fsec(d)[0] / 2 + pad_t + shell_t / 2 + g_flare(d);
+function gf_hz(d) = fsec(d)[1] / 2 + pad_t + shell_t / 2 + g_flare(d);
+// arc length from the crown (90 deg) to the angle a of the section
+function gf_arc(d, a) = let (n = fsec(d)[2], K = 96,
+    p = [for (k = [0:K]) let (t = lerp(90, a, k / K)) [gf_hy(d) * spow(cos(t), 2 / n), gf_hz(d) * spow(sin(t), 2 / n)]])
+    sum([for (k = [0:K - 1]) norm(p[k + 1] - p[k])]);
+// down the side wall to the height z; across the top to the lateral position y
+function gf_s(d, z) = let (n = fsec(d)[2]) gf_arc(d, asin(spow(max(-1, min(1, max(z, g_zcut) / gf_hz(d))), n / 2)));
+function gf_sy(d, y) = let (n = fsec(d)[2]) gf_arc(d, acos(pow(clamp01(abs(y) / gf_hy(d)), n / 2)));
+// height of the formed shell's outer skin at (d, y)
+function g_skin_z(d, y) = let (n = fsec(d)[2], hy = fsec(d)[0] / 2 + pad_t + shell_t + g_flare(d) + g_wide(d),
+    hz = fsec(d)[1] / 2 + pad_t + shell_t + g_flare(d)) hz * pow(1 - pow(clamp01(abs(y) / hy), n), 1 / n);
+gf_s_arm = gf_s(g_d0, 0);                                // the wrist axis on the developed side wall
+gf_w0 = gf_s(g_d0, g_zcut);                              // half-width of the sheet at the distal end
+gf_w1 = gf_s(g_d1, g_zcut);                              // and at the proximal end
+// M3 screws that hold the tensioner block: in its sloped sides, outside the slider channels,
+// 6 mm from each end of the block; nut pockets open on the sides, gf_nut_z above the skin.
+gf_screw_y = act_width / 2 + 3;
+gf_screws = [for (d = [act_off + 6, act_off + act_len - 6], sy = [-1, 1]) [d, sy * gf_screw_y]];
+gf_nut_z = 3;
+gf_nut_d = (nut_af + 0.3) / cos(30);
+
+module gf_arm_disc() hull() {
+    cylinder(r = lug_r - edge_r, h = arm_t);
+    translate([0, 0, edge_r]) cylinder(r = lug_r, h = arm_t - 2 * edge_r);
+}
+// Flat gauntlet in print position: inner face on Z = 0, X as in the gauntlet frame, Y the arc length
+// from the crown. The hinge arms lie in the plane of the side walls: they print flat in the sheet,
+// arm_t thick, and stand up with the walls when the sheet is formed.
+module gauntlet_flat_make() {
+    K = 3 * NS;
+    ds = [for (k = [0:K]) lerp(g_d0, g_d1, k / K)];
+    hw = [for (d = ds) gf_s(d, g_zcut)];
+    difference() {
+        union() {
+            linear_extrude(shell_t) polygon(concat([for (k = [0:K]) [-ds[k], hw[k]]], [for (k = [K:-1:0]) [-ds[k], -hw[k]]]));
+            for (sy = [-1, 1]) {
+                hull() for (x = [0, -g_d0 - 8]) translate([x, sy * gf_s_arm, 0]) gf_arm_disc();
+                // root: the arm thins down to the sheet over arm_blend_len, as it fades into the formed wall
+                hull() {
+                    translate([-g_d0 - 8, sy * gf_s_arm, 0]) gf_arm_disc();
+                    translate([-g_d0 - arm_blend_len, sy > 0 ? gf_s_arm - lug_r : -gf_w0, 0])
+                        cube([arm_blend_len - 8, gf_w0 - gf_s_arm + lug_r, shell_t]);
+                }
+            }
+        }
+        // nothing beyond the rim (the formed arms are cut at the bed plane too)
+        for (sy = [-1, 1]) translate([-g_d0 - arm_blend_len - 1, sy > 0 ? gf_w0 : -gf_w0 - 50, -1])
+            cube([g_d0 + arm_blend_len + lug_r + 2, 50, arm_t + 2]);
+        // wrist pin holes, and the barb counterbores on the inner faces of the arms
+        for (sy = [-1, 1]) translate([0, sy * gf_s_arm, -1]) {
+            cylinder(d = wrist_hole_d, h = arm_t + 2);
+            cylinder(d = wrist_cb_d, h = wrist_cb + 1);
+        }
+        // strap slots through both side walls
+        for (f = [0.2, 0.86], sy = [-1, 1]) let (d = lerp(g_d0, g_d1, f), s0 = gf_s(d, g_zcut + 5 + strap_t), s1 = gf_s(d, g_zcut + 5))
+            translate([-d - strap_w / 2, sy > 0 ? s0 : -s1, -1]) cube([strap_w, s1 - s0, shell_t + 2]);
+        // screw holes for the tensioner block
+        for (p = gf_screws) translate([-p[0], sign(p[1]) * gf_sy(p[0], p[1]), -1]) cylinder(d = screw_clear_d, h = shell_t + 2, $fn = 24);
+    }
+}
+// Tensioner block of a flat gauntlet, in the gauntlet frame: its underside is the formed shell's outer
+// skin; four M3 screws from inside the shell, nuts in pockets open on its sloped sides.
+module act_block_make() {
+    difference() {
+        act_block_solid();
+        g_loft(pad_t + shell_t, g_zcut - 1, ext = 1);
+        multmatrix(M_deck) { act_body_cut(); act_lid_cut(); }
+        for (p = gf_screws) translate([-p[0], p[1], 0]) {
+            cylinder(d = screw_clear_d, h = 100, $fn = 24);
+            translate([0, 0, g_skin_z(p[0], p[1]) + gf_nut_z]) rotate(30) cylinder(d = gf_nut_d, h = 100, $fn = 6);
+        }
     }
 }
 
@@ -2624,7 +2717,11 @@ module part_print(id) {
         if (id == "palm") translate([0, 0, -z_pb]) palm_make();
         if (id == "palm_cover") translate([-cover_x0, 0, 0]) palm_cover_make();
         if (id == "palm_plate") translate([-cover_xj, 0, 0]) palm_plate_make();
-        if (id == "gauntlet") translate([0, 0, -g_zcut]) gauntlet_make();
+        if (id == "gauntlet") { if (g_flat) gauntlet_flat_make(); else translate([0, 0, -g_zcut]) gauntlet_make(); }
+        // the separate tensioner block prints upside down on its flat top: the channel floors bridge,
+        // the lips and the lid pocket's guides then overhang at 45 deg or less
+        if (id == "act_block" && g_flat) translate([0, 0, act_top]) rotate([180, 0, 0])
+            multmatrix(Rym(-deck_ang) * Tm([act_off + act_len / 2, 0, -z_deck])) act_block_make();
         if (id == "forearm" && elbow) translate([0, 0, -z_cut]) forearm_make();
         if (id == "servo_tray" && servo_on) translate([0, 0, tr_zax]) rotate([180, 0, 0]) multmatrix(M_tray_inv) servo_tray_make();
         if (id == "servo_cover" && servo_on) translate([0, 0, -tr_zax]) multmatrix(M_tray_inv) servo_cover_make();
@@ -3683,7 +3780,7 @@ module plate(n) { %translate([n * (build_volume[0] + 20), 0, -0.6]) cube([build_
 // Colour of a part in the print layout: the colours of the assembled view.
 function ends(id, x) = let (n = len(id), m = len(x)) n >= m && [for (k = [0:m - 1]) id[n - m + k]] == [for (ch = x) ch];
 function part_col(id) = id == "palm" ? "BurlyWood" : id == "palm_cover" || id == "palm_plate" ? palm_cover_col
-    : id == "gauntlet" || id == "servo_tray" ? "SteelBlue" : id == "forearm" ? "CadetBlue" : id == "shoulder_cap" ? "SlateBlue"
+    : id == "gauntlet" || id == "act_block" || id == "servo_tray" ? "SteelBlue" : id == "forearm" ? "CadetBlue" : id == "shoulder_cap" ? "SlateBlue"
     : id == "servo_cover" || id == "act_cover" || id == "forearm_cover" || id == "upper_cover" ? "LightSteelBlue"
     : id == "servo_drum" || id == "act_slider" || id == "tendon_carriage" || id == "cable_hanger" ? "Orange"
     : id == "button_cap" || id == "tendon_comb" ? "DarkSlateGray"
@@ -3704,7 +3801,9 @@ module print_layout() {
         translate([150, 132, 0]) lp("thumb_swivel");
     }
     on_plate(1) {
-        translate([shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8, shoulder ? 60 : 52, 0]) lp("gauntlet");
+        // a flat gauntlet fills plate 3 on its own; its tensioner block takes its place here
+        if (g_flat) translate([50, 60, 0]) lp("act_block");
+        else translate([shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8, shoulder ? 60 : 52, 0]) lp("gauntlet");
         if (servo_on) {
             translate([150, 130, 0]) rotate(90) lp("servo_tray");
             translate([80, 130, 0]) rotate(90) lp("servo_cover");
@@ -3713,7 +3812,7 @@ module print_layout() {
             for (k = [0:servo_count - 1]) translate([150 + 26 * k, 196, 0]) lp("servo_drum");
         } else if (!humeral) {
             for (j = [0:4]) translate([130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) lp("act_slider");
-            translate([190, 150, 0]) rotate(90) lp("act_cover");
+            translate([192, 152, 0]) rotate(90) lp("act_cover");   // 2 mm clear of the third slider (they overlapped by 0.3 mm before 0.67.0)
         } else if (carriage) {
             translate([140, 130, 0]) lp("tendon_carriage");
             translate([150, 160, 0]) lp("cable_hanger");
@@ -3726,6 +3825,7 @@ module print_layout() {
         }
     }
     if (shoulder) on_plate(4) translate([sh_off + sh_top + 8, 70, 0]) lp("shoulder_cap");
+    if (g_flat) on_plate(3) translate([g_d1 + 4, build_volume[1] / 2, 0]) lp("gauntlet");
     if (elbow) on_plate(3) {
         translate([shoulder ? elbow_dist + lock_r + lock_tab_r + 2 : elbow_dist + lug_r + 4, 62, 0]) lp("forearm");
         if (shoulder) translate([4, 168, 0]) lp("forearm_cover");

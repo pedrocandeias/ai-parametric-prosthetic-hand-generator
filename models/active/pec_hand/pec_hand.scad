@@ -145,6 +145,7 @@ PW_REF_T = [14, 14.5, 14, 13, 15];           // native digit thicknesses
 PW_REF_L1 = [42, 46, 43, 34, 32];            // native proximal lengths
 PW_REF_L = [82, 90, 84, 66, 60];             // native total lengths
 PW_REF_RE = max(PW_REF_T) / 2;               // largest native hinge radius
+PW_JOINT_GAP = 0.35;                         // native joint_gap (not exposed)
 
 pw_k = palm_breadth_mm / PW_REF_BREADTH;     // width factor
 pw_kw = wrist_circumference_mm / PW_REF_WRIST_CIRC;   // wrist / forearm factor
@@ -236,6 +237,9 @@ pose = 0; // [0:0.05:1]
 // Hinge pins: snap = printed snap pins; rod = metal rods
 pin_style = "snap"; // [snap, rod]
 
+// Wrist variant with the body-powered tensioner: print the gauntlet as a flat sheet, to be thermoformed over the forearm; its tensioner block is then a separate part, screwed on
+gauntlet_flat = true;
+
 // Show tendons, elastics and pins in the assembled view
 show_aids = true;
 
@@ -259,6 +263,11 @@ thumb_prox_len = pw_L1[4];
 thumb_dist_len = pw_L2[4];
 thumb_width = pw_W[4];
 thumb_thick = pw_T[4];
+// The thumb's base joint must clear the swivel's fork: upstream asserts
+// thumb_link_len >= 2 Re + joint_gap + 2 with Re = thumb_thick / 2. The native 20 mm
+// link holds a thumb up to 17.65 mm thick (palm breadth about 85 mm); a thicker thumb
+// on a larger hand gets a link just long enough (upstream range 14-30 mm).
+thumb_link_len = max(20, pw_T[4] + PW_JOINT_GAP + 2 + 0.05);
 thumb_pos_x = pw_thumb_x;
 thumb_standoff = pw_thumb_standoff;
 
@@ -300,7 +309,9 @@ module print_layout() {
         if (export_thumb_swivel) translate([150, 132, 0]) lp("thumb_swivel");
     }
     on_plate(1) {
-        if (export_arm) translate([shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8, shoulder ? 60 : 52, 0]) lp("gauntlet");
+        // a flat gauntlet (gauntlet_flat) fills plate 3 on its own; its tensioner block takes its place here
+        if (export_arm && !g_flat) translate([shoulder ? g_d1 + sh_off + lug_r + 4 : g_d1 + 8, shoulder ? 60 : 52, 0]) lp("gauntlet");
+        if (export_actuation && g_flat) translate([50, 60, 0]) lp("act_block");
         if (export_actuation) {
             if (servo_on) {
                 translate([150, 130, 0]) rotate(90) lp("servo_tray");
@@ -310,7 +321,7 @@ module print_layout() {
                 for (k = [0:servo_count - 1]) translate([150 + 26 * k, 196, 0]) lp("servo_drum");
             } else if (!humeral) {
                 for (j = [0:4]) translate([130 + 16 * (j % 3), 126 + 14 * floor(j / 3), 0]) lp("act_slider");
-                translate([190, 150, 0]) rotate(90) lp("act_cover");
+                translate([192, 152, 0]) rotate(90) lp("act_cover");   // 2 mm clear of the third slider (they overlapped by 0.3 mm before 0.67.0)
             } else if (carriage) {
                 translate([140, 130, 0]) lp("tendon_carriage");
                 translate([150, 160, 0]) lp("cable_hanger");
@@ -324,6 +335,7 @@ module print_layout() {
         }
     }
     if (shoulder && export_arm) on_plate(4) translate([sh_off + sh_top + 8, 70, 0]) lp("shoulder_cap");
+    if (g_flat && export_arm) on_plate(3) translate([g_d1 + 4, build_volume[1] / 2, 0]) lp("gauntlet");
     if (elbow && export_arm) on_plate(3) {
         translate([shoulder ? elbow_dist + lock_r + lock_tab_r + 2 : elbow_dist + lug_r + 4, 62, 0]) lp("forearm");
         if (shoulder) translate([4, 168, 0]) lp("forearm_cover");
