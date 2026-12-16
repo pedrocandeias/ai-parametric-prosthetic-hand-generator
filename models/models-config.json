@@ -785,13 +785,13 @@
       ],
       "limits": [
         "Palm width 82–131 mm, i.e. 100–160% of the original size. A narrower hand is printed at 100%, which is larger than the hand: for palms under about 82 mm, choose the Paraglider Hand, the Cyborg Beast or the Flexy Beast instead.",
-        "The original meshes are scaled as a whole. Finger lengths (55–115 mm, thumb 45–80 mm) stretch each finger; the pin holes stay round.",
+        "The original meshes are scaled as a whole: joints, pins and widths follow the palm. Finger lengths (55–115 mm, thumb 45–80 mm) print at the requested length at any scale: only the shaft between the pin holes stretches or shortens, and the pin holes stay round. A segment cannot be shorter than its pin-hole zones (base 18 mm, tip 13 mm at 100%, times the print scale).",
         "Wrist-powered: needs a mobile wrist.",
         "Choose it for: teenagers and adults with a partial hand and a working wrist."
       ],
       "limits_pt": [
         "Largura da palma 82–131 mm, ou seja 100–160% do tamanho original. Uma mão mais estreita é impressa a 100%, maior do que a mão: para palmas abaixo de cerca de 82 mm, escolha antes a Paraglider Hand, a Cyborg Beast ou a Flexy Beast.",
-        "As malhas originais são escaladas como um todo. O comprimento dos dedos (55–115 mm, polegar 45–80 mm) estica cada dedo; os furos dos pinos mantêm-se redondos.",
+        "As malhas originais são escaladas como um todo: articulações, pinos e larguras seguem a palma. O comprimento dos dedos (55–115 mm, polegar 45–80 mm) é impresso com o valor pedido a qualquer escala: só o corpo entre os furos dos pinos estica ou encurta, e os furos mantêm-se redondos. Um segmento não pode ser mais curto do que as zonas dos furos (base 18 mm, ponta 13 mm a 100%, vezes a escala de impressão).",
         "Acionada pelo pulso: requer um pulso móvel.",
         "Escolha-a para: adolescentes e adultos com mão parcial e pulso funcional."
       ],
@@ -951,8 +951,8 @@
           "caption": "Index finger total length, MCP crease to tip (mm) — lengthens the finger by stretching its shaft; pin holes stay round",
           "label_pt": "Comprimento do Indicador (mm)",
           "caption_pt": "Comprimento total do dedo indicador, da prega MCP à ponta (mm) — alonga o dedo esticando o corpo; os furos dos pinos mantêm-se redondos",
-          "help": "Objective: size the index finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with index_base_length_mm to set how much is proximal vs fingertip.",
-          "help_pt": "Objetivo: dimensionar o dedo indicador ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com index_base_length_mm para definir a divisão proximal/ponta.",
+          "help": "Objective: size the index finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with index_base_length_mm to set how much is proximal vs fingertip. The length is kept at any print scale: the stretch is divided by the scale, so a larger palm does not lengthen the finger; the joints and pins follow the palm.",
+          "help_pt": "Objetivo: dimensionar o dedo indicador ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com index_base_length_mm para definir a divisão proximal/ponta. O comprimento mantém-se a qualquer escala de impressão: o esticamento é dividido pela escala, por isso uma palma maior não alonga o dedo; as articulações e os pinos seguem a palma.",
           "group": "Anthropometric"
         },
         {
@@ -965,8 +965,8 @@
           "caption": "Middle finger total length, MCP crease to tip (mm) — lengthens the finger by stretching its shaft; pin holes stay round",
           "label_pt": "Comprimento do Médio (mm)",
           "caption_pt": "Comprimento total do dedo médio, da prega MCP à ponta (mm) — alonga o dedo esticando o corpo; os furos dos pinos mantêm-se redondos",
-          "help": "Objective: size the middle finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with middle_base_length_mm to set how much is proximal vs fingertip.",
-          "help_pt": "Objetivo: dimensionar o dedo médio ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com middle_base_length_mm para definir a divisão proximal/ponta.",
+          "help": "Objective: size the middle finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with middle_base_length_mm to set how much is proximal vs fingertip. The length is kept at any print scale: the stretch is divided by the scale, so a larger palm does not lengthen the finger; the joints and pins follow the palm.",
+          "help_pt": "Objetivo: dimensionar o dedo médio ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com middle_base_length_mm para definir a divisão proximal/ponta. O comprimento mantém-se a qualquer escala de impressão: o esticamento é dividido pela escala, por isso uma palma maior não alonga o dedo; as articulações e os pinos seguem a palma.",
           "group": "Anthropometric"
         },
         {
@@ -979,8 +979,8 @@
           "caption": "Ring finger total length, MCP crease to tip (mm) — lengthens the finger by stretching its shaft; pin holes stay round",
           "label_pt": "Comprimento do Anelar (mm)",
           "caption_pt": "Comprimento total do dedo anelar, da prega MCP à ponta (mm) — alonga o dedo esticando o corpo; os furos dos pinos mantêm-se redondos",
-          "help": "Objective: size the ring finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with ring_base_length_mm to set how much is proximal vs fingertip.",
-          "help_pt": "Objetivo: dimensionar o dedo anelar ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com ring_base_length_mm para definir a divisão proximal/ponta.",
+          "help": "Objective: size the ring finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with ring_base_length_mm to set how much is proximal vs fingertip. The length is kept at any print scale: the stretch is divided by the scale, so a larger palm does not lengthen the finger; the joints and pins follow the palm.",
+          "help_pt": "Objetivo: dimensionar o dedo anelar ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com ring_base_length_mm para definir a divisão proximal/ponta. O comprimento mantém-se a qualquer escala de impressão: o esticamento é dividido pela escala, por isso uma palma maior não alonga o dedo; as articulações e os pinos seguem a palma.",
           "group": "Anthropometric"
         },
         {
@@ -993,8 +993,8 @@
           "caption": "Pinky finger total length, MCP crease to tip (mm) — lengthens the finger by stretching its shaft; pin holes stay round",
           "label_pt": "Comprimento do Mindinho (mm)",
           "caption_pt": "Comprimento total do dedo mindinho, da prega MCP à ponta (mm) — alonga o dedo esticando o corpo; os furos dos pinos mantêm-se redondos",
-          "help": "Objective: size the pinky finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with pinky_base_length_mm to set how much is proximal vs fingertip.",
-          "help_pt": "Objetivo: dimensionar o dedo mindinho ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com pinky_base_length_mm para definir a divisão proximal/ponta.",
+          "help": "Objective: size the pinky finger to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the finger reaches the target length while its hinge holes stay round and printable. Native reference is 72 mm; combine with pinky_base_length_mm to set how much is proximal vs fingertip. The length is kept at any print scale: the stretch is divided by the scale, so a larger palm does not lengthen the finger; the joints and pins follow the palm.",
+          "help_pt": "Objetivo: dimensionar o dedo mindinho ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, por isso o dedo atinge o comprimento pretendido mantendo os furos das dobradiças redondos e imprimíveis. Referência nativa 72 mm; combine com pinky_base_length_mm para definir a divisão proximal/ponta. O comprimento mantém-se a qualquer escala de impressão: o esticamento é dividido pela escala, por isso uma palma maior não alonga o dedo; as articulações e os pinos seguem a palma.",
           "group": "Anthropometric"
         },
         {
@@ -1007,8 +1007,8 @@
           "caption": "Thumb total length, MCP crease to tip (mm) — stretches the thumb shaft; pin holes stay round. The Phoenix thumb reuses the finger part (native 72 mm); set ~62 for an anatomical thumb",
           "label_pt": "Comprimento do Polegar (mm)",
           "caption_pt": "Comprimento total do polegar, da prega MCP à ponta (mm) — estica o corpo do polegar; os furos mantêm-se redondos. O polegar Phoenix reutiliza a peça do dedo (nativo 72 mm); use ~62 para um polegar anatómico",
-          "help": "Objective: size the thumb to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the thumb reaches the target length with round, printable hinge holes. The Phoenix thumb is the same part as a finger, so its native length is 72 mm — most adult thumbs are shorter (~55–65 mm).",
-          "help_pt": "Objetivo: dimensionar o polegar ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, atingindo o comprimento pretendido com furos redondos e imprimíveis. O polegar Phoenix é a mesma peça de um dedo, por isso o nativo é 72 mm — a maioria dos polegares adultos é mais curta (~55–65 mm).",
+          "help": "Objective: size the thumb to the user (anatomical MCP-to-tip). Outcome: only the hole-free shaft stretches, so the thumb reaches the target length with round, printable hinge holes. The Phoenix thumb is the same part as a finger, so its native length is 72 mm — most adult thumbs are shorter (~55–65 mm). The length is kept at any print scale: the stretch is divided by the scale, so a larger palm does not lengthen the finger; the joints and pins follow the palm.",
+          "help_pt": "Objetivo: dimensionar o polegar ao utilizador (MCP à ponta). Resultado: só o corpo sem furos estica, atingindo o comprimento pretendido com furos redondos e imprimíveis. O polegar Phoenix é a mesma peça de um dedo, por isso o nativo é 72 mm — a maioria dos polegares adultos é mais curta (~55–65 mm). O comprimento mantém-se a qualquer escala de impressão: o esticamento é dividido pela escala, por isso uma palma maior não alonga o dedo; as articulações e os pinos seguem a palma.",
           "group": "Anthropometric"
         },
         {
@@ -1021,8 +1021,8 @@
           "caption": "Index proximal (base) segment length, MCP to PIP (mm) — the fingertip fills the remaining length",
           "label_pt": "Base do Indicador (mm)",
           "caption_pt": "Comprimento do segmento proximal (base) do indicador, MCP a PIP (mm) — a ponta preenche o resto",
-          "help": "Objective: set how the index finger's total length splits between the proximal phalanx (MCP→PIP) and the fingertip (PIP→tip). Outcome: raising the base makes the proximal longer and the fingertip shorter for the same total; the PIP pin follows automatically. Native reference is 31 mm.",
-          "help_pt": "Objetivo: definir como o comprimento total do dedo indicador se divide entre a falange proximal (MCP→PIP) e a ponta (PIP→ponta). Resultado: aumentar a base torna o proximal mais longo e a ponta mais curta para o mesmo total; o pino PIP acompanha automaticamente. Referência nativa 31 mm.",
+          "help": "Objective: set how the index finger's total length splits between the proximal phalanx (MCP→PIP) and the fingertip (PIP→tip). Outcome: raising the base makes the proximal longer and the fingertip shorter for the same total; the PIP pin follows automatically. Native reference is 31 mm. Kept at any print scale; the shortest base the part allows is 18 mm × the print scale.",
+          "help_pt": "Objetivo: definir como o comprimento total do dedo indicador se divide entre a falange proximal (MCP→PIP) e a ponta (PIP→ponta). Resultado: aumentar a base torna o proximal mais longo e a ponta mais curta para o mesmo total; o pino PIP acompanha automaticamente. Referência nativa 31 mm. Mantém-se a qualquer escala de impressão; a base mais curta que a peça permite é 18 mm × a escala de impressão.",
           "group": "Segment split"
         },
         {
@@ -1035,8 +1035,8 @@
           "caption": "Middle proximal (base) segment length, MCP to PIP (mm) — the fingertip fills the remaining length",
           "label_pt": "Base do Médio (mm)",
           "caption_pt": "Comprimento do segmento proximal (base) do médio, MCP a PIP (mm) — a ponta preenche o resto",
-          "help": "Objective: set how the middle finger's total length splits between the proximal phalanx (MCP→PIP) and the fingertip (PIP→tip). Outcome: raising the base makes the proximal longer and the fingertip shorter for the same total; the PIP pin follows automatically. Native reference is 31 mm.",
-          "help_pt": "Objetivo: definir como o comprimento total do dedo médio se divide entre a falange proximal (MCP→PIP) e a ponta (PIP→ponta). Resultado: aumentar a base torna o proximal mais longo e a ponta mais curta para o mesmo total; o pino PIP acompanha automaticamente. Referência nativa 31 mm.",
+          "help": "Objective: set how the middle finger's total length splits between the proximal phalanx (MCP→PIP) and the fingertip (PIP→tip). Outcome: raising the base makes the proximal longer and the fingertip shorter for the same total; the PIP pin follows automatically. Native reference is 31 mm. Kept at any print scale; the shortest base the part allows is 18 mm × the print scale.",
+          "help_pt": "Objetivo: definir como o comprimento total do dedo médio se divide entre a falange proximal (MCP→PIP) e a ponta (PIP→ponta). Resultado: aumentar a base torna o proximal mais longo e a ponta mais curta para o mesmo total; o pino PIP acompanha automaticamente. Referência nativa 31 mm. Mantém-se a qualquer escala de impressão; a base mais curta que a peça permite é 18 mm × a escala de impressão.",
           "group": "Segment split"
         },
         {
@@ -1049,8 +1049,8 @@
           "caption": "Ring proximal (base) segment length, MCP to PIP (mm) — the fingertip fills the remaining length",
           "label_pt": "Base do Anelar (mm)",
           "caption_pt": "Comprimento do segmento proximal (base) do anelar, MCP a PIP (mm) — a ponta preenche o resto",
-          "help": "Objective: set how the ring finger's total length splits between the proximal phalanx (MCP→PIP) and the fingertip (PIP→tip). Outcome: raising the base makes the proximal longer and the fingertip shorter for the same total; the PIP pin follows automatically. Native reference is 31 mm.",
-          "help_pt": "Objetivo: definir como o comprimento total do dedo anelar se divide entre a falange proximal (MCP→PIP) e a ponta (PIP→ponta). Resultado: aumentar a base torna o proximal mais longo e a ponta mais curta para o mesmo total; o pino PIP acompanha automaticamente. Referência nativa 31 mm.",
+          "help": "Objective: set how the ring finger's total length splits between the proximal phalanx (MCP→PIP) and the fingertip (PIP→tip). Outcome: raising the base makes the proximal longer and the fingertip shorter for the same total; the PIP pin follows automatically. Native reference is 31 mm. Kept at any print scale; the shortest base the part allows is 18 mm × the print scale.",
+          "help_pt": "Objetivo: definir como o comprimento total do dedo anelar se divide entre a falange proximal (MCP→PIP) e a ponta (PIP→ponta). Resultado: aumentar a base torna o proximal mais longo e a ponta mais curta para o mesmo total; o pino PIP acompanha automaticamente. Referência nativa 31 mm. Mantém-se a qualquer escala de impressão; a base mais curta que a peça permite é 18 mm × a escala de impressão.",
           "group": "Segment split"
         },
         {
@@ -1063,8 +1063,8 @@
           "caption": "Pinky proximal (base) segment length, MCP to PIP (mm) — the fingertip fills the remaining length",
           "label_pt": "Base do Mindinho (mm)",
           "caption_pt": "Comprimento do segmento proximal (base) do mindinho, MCP a PIP (mm) — a ponta preenche o resto",
-          "help": "Objective: set how the pinky finger's total length splits between the proximal phalanx (MCP→PIP) and the fingertip (PIP→tip). Outcome: raising the base makes the proximal longer and the fingertip shorter for the same total; the PIP pin follows automatically. Native reference is 31 mm.",
-          "help_pt": "Objetivo: definir como o comprimento total do dedo mindinho se divide entre a falange proximal (MCP→PIP) e a ponta (PIP→ponta). Resultado: aumentar a base torna o proximal mais longo e a ponta mais curta para o mesmo total; o pino PIP acompanha automaticamente. Referência nativa 31 mm.",
+          "help": "Objective: set how the pinky finger's total length splits between the proximal phalanx (MCP→PIP) and the fingertip (PIP→tip). Outcome: raising the base makes the proximal longer and the fingertip shorter for the same total; the PIP pin follows automatically. Native reference is 31 mm. Kept at any print scale; the shortest base the part allows is 18 mm × the print scale.",
+          "help_pt": "Objetivo: definir como o comprimento total do dedo mindinho se divide entre a falange proximal (MCP→PIP) e a ponta (PIP→ponta). Resultado: aumentar a base torna o proximal mais longo e a ponta mais curta para o mesmo total; o pino PIP acompanha automaticamente. Referência nativa 31 mm. Mantém-se a qualquer escala de impressão; a base mais curta que a peça permite é 18 mm × a escala de impressão.",
           "group": "Segment split"
         },
         {
@@ -1077,8 +1077,8 @@
           "caption": "Thumb proximal (base) segment length, MCP to IP (mm) — the tip fills the remaining length",
           "label_pt": "Base do Polegar (mm)",
           "caption_pt": "Comprimento do segmento proximal (base) do polegar, MCP a IP (mm) — a ponta preenche o resto",
-          "help": "Objective: set how the thumb's total length splits between the proximal segment (MCP→IP) and the tip. Outcome: raising the base lengthens the proximal and shortens the tip for the same total; the pin follows automatically. Native reference is 31 mm.",
-          "help_pt": "Objetivo: definir a divisão do comprimento do polegar entre o segmento proximal (MCP→IP) e a ponta. Resultado: aumentar a base alonga o proximal e encurta a ponta para o mesmo total; o pino acompanha. Referência nativa 31 mm.",
+          "help": "Objective: set how the thumb's total length splits between the proximal segment (MCP→IP) and the tip. Outcome: raising the base lengthens the proximal and shortens the tip for the same total; the pin follows automatically. Native reference is 31 mm. Kept at any print scale; the shortest base the part allows is 18 mm × the print scale.",
+          "help_pt": "Objetivo: definir a divisão do comprimento do polegar entre o segmento proximal (MCP→IP) e a ponta. Resultado: aumentar a base alonga o proximal e encurta a ponta para o mesmo total; o pino acompanha. Referência nativa 31 mm. Mantém-se a qualquer escala de impressão; a base mais curta que a peça permite é 18 mm × a escala de impressão.",
           "group": "Segment split"
         },
         {

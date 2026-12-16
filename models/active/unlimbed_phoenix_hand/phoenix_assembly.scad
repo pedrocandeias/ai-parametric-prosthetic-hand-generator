@@ -183,8 +183,24 @@ REF_PROX = 31;  REF_DIST = 41;     // native proximal (MCP->PIP) / distal (PIP->
 // index..pinky + thumb (col 4 shares the finger part geometry, so the same REF applies)
 FLEN  = [index_finger_length_mm, middle_finger_length_mm, ring_finger_length_mm, pinky_finger_length_mm, thumb_length_mm];
 FBASE = [index_base_length_mm,   middle_base_length_mm,   ring_base_length_mm,   pinky_base_length_mm,   thumb_base_length_mm];
-function bd_of(i) = FBASE[i] - REF_PROX;                 // proximal (base) extra length, mm
-function td_of(i) = (FLEN[i] - FBASE[i]) - REF_DIST;     // distal (tip)   extra length, mm
+// The whole hand is scaled by HandPerc afterwards (UnLimbitedPhoenix.scad), so the
+// stretch is worked out at 100% and divided by the print scale: the printed segment has
+// the requested length at any palm size (until 18.4.0 a 72 mm finger printed 88 mm on a
+// 100 mm palm). The joints, pins and widths still follow the print scale. A segment
+// cannot be shorter than its pin-hole zones: at least 2 mm of shaft band is left
+// (PH_BAND / FN_BAND), i.e. 18 / 13 mm at 100%, and the value is clamped with an echo.
+function phx_k() = is_undef(HandPerc) ? 1 : HandPerc / 100;  // dev harness: no HandPerc
+PROX_MIN = 18;  DIST_MIN = 13;      // shortest proximal / distal at 100%, mm
+function bd_of(i) = max(PROX_MIN, FBASE[i] / phx_k()) - REF_PROX;              // proximal (base) extra length at 100%, mm
+function td_of(i) = max(DIST_MIN, (FLEN[i] - FBASE[i]) / phx_k()) - REF_DIST;  // distal (tip) extra length at 100%, mm
+for (i = [0:4]) {
+    if (FBASE[i] / phx_k() < PROX_MIN)
+        echo(str("UnLimbited Phoenix: ", ["index", "middle", "ring", "pinky", "thumb"][i], " base segment ", FBASE[i],
+                 " mm is shorter than the part allows at ", round(phx_k() * 100), "%; printed at ", round(PROX_MIN * phx_k() * 10) / 10, " mm"));
+    if ((FLEN[i] - FBASE[i]) / phx_k() < DIST_MIN)
+        echo(str("UnLimbited Phoenix: ", ["index", "middle", "ring", "pinky", "thumb"][i], " tip segment ", FLEN[i] - FBASE[i],
+                 " mm is shorter than the part allows at ", round(phx_k() * 100), "%; printed at ", round(DIST_MIN * phx_k() * 10) / 10, " mm"));
+}
 
 // keep everything at/above yhi fixed; grow the shaft band [ylo,yhi]; push the
 // sub-ylo part out by d (toward -Y). d may be negative (shorter).

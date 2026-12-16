@@ -90,15 +90,16 @@ test('Phoenix: per-part toggles (no part selector), assembled + print layout, pa
     await setCheckbox(page, 'param-show_gauntlet', true);
     await setCheckbox(page, 'param-show_tensioner', true);
 
-    // 4) Parametric: bigger palm + right hand → re-render.
+    // 4) Parametric: bigger palm + right hand → re-render. (`LeftRight` became the
+    //    boolean `mirrored` in v14.72.0.) The fingers keep their 72 mm length at 146%.
     await setControl(page, 'param-palm_breadth_mm', '120');
-    await setControl(page, 'param-LeftRight', 'Right', true);
-    await expect(page.locator('#editor')).toHaveValue(/LeftRight\s*=\s*"Right"/, { timeout: 5000 });
+    await setControl(page, 'param-mirrored', 'true', true);
+    await expect(page.locator('#editor')).toHaveValue(/mirrored\s*=\s*true/, { timeout: 5000 });
     await renderAndWait(page);
     await page.locator('#viewer').screenshot({ path: path.join(SHOT_DIR, '03-assembly-right-120.png') });
 
     // 5) Print-bed layout for export (flat, all parts), size/side restored.
-    await setControl(page, 'param-LeftRight', 'Left', true);
+    await setControl(page, 'param-mirrored', 'false', true);
     await setControl(page, 'param-palm_breadth_mm', '82');
     await setCheckbox(page, 'param-print_layout', true);
     await expect(page.locator('#editor')).toHaveValue(/print_layout\s*=\s*true/, { timeout: 5000 });

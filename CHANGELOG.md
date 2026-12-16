@@ -10,6 +10,10 @@ Version format: `MAJOR.MINOR.PATCH`
 Entry format follows [Conventional Commits](https://www.conventionalcommits.org/):
 `type: description` — types: `feat`, `fix`, `security`, `refactor`, `docs`, `chore`
 
+## v18.4.0 — 2026-12-16
+
+fix: UnLimbited Phoenix fingers and thumb print at the requested MCP-crease-to-tip length at any palm size. The finger stretch was worked out at 100% and the whole hand was then scaled by the print scale (palm breadth / 82), so the requested length was multiplied by it: a 72 mm index printed as about 88 mm on a 100 mm palm (122%), and the 28-year test profile (palm 93 mm, 113%) had its index at about 87 mm instead of 77 mm. The stretch is now divided by the print scale; the joints, pins and widths still follow the palm. A segment cannot be shorter than its pin-hole zones (base 18 mm and tip 13 mm at 100%, times the print scale): shorter values are clamped with an echo, where a shaft band of zero or negative length was produced before. Checked by rendering a 72 mm index on 82 and 100 mm palms (same length; widths × 1.22) and the clamp at 160%; limits and finger help text (EN/PT) say so.
+
 ## v18.3.0 — 2026-12-14
 
 feat: PEC HAND and PEC HAND 2.0 updated to upstream 0.67.0: the gauntlet prints as a flat sheet to be thermoformed over the forearm, with its tensioner block as a separate part screwed on (wrist variant with the body-powered tensioner). New parameter "Flat gauntlet" (`gauntlet_flat`, on by default, Hardware group); the flat sheet is in the "Arm shells" group on a plate of its own, the block in the "Tensioner" group; hardware lists add 4 × M3 × 10 screws and nuts.
